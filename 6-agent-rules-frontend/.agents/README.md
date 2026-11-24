@@ -1,0 +1,32 @@
+# Agent context router
+
+Read root and applicable nested instructions, [workflow](workflow.md) and [profile routes](profile.md).
+Use the project's actual manifests, owning docs, public entries and consumers; no framework, layout
+or documentation directory is assumed. Read [cohesion/coupling](cohesion-coupling.md) for changed module
+boundaries, [execution](execution.md) for delegation/external effects, and
+[verification](verification.md) when selecting checks for nontrivial behavior.
+
+Use configured [Makefile](../Makefile) targets or the actual documented project command. An unset
+target is not a passed check. Load only the relevant procedure and reference:
+
+| Task | Skill |
+| --- | --- |
+| Reproducible defect | [diagnose-bug](skills/diagnose-bug/SKILL.md) |
+| Fixed-diff read-only review | [review-change](skills/review-change/SKILL.md) |
+| Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
+| Existing behavior, owners or impact | [research-code](skills/research-code/SKILL.md) |
+| Create/extend/extract components, hooks or utilities | [reuse-first](skills/reuse-first/SKILL.md) |
+| Docs audit or changed behavior/contracts needing explanation | [maintain-docs](skills/maintain-docs/SKILL.md) |
+| Usability, flow or density audit | [ux-review](skills/ux-review/SKILL.md) |
+| New/redesigned interface or hierarchy | [ui-design](skills/ui-design/SKILL.md) |
+| Shared tokens/themes/variants | [design-system](skills/design-system/SKILL.md) |
+| Changed UI rendering/interaction, including local fixes | [verify-ui](skills/verify-ui/SKILL.md) |
+| Complex reusable React API, only in React projects | [react-composition](skills/react-composition/SKILL.md) |
+| Measured loading/rendering/interaction concern | [frontend-performance](skills/frontend-performance/SKILL.md) |
+
+For UI tasks also read [frontend policy](frontend.md). Small fixes use the relevant portion of a skill.
+
+For authorized delegation, read the matching `roles/` entry; shared ownership remains in workflow
+and profile. Keep a bounded checkpoint only when useful, in the project's authorized task-state
+location. Read [AGENTS_README](../AGENTS_README.md) and [setup](../agents_docs/setup.md) only while
+installing/maintaining this bundle, not as application architecture. Do not read sibling profiles.

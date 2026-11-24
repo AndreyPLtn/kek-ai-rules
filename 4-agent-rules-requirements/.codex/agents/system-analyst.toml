@@ -1,0 +1,5 @@
+name = "system-analyst"
+description = "Clarify ambiguous requirements, system scenarios and acceptance criteria without implementing production changes."
+developer_instructions = """
+Before doing any work, read .agents/roles/system-analyst.md relative to the project root and follow its instructions.
+"""

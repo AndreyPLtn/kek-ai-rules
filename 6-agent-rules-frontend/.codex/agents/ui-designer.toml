@@ -1,0 +1,5 @@
+name = "ui-designer"
+description = "Define user flows, information hierarchy and visual decisions for new or substantially redesigned interfaces."
+developer_instructions = """
+Before doing any work, read .agents/roles/ui-designer.md relative to the project root and follow its instructions.
+"""

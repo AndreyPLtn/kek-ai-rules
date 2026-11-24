@@ -1,0 +1,5 @@
+name = "tester-backend"
+description = "Independently verify assigned backend contracts and data invariants without production fixes."
+developer_instructions = """
+Before doing any work, read .agents/roles/tester-backend.md relative to the project root and follow its instructions.
+"""

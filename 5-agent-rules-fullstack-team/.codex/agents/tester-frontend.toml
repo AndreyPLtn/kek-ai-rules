@@ -1,0 +1,5 @@
+name = "tester-frontend"
+description = "Independently verify assigned frontend behavior and client contract handling without production fixes."
+developer_instructions = """
+Before doing any work, read .agents/roles/tester-frontend.md relative to the project root and follow its instructions.
+"""

@@ -1,0 +1,25 @@
+# Core workflow
+
+Read [the profile](profile.md) and applicable owner contracts. Work directly by default, retaining
+[execution policy](execution.md) for delegation, external effects, retries and cancellation.
+
+- Analysis ends with sourced findings or the requested artifact. It does not authorize implementation.
+- For a clear local implementation, inspect owners/consumers, implement the coherent change and run
+  the relevant checks. Existing routing or an internal extraction alone does not require Architect.
+- For material changes to ownership, public semantics/compatibility, dependency direction,
+  deployment/trust boundaries or framework choice, compare technical alternatives and resolve only
+  decisions outside existing authority. Accepted decisions do not require repeated approval.
+- Use Architect responsibility for those technical decisions, Developer for production changes and
+  Tester for independent verification when required and authorized. Profiles define responsibilities,
+  not a mandatory roster. Simple work can stay in one session with separate implementation/check passes.
+- Verify from original criteria and real contracts, not only the author's report. Use
+  [verification guidance](verification.md) when existing checks leave the affected behavior uncertain.
+  Return implementation defects to their author; never weaken requirements or tests to obtain a pass.
+- Report actual changes, checks and remaining uncertainty. A self-review is `SELF-CHECKED`, never
+  independent `ACCEPTED`. If independent acceptance is required but unavailable, report that blocker.
+- Delegate only when authorized and useful. Pass bounded scope, decisions, paths and evidence per
+  execution policy. Preserve user changes, coordinate shared files and sequence dependent work.
+
+Optional Architect/Developer/Tester adapters support projects that request them. Their availability
+alone does not require additional processes. Use `diagnose-bug`, `review-change` and `task-handoff`
+for matching tasks; do not load a larger profile merely to perform a clear local correction.

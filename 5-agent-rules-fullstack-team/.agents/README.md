@@ -1,0 +1,25 @@
+# Agent context router
+
+Read root and applicable nested instructions, [workflow](workflow.md) and [profile routes](profile.md).
+Use the project's actual manifests, owning docs, public entries and consumers; no framework, layout
+or documentation directory is assumed. Read [cohesion/coupling](cohesion-coupling.md) for changed module
+boundaries, [execution](execution.md) for delegation/external effects, and
+[verification](verification.md) when selecting checks for nontrivial behavior.
+
+Use configured [Makefile](../Makefile) targets or the actual documented project command. An unset
+target is not a passed check. Load only the relevant procedure and reference:
+
+| Task | Skill |
+| --- | --- |
+| Reproducible defect | [diagnose-bug](skills/diagnose-bug/SKILL.md) |
+| Fixed-diff read-only review | [review-change](skills/review-change/SKILL.md) |
+| Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
+| Existing behavior, owners or impact | [research-code](skills/research-code/SKILL.md) |
+| Create/extend/extract components, hooks or utilities | [reuse-first](skills/reuse-first/SKILL.md) |
+| Docs audit or changed behavior/contracts needing explanation | [maintain-docs](skills/maintain-docs/SKILL.md) |
+| Joined consumer/provider behavior | [verify-integration](skills/verify-integration/SKILL.md) |
+
+For authorized delegation, read the matching `roles/` entry; shared ownership remains in workflow
+and profile. Keep a bounded checkpoint only when useful, in the project's authorized task-state
+location. Read [AGENTS_README](../AGENTS_README.md) and [setup](../agents_docs/setup.md) only while
+installing/maintaining this bundle, not as application architecture. Do not read sibling profiles.

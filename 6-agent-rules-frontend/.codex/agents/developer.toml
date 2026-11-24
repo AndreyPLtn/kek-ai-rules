@@ -1,0 +1,5 @@
+name = "developer"
+description = "Implement an authorized local task or accepted design, including scoped tests."
+developer_instructions = """
+Before doing any work, read .agents/roles/developer.md relative to the project root and follow its instructions.
+"""

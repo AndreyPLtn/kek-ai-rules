@@ -1,0 +1,35 @@
+---
+name: verify-integration
+description: Verify behavior across separately implemented clients, servers or modules after a shared contract change. Use for fullstack integration and mismatched consumer/provider behavior, not an isolated unit or layout fix.
+---
+
+# Verify integration
+
+Follow the active role, project workflow and authorized resources. Derive expectations from the
+original task and canonical contract; implementation reports help locate work but cannot define success.
+
+Identify consumer, provider, agreed version/comparison point and integration owner. Read actual call
+sites, serialization/parsing and relevant fixtures. Include semantics that matter: omitted/default
+values, errors, permissions, pagination, ordering, retries or compatibility. A schema match alone does
+not establish behavioral agreement. Do not invent missing domain rules.
+
+Determine which components are real and which are mocked. Use documented commands and isolated
+data/services when available; coordinate ports, migrations, schemas and fixtures. Do not write
+production data or call live AI providers to obtain integration evidence.
+
+Choose a representative complete path and consequential negative/recovery cases. Observe the real
+request, provider response and consumer behavior, including data/state after success or failure.
+Check required auth/validation with authorized identities; no credentials belong in reports.
+
+Compare fixtures with actual provider output and consumer parsing. Check old/new combinations where
+compatibility is promised, and generated clients against their source contract when affected. A passing
+mock-only test or two separate `ACCEPTED` results cannot establish a working joined path.
+
+If the contract changes during parallel work, identify invalidated outputs and recheck them against
+the new comparison point. Return production defects to their author through the integration owner;
+do not silently patch an unowned shared file or weaken a fixture to match a defect.
+
+Report the scenario, contract revision, real/mocked participants, commands/results, significant
+request/response evidence, skips and risk. Avoid unnecessary full payloads. If the provider or
+environment is unavailable, report the missing evidence and useful completed checks; do not label
+a fixture demonstration or source review live integration.

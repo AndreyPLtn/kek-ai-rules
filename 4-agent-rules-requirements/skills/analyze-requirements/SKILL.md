@@ -1,0 +1,41 @@
+---
+name: analyze-requirements
+description: Clarify ambiguous system behavior into sourced scenarios, business rules and observable acceptance criteria. Use for requirements analysis, not routine fixes with clear expectations.
+---
+
+# Analyze requirements
+
+Read the task, existing requirements and relevant source before asking questions. Use the project's
+workflow for ownership and handoffs. This procedure does not authorize implementation or require
+a separate agent, a design approval ceremony or a new document for every task.
+
+Distinguish observed behavior, accepted requirements, assumptions and proposals. Code demonstrates
+what happens today; it does not establish what the business intended. Link each material rule to its
+source or mark it as proposed. Report conflicts rather than silently choosing an interpretation.
+
+Produce the smallest useful analysis in the requested format:
+
+- Goal, actors and included/excluded scope.
+- Current and desired behavior, with concrete success and failure scenarios.
+- Relevant business rules, state transitions, permissions, data and integration semantics.
+- Observable acceptance criteria, including important exceptions and compatibility obligations.
+- Sources, assumptions, unresolved decisions and verification limits.
+
+Include only fields that matter to the task. Separate functional behavior from technical design.
+Describe required API/event semantics without creating a competing copy of the owning contract.
+Do not invent performance, availability or retention targets; obtain them from an accepted source
+or label them as proposals requiring a decision.
+
+Resolve questions from available evidence first. Ask only for missing decisions that materially
+affect scope, correctness or acceptance and are outside delegated authority. Preserve already
+accepted decisions; continue independent analysis while a question remains open. Do not invent an
+answer to a blocking business question or conduct a fixed interview when expectations are clear.
+
+Use existing canonical requirements and glossary locations when authorized. Edit only requested
+artifacts within allowed paths. Keep proposed changes visibly pending until accepted; do not replace
+accepted rules with assumptions. A concise chat result is sufficient if no durable artifact is needed.
+
+Return the analysis with its readiness limits. If implementation is requested, hand off criteria,
+sources and open decisions; involve Architect only under the workflow's architectural trigger.
+Otherwise finish with the analysis. Passing an implementation check cannot settle an unknown
+business rule, and preparing a specification does not itself approve its proposals.

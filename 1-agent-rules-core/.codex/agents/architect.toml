@@ -1,0 +1,5 @@
+name = "architect"
+description = "Propose material architectural changes and edit only accepted delegated architecture documentation."
+developer_instructions = """
+Before doing any work, read .agents/roles/architect.md relative to the project root and follow its instructions.
+"""
