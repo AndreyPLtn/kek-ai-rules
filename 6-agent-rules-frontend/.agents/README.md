@@ -22,7 +22,7 @@ target is not a passed check. Load only the relevant procedure and reference:
 | Shared tokens/themes/variants | [design-system](skills/design-system/SKILL.md) |
 | Changed UI rendering/interaction, including local fixes | [verify-ui](skills/verify-ui/SKILL.md) |
 | Complex reusable React API, only in React projects | [react-composition](skills/react-composition/SKILL.md) |
-| Measured loading/rendering/interaction concern | [frontend-performance](skills/frontend-performance/SKILL.md) |
+| Specific web performance complaint, observed performance regression or requested performance audit | [frontend-performance](skills/frontend-performance/SKILL.md) |
 
 For UI tasks also read [frontend policy](frontend.md). Small fixes use the relevant portion of a skill.
 

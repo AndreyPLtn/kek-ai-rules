@@ -1,6 +1,6 @@
 ---
 name: frontend-performance
-description: Investigate and improve measured web loading, rendering or interaction performance. Use for slow screens, large bundles or regressions; skip speculative memoization and ordinary UI work without a performance concern.
+description: Diagnose web loading, rendering or interaction delays for a specific performance complaint, an observed performance regression or a requested performance audit.
 ---
 
 # Improve frontend performance
@@ -14,20 +14,18 @@ Use an existing target or label a proposed one; do not invent a performance budg
 slow path with available tools. Distinguish cold/warm load, server latency, transfer, parsing,
 rendering and interaction delay rather than guessing from a file's size.
 
-Record a representative baseline and natural variation. Inspect waterfalls, expensive work, request
-duplication, images/fonts, layout shifts, large collections or excessive updates where evidence points.
-A profiler screenshot or one synthetic score alone does not establish user-visible benefit.
+Record a baseline over several runs. Pair one user-visible time with a signal that could explain it,
+such as input to current results and main-thread filtering time. Read the matching symptom in
+[diagnostics](references/diagnostics.md) to choose a measurement that distinguishes plausible causes.
 
 Compare a local fix with caching, memoization, virtualization or dependencies. Preserve freshness,
 cancellation, accessibility, focus, layout and the task. A faster empty screen, hidden content or stale
 data is not an optimization. An arbitrary item count does not force virtualization.
 
-For React, inspect real render/update ownership and library/compiler behavior before adding memoization
-or Context layers. Other stacks use their actual lifecycle and tools. Avoid incidental API migrations
-or architecture rewrites. Shared changes need representative consumer verification.
-
-Repeat the affected measurement under comparable conditions and report variation and limits. Check
-the feature still works through `verify-ui` and relevant behavior tests. Separate lab evidence from
-field data and predicted improvement when measurement is unavailable. Report the baseline, cause,
-changes, comparison and correctness checks. External rule catalogs are investigation leads, not
-proof that a bottleneck is present.
+After a change, repeat the same action several times on comparable builds, data, device and network
+conditions. Report both measures before and after, their spread and the outcome of the affected
+user path. Use `verify-ui` and relevant behavior tests. Check representative consumers of shared
+changes.
+If the difference falls within run-to-run variation, report it as inconclusive. Distinguish local
+measurements from field data. If measurement is unavailable, give the hypothesis and the observation
+that would confirm or rule it out.

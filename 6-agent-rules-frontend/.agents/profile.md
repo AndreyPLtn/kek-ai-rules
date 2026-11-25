@@ -15,8 +15,13 @@ choices. A local copy/color/spacing correction → Developer → targeted verifi
 an Architect, a complete UX audit, an external mockup or a Designer handoff.
 
 For shared themes/components, identify changed roles, states and actual consumers with `design-system`.
-Architect participates only when software obligations materially change. Use `frontend-performance`
-for demonstrated loading/rendering/interaction concerns, with comparable measurements.
+Architect participates only when software obligations materially change.
+
+A specific web performance complaint, observed performance regression or requested performance audit
+routes to `frontend-performance`. Developer investigates and implements an authorized fix. Use
+`verify-ui` for the affected path and `react-composition` when the fix changes a complex reusable
+React API or its composition. Involve Designer for changes to the user flow and Architect for
+material changes to contracts, data ownership or deployment boundaries.
 
 Designer returns `UI DESIGN READY` or `NEEDS CLARIFICATION` with sources, priorities, state/theme/layout
 choices, criteria and uncertainty. Separate observations, hypotheses and taste. UI decision gaps return
