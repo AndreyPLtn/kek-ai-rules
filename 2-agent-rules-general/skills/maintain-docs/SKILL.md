@@ -1,6 +1,6 @@
 ---
 name: maintain-docs
-description: Maintain or audit documentation when behavior, configuration, public contracts, design-system usage or responsibilities need explanation. Skip unchanged semantics and routine local styling.
+description: Maintain or audit documentation when behavior, configuration, public contracts, design-system usage or responsibilities need explanation. Implement generation of architecture views from project sources when requested. Skip unchanged semantics and routine local styling.
 ---
 
 # Maintain documentation
@@ -13,6 +13,9 @@ role's allowed paths. An audit produces findings; edit only when the task author
 Start from the affected behavior and the project's existing index, README, component documentation
 or decision record. Read relevant source, parsers and tests. Establish which files are generated and
 locate their producer; never fix only generated output. No particular docs framework is required.
+
+When the task calls for a new generator for an architecture view, follow
+[Architecture as code](references/architecture-as-code.md) to implement and verify it.
 
 Check both directions within scope: changed behavior may need explanation, and affected claims need
 implementation evidence. A generated option table may be complete while a scenario guide is stale.

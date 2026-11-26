@@ -1,7 +1,7 @@
 # Интерфейс как система приоритетов
 
 Материал добавлен 2026-11-15. Практические процедуры находятся в
-[Frontend](../6-agent-rules-frontend/AGENTS_README.md); эту страницу не нужно загружать перед каждой UI-правкой.
+[Frontend](../../6-agent-rules-frontend/AGENTS_README.md); эту страницу не нужно загружать перед каждой UI-правкой.
 
 Задача экрана определяет информационную иерархию. Фокусом может быть результат, поиск, статус,
 сравнение или действие. Выразительность складывается из размера, расположения, контраста,
@@ -18,13 +18,15 @@
 
 Канонические методы:
 
-- [Иерархия и композиция](../6-agent-rules-frontend/skills/ui-design/references/visual-hierarchy.md).
-- [Адаптация и состояния](../6-agent-rules-frontend/skills/ui-design/references/responsive-and-states.md).
-- [Цвет и контраст](../6-agent-rules-frontend/skills/design-system/references/color-and-contrast.md).
-- [Карты и графики](../6-agent-rules-frontend/skills/design-system/references/data-visualization.md).
-- [Проверка отрисованного результата](../6-agent-rules-frontend/skills/verify-ui/SKILL.md).
-- [Измеренная производительность](../6-agent-rules-frontend/skills/frontend-performance/SKILL.md).
+- [Иерархия и композиция](../../6-agent-rules-frontend/skills/ui-design/references/visual-hierarchy.md).
+- [Адаптация и состояния](../../6-agent-rules-frontend/skills/ui-design/references/responsive-and-states.md).
+- [Цвет и контраст](../../6-agent-rules-frontend/skills/design-system/references/color-and-contrast.md).
+- [Карты и графики](../../6-agent-rules-frontend/skills/design-system/references/data-visualization.md).
+- [Проверка отрисованного результата](../../6-agent-rules-frontend/skills/verify-ui/SKILL.md).
+- [Измеренная производительность](../../6-agent-rules-frontend/skills/frontend-performance/SKILL.md).
 
 Методы опираются на первоисточники рядом с ними. Заимствованная эстетика не становится универсальным
 требованием. Сохранённый скриншот фиксирует вид; usability требует проверки сценария, а влияние на
 пользовательское внимание без исследования остаётся гипотезой.
+
+[Оглавление](./README.md)

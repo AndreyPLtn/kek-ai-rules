@@ -1,7 +1,7 @@
 # Навыки, роли и внешние интеграции
 
 Обновлено 2026-11-15. Эта страница — справочник для сопровождения, не инструкция устанавливать
-перечисленные продукты. [Каталог профилей](../README.md), [карта изменений](template-updates.md).
+перечисленные продукты. [Каталог профилей](../../README.md), [обновления шаблонов](../template-updates/README.md).
 
 ## Разные уровни
 
@@ -69,3 +69,5 @@ AGENTS.md увеличивает стоимость каждого запуск�
 Первичные справочники: [OpenAI subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
 [Claude subagents](https://code.claude.com/docs/en/sub-agents),
 [Claude project instructions](https://code.claude.com/docs/en/memory).
+
+[Оглавление](./README.md)

@@ -36,7 +36,7 @@ Requirements, Fullstack Team и Frontend можно сочетать через
 
 Правила задают методы работы. Команды, инструменты, стек, палитра и шрифты определяются в
 принимающем проекте. Сценарии оценки описаны в документации профилей;
-[методика сравнения](0-agent-rules-reference/07-evaluation-and-compatibility.md) остаётся справочным материалом.
+[методика сравнения](0-agent-rules-reference/sources/07-evaluation-and-compatibility.md) остаётся справочным материалом.
 
 ## Переименование 2026-11-15
 
@@ -50,5 +50,4 @@ Requirements, Fullstack Team и Frontend можно сочетать через
 | `5-agents-rules-subagents` | `5-agent-rules-fullstack-team` |
 | `6-agents-rules-front` | `6-agent-rules-frontend` |
 
-Исходный текст заметок сохранён с checksum в Reference. Старые команды архивации `doc.md` перенесены
-в архив справочника. Это каталог для человека; корневой AGENTS.md, смешивающий все профили, не добавляется.
+Этот каталог помогает выбрать профиль. Инструкции для агента находятся в `AGENTS.md` выбранного профиля.

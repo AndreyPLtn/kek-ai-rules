@@ -6,6 +6,8 @@ Read [the profile](profile.md) and applicable owner contracts. Work directly by 
 - Analysis ends with sourced findings or the requested artifact. It does not authorize implementation.
 - For a clear local implementation, inspect owners/consumers, implement the coherent change and run
   the relevant checks. Existing routing or an internal extraction alone does not require Architect.
+- When a change affects an existing generated architecture view, locate its generator and source
+  inputs, then run the project's check for that view.
 - For material changes to ownership, public semantics/compatibility, dependency direction,
   deployment/trust boundaries or framework choice, compare technical alternatives and resolve only
   decisions outside existing authority. Accepted decisions do not require repeated approval.
