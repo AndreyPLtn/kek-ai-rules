@@ -22,6 +22,10 @@ instructions and `.agents/workflow.md`. Research authorizes only the requested a
 - Verify dependency claims against installed versions, source/types and official documentation when
   necessary. External capabilities do not prove that this application uses them. Prefer an available
   documentation integration; do not install a tool or upload private code merely for research.
+- When you need external evidence, read the relevant section directly if you know the primary-source
+  URL. If you need to find the source, start with a focused search and short excerpts. Open the
+  original source if an excerpt lacks context, its version or date is unclear, or sources disagree.
+  Limit any follow-up search to the unresolved point.
 
 ## Resolve and report
 

@@ -1,62 +1,66 @@
-# Сопровождение коллекции агентских профилей
+# Maintain the agent profile collection
 
-Из корня ты работаешь с коллекцией переносимых инструкций. Начни с задачи и [каталога профилей](README.md).
-Вложенный `AGENTS.md` описывает работу в проекте, куда перенесут содержимое его профиля.
-Перед правкой посмотри состояние рабочего дерева и сохрани изменения пользователя. Сравнивай соседние
-профили, когда это помогает найти владельца правила или определить охват правки. Каждый готовый профиль
-должен работать после отдельного переноса.
+Start with the user's task and the [profile catalog](README.md). This file guides work on the collection.
+Each profile's `AGENTS.md` guides work in the project that receives it. Check the working tree before
+editing and preserve the user's changes. Compare profiles when you need to locate a rule or determine
+which copies it affects. Each profile must work when copied on its own.
 
-## Выбери охват
+## Choose the scope
 
-- **Анализ или ревью.** Проверь фактическое дерево, изменения пользователя и утверждения в документации.
-  Дай выводы с путями, допущениями и существенными разногласиями. Переходи к правкам по поручению.
-- **Один профиль.** Прочитай его паспорт `AGENTS_README.md`, маршрут в `.agents/README.md` и затронутый
-  источник. Если пользователь ограничил задачу одним профилем, соблюдай эту границу. Об обнаруженном
-  расхождении в других копиях достаточно сообщить, когда оно влияет на результат.
-- **Общее правило.** Эталон общих файлов — General. Найди применимые копии по пути и смыслу правила,
-  сравни их до правки и перенеси изменение в нужные разделы. Сохрани компактный процесс Core и условия
-  специализаций. Охват определяется задачей, совпадение имени файла само по себе недостаточно.
-  [Пример изменения общего правила](0-agent-rules-reference/template-updates/2026-11-26-architecture-as-code.md)
-- **Новый профиль.** Сформулируй, для каких задач его выберут и чем он отличается от ближайшего профиля.
-  Возьми подходящую основу, создай каталог `N-agent-rules-классификация` со свободным номером и сохрани
-  скрытые файлы и относительные символические ссылки. Согласуй состав ролей и навыков с маршрутизатором,
-  паспортом и сценариями оценки. Добавь профиль в таблицу корневого README.
+- **Analysis or review.** Check documentation claims against the repository and the user's pending
+  changes. Report findings with paths, assumptions, and material disagreements. Edit only when asked.
+- **One profile.** Read its overview (`AGENTS_README.md`), context router (`.agents/README.md`),
+  and the source that owns the change. Respect a single-profile scope. If a difference in another
+  copy affects the result, report it.
+- **Shared rule.** Use General as the reference for shared files. Identify applicable copies by path
+  and purpose, compare them before editing, and update the relevant sections. Preserve Core's shorter
+  workflow and the conditions that trigger specialized procedures.
+  [Example of a shared change](0-agent-rules-reference/template-updates/2026-11-26-architecture-as-code.md)
+- **New profile.** Define when to choose it and how it differs from the closest profile. Start from a
+  suitable profile and use an available number in `N-agent-rules-<classification>`. Preserve hidden
+  files and relative symlinks. Make the router, overview, and evaluation scenarios reflect the roles
+  and skills provided. Add the profile to the table in the root README.
 
-## Размести правило у владельца
+## Edit the source that owns the rule
 
-| Что меняется | Где редактировать |
+| Change | Where to edit |
 | --- | --- |
-| Сопровождение самой коллекции | Корневой `AGENTS.md`. Навигация и выбор профиля для человека — корневой `README.md`. |
-| Общие обязательства в принимающем проекте | `AGENTS.md` профиля. Порядок работы и общие ответственности — `.agents/workflow.md`, специализация — `.agents/profile.md`. |
-| Условие выбора процедуры | `.agents/README.md` профиля. Укажи, по какому запросу или признаку открывать нужный материал. |
-| Повторяемая процедура | `skills/<имя>/SKILL.md` с полями `name` и `description`. Подробные примеры и справочные материалы — рядом в `references/`. |
-| Ответственность роли | `.agents/roles/<имя>.md`. Для ролей и навыков редактируй канонический файл. При изменении их состава или имён обнови клиентские ссылки и адаптеры по [схеме подключения](2-agent-rules-general/agents_docs/setup.md). |
-| Установка, объяснение процесса, проверочный сценарий | `agents_docs/` профиля. Паспорт отражает фактический состав. [Карта документов](2-agent-rules-general/agents_docs/README.md) |
-| Исследование или обоснование для сопровождающего | [Справочник и его указатель](0-agent-rules-reference/sources/README.md). В экспорт переноси только применимый вывод. |
+| Collection maintenance | Root `AGENTS.md`. Put navigation and profile selection for people in the root `README.md`. |
+| Project-wide obligations | The profile's `AGENTS.md`. Put workflow and shared responsibilities in `.agents/workflow.md` and specialization in `.agents/profile.md`. |
+| When to use a procedure | The profile's `.agents/README.md`. Name the request or condition that should trigger it. |
+| Repeatable procedure | `skills/<name>/SKILL.md` with `name` and `description` fields. Put detailed examples and reference material in the skill's `references/` directory. |
+| Role responsibilities | `.agents/roles/<name>.md`. Edit the canonical source for each role or skill. When adding, removing, or renaming one, update client links and adapters using the [setup guide](2-agent-rules-general/agents_docs/setup.md). |
+| Setup, workflow explanations, evaluation scenarios | The profile's `agents_docs/`. Keep `AGENTS_README.md` consistent with the profile contents. See the [document map](2-agent-rules-general/agents_docs/README.md). |
+| Research or rationale for maintainers | The [reference collection and index](0-agent-rules-reference/sources/README.md). Carry only the applicable conclusion into a portable profile. |
 
-## Как писать инструкции и документы
+## Write for the intended reader
 
-Проверяй исходные допущения. Предлагай минимальное решение конкретной задачи и объясняй существенные
-компромиссы. Для нового правила назови ситуацию, ожидаемое действие агента и наблюдаемый результат.
-Если существующая процедура уже покрывает задачу, уточни её у владельца. Добавляй роль, когда появляется
-отдельная ответственность, и навык, когда нужна отдельная процедура.
+Write agent-facing material in concise, direct English throughout the collection. This includes
+`AGENTS.md`, context routers, role definitions, skills, and instructions embedded in client adapters.
+Use consistent terms. State when a rule applies, what the agent should do, and what result to check.
+Preserve exact commands, paths, identifiers, and quoted input when their spelling matters.
+Use Russian for human-facing material such as profile overviews, maintainer references, and the update log.
 
-Пиши на языке и в стиле окружающих файлов. В этой коллекции рабочие инструкции профилей обычно написаны
-на английском, паспорта, справочник и журнал — на русском. Ссылайся на канонический документ по пути
-относительно текущего файла. При переносе или переименовании обнови входящие ссылки и маршруты чтения.
-Оставляй выбор стека, команд, инструментов и соглашений принимающему проекту. Для утверждений о версиях
-и возможностях клиентов проверяй актуальные первичные источники. Идеи из `TODO.md` сверяй с реализацией и поручением.
+Check assumptions, propose the smallest solution that addresses the task, and explain material
+trade-offs. If a procedure already covers the task, refine it at its source. Add a role for a distinct
+responsibility or a skill for a distinct procedure.
 
-## Как проверить изменение
+Use relative links to canonical documents. After a move or rename, update incoming links and router
+entries. Leave stack, command, tool, and convention choices to the receiving project. Check current
+primary sources for claims about client versions or capabilities. Check ideas in `TODO.md` against
+both the implementation and the user's task.
 
-- Для текста проверь смысл по источнику и затронутые ссылки. Для общей правки сравни итоговые разделы
-  применимых профилей и проверь, что сохранены их намеренные различия.
-- Для нового профиля или изменения упаковки скопируй профиль отдельно во временный каталог со скрытыми
-  файлами и ссылками. Проверь, что маршруты, роли, навыки и адаптеры разрешаются внутри копии.
-- Для изменения поведения используй подходящий сценарий в `agents_docs/evals.md` или дополни его.
-  При изменении маршрута проверь также близкую задачу, на которой он должен быть пропущен.
-  Различай проверку структуры, перенос, обнаружение реальным клиентом и результат выполнения задачи.
-  [Методика оценки](0-agent-rules-reference/sources/07-evaluation-and-compatibility.md)
-- Для обновления переносимого шаблона добавь датированную запись и ссылку в начало [журнала обновлений](0-agent-rules-reference/template-updates/README.md).
-  Укажи затронутые профили, изменения для агента и фактические результаты проверок. Если пользователь
-  разрешил править только каталог профиля, отметь в отчёте, что запись в журнале пропущена.
+## Verify the change
+
+- For text edits, check the meaning against the source and verify affected links. For shared changes,
+  compare the resulting sections across applicable profiles and confirm their intended differences.
+- For a new profile or packaging change, copy the profile to a temporary directory with hidden files
+  and symlinks. Verify that router links, roles, skills, and adapters resolve within that copy.
+- For behavior changes, run or extend a relevant scenario in `agents_docs/evals.md`. When changing
+  a routing condition, also check a similar task that should skip the route. Distinguish structural
+  checks, portability, discovery by an actual client, and observed task outcomes.
+  [Evaluation method](0-agent-rules-reference/sources/07-evaluation-and-compatibility.md)
+- For a portable template update, add a dated entry and link it at the top of the
+  [update log](0-agent-rules-reference/template-updates/README.md). Record affected profiles, changes
+  in agent behavior, and actual verification results. If edits are restricted to a profile directory,
+  mention the skipped log entry in your report.
