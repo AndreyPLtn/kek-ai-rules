@@ -1,6 +1,6 @@
 ---
 name: analyze-requirements
-description: Clarify ambiguous system behavior into sourced scenarios, business rules and observable acceptance criteria. Use for requirements analysis, not routine fixes with clear expectations.
+description: Clarify ambiguous system behavior or draft and review acceptance criteria for material requirements. Use the task and accepted sources to define observable outcomes.
 ---
 
 # Analyze requirements
@@ -20,6 +20,10 @@ Produce the smallest useful analysis in the requested format:
 - Relevant business rules, state transitions, permissions, data and integration semantics.
 - Observable acceptance criteria, including important exceptions and compatibility obligations.
 - Sources, assumptions, unresolved decisions and verification limits.
+
+For each material criterion, look for a plausible outcome that would pass it while violating the
+requirement it checks. If you find one, revise the criterion so it rejects that outcome. When state
+can change between an action and its result, specify which state the check should observe and when.
 
 Include only fields that matter to the task. Separate functional behavior from technical design.
 Describe required API/event semantics without creating a competing copy of the owning contract.

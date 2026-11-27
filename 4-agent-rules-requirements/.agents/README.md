@@ -17,7 +17,7 @@ target is not a passed check. Load only the relevant procedure and reference:
 | Existing behavior, owners or impact | [research-code](skills/research-code/SKILL.md) |
 | Create/extend/extract components, hooks or utilities | [reuse-first](skills/reuse-first/SKILL.md) |
 | Docs audit, changed behavior/contracts needing explanation, or a request to generate architecture views from project sources | [maintain-docs](skills/maintain-docs/SKILL.md) |
-| Ambiguous requirements affecting acceptance | [analyze-requirements](skills/analyze-requirements/SKILL.md) |
+| Ambiguity affecting acceptance, or a request to draft or review acceptance criteria for a material requirement | [analyze-requirements](skills/analyze-requirements/SKILL.md) |
 
 For authorized delegation, read the matching `roles/` entry; shared ownership remains in workflow
 and profile. Keep a bounded checkpoint only when useful, in the project's authorized task-state
