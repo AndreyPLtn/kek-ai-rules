@@ -37,9 +37,15 @@ which copies it affects. Each profile must work when copied on its own.
 
 Write agent-facing material in concise, direct English throughout the collection. This includes
 `AGENTS.md`, context routers, role definitions, skills, and instructions embedded in client adapters.
-Use consistent terms. State when a rule applies, what the agent should do, and what result to check.
+Use the project's terminology consistently so the agent can match instructions to code and
+documentation. Define unfamiliar terms on first use. State when a rule applies, what the agent
+should do, and what result to check.
 Preserve exact commands, paths, identifiers, and quoted input when their spelling matters.
 Use Russian for human-facing material such as profile overviews, maintainer references, and the update log.
+
+For spec-driven development (SDD), write each requirement so an agent can implement and verify it
+from the specification and its linked context. State the conditions, expected behavior, and observable
+acceptance criteria. Record unresolved decisions as open questions.
 
 Check assumptions, propose the smallest solution that addresses the task, and explain material
 trade-offs. If a procedure already covers the task, refine it at its source. Add a role for a distinct
