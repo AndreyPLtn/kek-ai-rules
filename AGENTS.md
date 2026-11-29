@@ -31,8 +31,8 @@ which copies it affects. Each profile must work when copied on its own.
 | When to use a procedure | The profile's `.agents/README.md`. Name the request or condition that should trigger it. |
 | Repeatable procedure | Edit `skills-store/<name>/SKILL.md` with its `name` and `description` fields. Put detailed examples and reference material in the skill's `references/`. Follow [Update skills and their consumers](#update-skills-and-their-consumers). |
 | Skill catalog | Use `skills-store/README.md` for the skill list and profile membership. Keep a short Russian overview in each skill's `README.md` for catalog readers. |
-| Role responsibilities | `.agents/roles/<name>.md`. Edit the canonical source for each role or skill. When adding, removing, or renaming one, update client links and adapters using the [setup guide](2-agent-rules-general/agents_docs/setup.md). |
-| Setup, workflow explanations, evaluation scenarios | The profile's `agents_docs/`. Keep `AGENTS_README.md` consistent with the profile contents. See the [document map](2-agent-rules-general/agents_docs/README.md). |
+| Role responsibilities | `.agents/roles/<name>.md`. Edit the canonical source for each role or skill. When adding, removing, or renaming one, update client links and adapters using the [setup guide](2-agent-rules-general/dev_doc/setup.md). |
+| Setup, workflow explanations, evaluation scenarios | The profile's `dev_doc/`. Keep `AGENTS_README.md` consistent with the profile contents. See the [document map](2-agent-rules-general/dev_doc/README.md). |
 | Research or rationale for maintainers | The [reference collection and index](0-agent-rules-reference/sources/README.md). Carry only the applicable conclusion into a portable profile. |
 
 ## Update skills and their consumers
@@ -87,7 +87,7 @@ both the implementation and the user's task.
   Follow its router link and both client symlinks to the profile's own skill.
 - For a new profile or packaging change, copy the profile to a temporary directory with hidden files
   and symlinks. Verify that router links, roles, skills, and adapters resolve within that copy.
-- For behavior changes, run or extend a relevant scenario in `agents_docs/evals.md`. When changing
+- For behavior changes, run or extend a relevant scenario in `dev_doc/evals.md`. When changing
   a routing condition, also check a similar task that should skip the route. Distinguish structural
   checks, portability, discovery by an actual client, and observed task outcomes.
   [Evaluation method](0-agent-rules-reference/sources/07-evaluation-and-compatibility.md)

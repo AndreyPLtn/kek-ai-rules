@@ -21,8 +21,8 @@
 | Остановка и отсутствие прогресса | [upd workflow](../../2-agent-rules-general/.agents/workflow.md) | Подконтрольные дочерние работы, пределы остановки, запрет бесцельных повторов |
 | Состояние исполнения при передаче | [upd skill](../../2-agent-rules-general/skills/task-handoff/SKILL.md) и [бланк](../../2-agent-rules-general/skills/task-handoff/references/checkpoint.md) | Подтверждённые эффекты, неизвестные результаты, незавершённые операции и заданные лимиты |
 | Соразмерность числа исполнителей | [upd workflow](../../2-agent-rules-general/.agents/workflow.md) | Доступность субагентов сама по себе не требует делегирования; строгая независимая приёмка сохраняется |
-| Наблюдаемые сценарии проверки | [upd evals](../../2-agent-rules-general/agents_docs/evals.md) | Инъекции, сохранение scope, повторы, отмена, данные и положительные сценарии |
-| Единый источник skills и ролей | [base setup](../../1-agent-rules-core/agents_docs/setup.md) и [upd setup](../../2-agent-rules-general/agents_docs/setup.md) | В обеих папках клиентские копии заменены девятью относительными symlinks |
+| Наблюдаемые сценарии проверки | [upd evals](../../2-agent-rules-general/dev_doc/evals.md) | Инъекции, сохранение scope, повторы, отмена, данные и положительные сценарии |
+| Единый источник skills и ролей | [base setup](../../1-agent-rules-core/dev_doc/setup.md) и [upd setup](../../2-agent-rules-general/dev_doc/setup.md) | В обеих папках клиентские копии заменены девятью относительными symlinks |
 
 При обновлении 2026-10-20 содержательные изменения правил вносились только в `2-agent-rules-general`.
 В `1-agent-rules-core` тогда изменялись только клиентские подключения на симлинки.

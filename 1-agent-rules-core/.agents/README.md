@@ -17,5 +17,5 @@ target is not a passed check. Load only the relevant procedure and reference:
 
 For authorized delegation, read the matching `roles/` entry; shared ownership remains in workflow
 and profile. Keep a bounded checkpoint only when useful, in the project's authorized task-state
-location. Read [AGENTS_README](../AGENTS_README.md) and [setup](../agents_docs/setup.md) only while
+location. Read [AGENTS_README](../AGENTS_README.md) and [setup](../dev_doc/setup.md) only while
 installing/maintaining this bundle, not as application architecture. Do not read sibling profiles.
