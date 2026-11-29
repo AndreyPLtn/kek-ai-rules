@@ -16,6 +16,13 @@ result. A project may have stronger requirements. Discover commands and fixtures
   when practical; do not damage user work to recreate an old defect.
 - Check real affected consumers after public/shared changes. Mocks and separate unit passes do not
   establish integration; record what a fixture covers and what remains untested.
+- When removing apparently unused code, files or dependencies, treat search and analyzer results as
+  candidates. Check public entry points and indirect uses through configuration, framework conventions,
+  scripts or dynamic loading. Keep uncertain candidates and explain what evidence is missing.
+- Run a check that exercises the affected entry point before removing confirmed candidates. Repeat
+  the same check after each small group of removals. If a group introduces a regression, isolate and
+  revert your failing edit while preserving unrelated work. When installed packages could mask a
+  missing dependency, verify the affected build or startup from a clean installation.
 - Reuse successful evidence while its inputs remain unchanged. Repeat after relevant edits, failures
   or new concerns, not merely to produce fresh output before every message.
 - Report exact commands/results, scope and important skips. A partial check supports its scope, not

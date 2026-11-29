@@ -10,6 +10,12 @@ permissions and acceptance; a local function or component change alone does not 
   change. Keep the data and behavior enforcing one invariant, transaction or use case together.
 - Coupling includes data, contract, runtime, build and failure dependencies. Inspect the number,
   direction and stability of relevant connections, including implicit shared mutable state.
+- When a changed dependency closes a cycle, trace one complete path through the symbols used at
+  each step. Distinguish type references from runtime uses and explain the effect of the cycle
+  before recommending a change.
+- When callers update another module's internal state or must call its operations in a fixed order,
+  identify the invariant those callers maintain. Consider whether a single operation on the owning
+  module could enforce it. Reading a documented public field is ordinary use of the contract.
 - Prefer high cohesion and necessary, explicit coupling. Do not maximize cohesion mechanically or
   claim zero coupling. File size, import counts, directory layout and change frequency are signals,
   not verdicts or mandatory thresholds.
