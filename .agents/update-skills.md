@@ -1,0 +1,23 @@
+# Update skills and their consumers
+
+When creating or changing a skill in `skills-store/`, update the profiles that use it in the same change.
+
+- **Existing skill.** Cross-check the [catalog](../skills-store/README.md) against the profiles' actual
+  `skills/<name>/` directories. Compare pending edits before copying. Propagate the changed
+  `SKILL.md` and supporting files to every consuming profile. Apply reference file additions,
+  renames and removals there as well. If the trigger or expected result changes, update the router
+  entries and other instructions that rely on the old behavior.
+- **New skill or new consumer.** Choose the profiles whose tasks call for the procedure and record
+  them in the catalog. In each selected profile, copy the instructions and resources into
+  `skills/<name>/`. Add the trigger and skill link to `.agents/README.md`. Create the relative
+  symlinks `.agents/skills/<name>` and `.claude/skills/<name>` pointing to `../../skills/<name>`.
+  Update the affected role or profile instructions if they direct work to the skill. Adjust the
+  overviews, skill lists and counts that describe the affected profiles.
+
+Keep each profile copy self-contained. If the skill links to another skill or a project rule,
+verify that the target exists inside every consuming profile. Keep the Russian skill overview
+in the store and update it when the skill's purpose or usage changes.
+
+Verify that catalog membership matches the profiles that contain the skill.
+Compare each copy's file list and contents with the store's instructions and resources.
+Follow its router link and both client symlinks to the profile's own skill.
