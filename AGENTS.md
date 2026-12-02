@@ -10,12 +10,15 @@ usable on its own.
   with paths, assumptions and material disagreements. Edit only when asked.
 - **One profile.** Read its `AGENTS_README.md`, `.agents/README.md` and the file that owns the rule.
   Respect a single-profile scope. Report relevant differences in other copies.
-- **Shared rule.** Use General as the reference for shared files and the [skill catalog](skills-store/README.md)
-  for skills. Compare applicable copies before editing. Preserve Core's shorter workflow and the
-  conditions that trigger specialized procedures. [Example](0-agent-rules-reference/template-updates/2026-11-26-architecture-as-code.md)
+- **Shared rule.** Find role and skill sources in their catalogs below. Use General as the reference
+  for other shared files. Compare applicable copies before editing. Preserve Core's shorter workflow
+  and the conditions that trigger specialized procedures.
+  [Example](0-agent-rules-reference/template-updates/2026-11-26-architecture-as-code.md)
 - **New profile.** Follow the [creation procedure and directory layout](.agents/create-profile.md).
+- **Role or its consumers.** Start with the [role catalog](roles-store/README.md) and follow the
+  [role update procedure](.agents/update-roles.md) when changing a role, its adapters or its profile membership.
 - **Skill or its consumers.** When adding or changing a skill or its profile membership, follow the
-  [skill update procedure](.agents/update-skills.md).
+  [skill catalog](skills-store/README.md) and the [skill update procedure](.agents/update-skills.md).
 
 ## Place each rule with its owner
 
@@ -30,10 +33,12 @@ usable on its own.
   reads there. Keep credentials and session data outside the repository.
 - **Inside a portable profile.** Put project-wide obligations in its `AGENTS.md`, shared workflow
   in `.agents/workflow.md`, specialization in `.agents/profile.md` and triggers in `.agents/README.md`.
-  Edit roles in `.agents/roles/` and align client adapters using the [setup guide](2-agent-rules-general/dev_doc/setup.md).
+  Keep local role files in `.agents/roles/` and align client adapters using the
+  [setup guide](2-agent-rules-general/dev_doc/setup.md).
   Put human-facing guides and evaluations in `dev_doc/` and keep `AGENTS_README.md` consistent.
-- **Collection sources.** Maintain reusable skills in `skills-store/<name>/SKILL.md` with `name` and
-  `description`, reference material in `references/` and a short Russian overview in each skill's
+- **Collection sources.** Maintain role instructions in `roles-store/<name>/ROLE.md` and distribute
+  them to the profiles listed in the role catalog. Maintain reusable skills in `skills-store/<name>/SKILL.md`
+  with `name` and `description`, reference material in `references/` and a short Russian overview in each skill's
   `README.md`. Keep research and rationale in the [reference collection](0-agent-rules-reference/sources/README.md).
   Carry only applicable conclusions into portable profiles.
 

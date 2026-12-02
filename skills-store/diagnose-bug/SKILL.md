@@ -1,21 +1,23 @@
 ---
 name: diagnose-bug
-description: Investigate a reproducible defect through evidence and small hypothesis checks before making a scoped fix.
+description: Diagnose a reported mismatch between expected and observed behavior, including when the steps to reproduce it are unknown.
 ---
 
 # Diagnose a bug
 
-Start from expected behavior, actual behavior, affected scope and a reproduction. Read relevant
-instructions, contracts and source without asking for permission for routine authorized inspection.
-If reproduction is missing, seek the smallest observable example and mark unverified assumptions.
+Establish the expected behavior, reported symptom and affected scope. Read relevant instructions,
+contracts and source within the task's authorization.
 
-1. Reproduce with the smallest relevant command or input. Preserve exact evidence; remove secrets.
+1. Find the smallest input or command that reproduces the symptom. If it cannot be reproduced,
+   work from available observations and identify what remains unverified. Remove secrets from evidence.
 2. Form a concrete hypothesis tied to that evidence. Check one discriminating case at a time rather
    than applying several speculative fixes. Separate an environment failure from a code defect.
-3. Explain the cause and why the evidence supports it. If it remains uncertain, report what was ruled
-   out and the next useful check; do not present a guess as a confirmed cause.
-4. Within the active role's edit ownership, apply the smallest sufficient fix and a regression check
-   when useful. If implementation belongs to another role, hand off evidence instead of editing.
+3. If a check rules out a hypothesis or leaves competing explanations, run the next available check
+   within scope that distinguishes the remaining possibilities. If none is available, report what was
+   ruled out and which observation is missing. Explain a confirmed cause with its evidence.
+4. For diagnosis alone, return the findings. When a fix is authorized, apply the smallest sufficient
+   change within the active role's edit ownership and add a regression check when useful. If implementation
+   belongs to another role, hand off the evidence.
 5. Run relevant checks and report reproduction before/after, changes, actual results, skipped checks
    and residual risk. Stop at an unplanned material architectural change and route the decision through the project
    workflow. Do not broaden scope to unrelated defects or add a test for every inspection action.

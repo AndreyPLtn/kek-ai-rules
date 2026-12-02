@@ -12,9 +12,11 @@
    matching tasks from `.agents/README.md`. In the new copy, remove roles, skills, client settings
    and examples that only serve the old specialization. Align the routes and
    [client adapters](../2-agent-rules-general/dev_doc/setup.md) with the resulting roles and skills.
-   Follow [Update skills and their consumers](update-skills.md) for each included skill.
+   Source included roles and skills through the [role](update-roles.md) and [skill](update-skills.md)
+   update procedures.
 4. Update the profile name, selection criteria and actual role and skill counts in `AGENTS_README.md`.
-   Add it to the [profile catalog](../README.md) and record its skills in the [skill catalog](../skills-store/README.md).
+   Add the profile to the [profile catalog](../README.md). Record its membership in the
+   [role catalog](../roles-store/README.md) and [skill catalog](../skills-store/README.md).
 5. In `dev_doc/evals.md`, cover the representative task and a similar task that should stay on the
    base workflow. Keep any historical results attributed to the profile and snapshot actually tested.
    [Verify the change](../AGENTS.md#verify-the-change) on a standalone copy and record the new profile's results
@@ -38,7 +40,7 @@ N-agent-rules-<classification>/
 │   ├── execution.md                # Delegation and external actions
 │   ├── verification.md
 │   ├── cohesion-coupling.md
-│   ├── roles/<role>.md             # Canonical role instructions
+│   ├── roles/<role>.md             # Local role instructions for this project
 │   └── skills/<skill> -> ../../skills/<skill>
 ├── skills/<skill>/
 │   ├── SKILL.md                    # Canonical procedure within this profile

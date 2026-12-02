@@ -11,7 +11,7 @@ target is not a passed check. Load only the relevant procedure and reference:
 
 | Task | Skill |
 | --- | --- |
-| Reproducible defect | [diagnose-bug](skills/diagnose-bug/SKILL.md) |
+| Diagnose a concrete symptom, even without known reproduction steps | [diagnose-bug](skills/diagnose-bug/SKILL.md) |
 | Fixed-diff read-only review | [review-change](skills/review-change/SKILL.md) |
 | Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
 | Existing behavior, owners or impact | [research-code](skills/research-code/SKILL.md) |

@@ -25,6 +25,11 @@ Local implementation → Developer responsibility, then verification. The task a
 are sufficient. Existing routing, an ordinary page, an internal signature change or a local extraction
 does not itself require Architect. Apply relevant profile procedures without extra approval gates.
 
+When a step depends on an earlier result, identify the prerequisite and how to verify it. If new
+evidence disproves it, revise the affected steps before continuing them. Keep the agreed criteria
+and any work whose inputs still hold. In split work, report the finding to the lead or Coordinator,
+who updates the affected assignments.
+
 Material architecture change → Architect → resolve decisions outside existing authority → Developer
 → verification. Triggers include data ownership, public semantics/compatibility, cross-module
 dependency direction, deployment/trust boundaries, or introducing/replacing a framework. Record

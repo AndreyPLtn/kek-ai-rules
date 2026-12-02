@@ -1,6 +1,6 @@
 ---
 name: research-code
-description: Investigate existing code, ownership, dependencies or change impact before implementation. Use for scoped research, not a fixed-diff review or a reproducible bug investigation.
+description: Investigate existing code, ownership, dependencies or change impact before implementation. Route fixed-diff reviews and diagnosis of reported defects to their respective skills.
 ---
 
 # Research code
