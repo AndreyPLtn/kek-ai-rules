@@ -19,6 +19,10 @@ usable on its own.
   [role update procedure](.agents/update-roles.md) when changing a role, its adapters or its profile membership.
 - **Skill or its consumers.** When adding or changing a skill or its profile membership, follow the
   [skill catalog](skills-store/README.md) and the [skill update procedure](.agents/update-skills.md).
+- **Project sources.** Use the [source guide](0-agent-rules-reference/sources/12-project-sources.md)
+  and [integration catalog](integrations-store/README.md). Keep provider notes standalone.
+  Keep the schema and tests in the configure-sources skill, shared selection rules in
+  `.agents/sources.md` within each profile, and live bindings in receiving projects only.
 
 ## Place each rule with its owner
 
@@ -56,6 +60,10 @@ claims, and check ideas in `TODO.md` against the implementation and the user's t
 
 ## Verify the change
 
+- Run `make ai-check` for collection consistency and standalone copies. Run `make ai-test`
+  for changes to tools. Check the [command guide](0-agent-rules-reference/sources/11-collection-tools.md)
+  when selecting scenarios or regenerating the inventory. Inspect `make ai-gen-diff` before
+  refreshing a changed inventory with `make ai-gen`. Keep collection tooling outside profiles.
 - Check meaning against the source. Use relative links to canonical documents and check incoming links
   and routes after a move. For shared changes, compare the affected copies and their intended differences.
 - For a new profile or packaging change, copy the profile with hidden files and symlinks to a temporary

@@ -1,0 +1,23 @@
+[sources.tasks]
+kind = "issue"
+area = "payments"
+provider = "github"
+via = "cli:gh"
+container = "example/payments"
+authority = ["task_scope"]
+
+[sources.checkout]
+kind = "code"
+area = "payments"
+provider = "git"
+via = "local"
+path = ".."
+authority = ["implementation"]
+
+[sources.reviews]
+kind = "review"
+area = "payments"
+provider = "github"
+via = "cli:gh"
+container = "example/payments"
+related_source = "checkout"

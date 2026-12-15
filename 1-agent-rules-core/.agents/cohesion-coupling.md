@@ -30,6 +30,9 @@ permissions and acceptance; a local function or component change alone does not 
 - Introduce an abstraction only for a stable seam with a real consumer. Shared code also needs shared
   semantics and a compatible lifecycle. Avoid artificial wrappers, pass-through factories,
   interface-per-class, shared dumping grounds and chatty APIs that only move complexity elsewhere.
+- For an important, precise boundary, consider an automated check with existing tooling.
+  Verify transitive paths if prohibited, distinguish production and test edges, and show the
+  violating chain, its impact and a corrective action. Exercise one allowed and one forbidden case.
 - Account for new contract, migration, operational and failure costs where they arise. Check
   independent build, deployment, scaling or failure isolation only where that independence is
   actually promised. Validate scaling claims against measured workloads; modularity alone does not

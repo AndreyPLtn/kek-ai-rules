@@ -1,0 +1,274 @@
+"""Offline collection checks and deterministic inventory."""
+import argparse
+import difflib
+import json
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import unquote
+
+if sys.version_info < (3, 11):
+    sys.exit("Для проверок коллекции нужен Python 3.11+")
+
+try:
+    import yaml
+except ModuleNotFoundError:
+    sys.exit("Для проверок коллекции нужен PyYAML. Проверьте окружение Python.")
+
+from catalog import catalog, check_paths, compare, members, profiles, verify
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "skills-store/configure-sources/scripts"))
+import sources
+
+OUTPUT = Path("0-agent-rules-reference/inventory.generated.md")
+COMMON = ("AGENTS.md", "CLAUDE.md", ".agents/execution.md", ".agents/verification.md",
+          ".agents/cohesion-coupling.md", "dev_doc/composition.md",
+          ".agents/sources.md", ".agents/sources.example.toml")
+KINDS = ("roles", "skills")
+LINK = re.compile(r"(?:\[[^\]\n]*\]\(\s*|^\s*\[[^\]\n]+\]:\s*)(<[^>\n]+>|[^\s)]+)", re.M)
+
+
+def markup(path):
+    return re.sub(r"^```.*?^```[ \t]*$", "", path.read_text(), flags=re.S | re.M)
+
+
+def links(files, base):
+    errors = []
+    for path in files:
+        if path.is_symlink():
+            continue
+        for link in LINK.findall(markup(path)):
+            link = link.strip("<>")
+            if re.match(r"(https?://|mailto:)", link):
+                continue
+            url, _, anchor = unquote(link).partition("#")
+            name = url.split("?")[0]
+            target = (path.parent / name if name else path).resolve()
+            if Path(name).is_absolute() or not target.is_relative_to(base) or not target.exists():
+                errors.append(f"{path}: недопустимая или отсутствующая цель {link}")
+            elif anchor and target.suffix == ".md":
+                doc = markup(target)
+                anchors = {re.sub(r"[^\w -]", "", head.lower()).replace(" ", "-")
+                           for head in re.findall(r"^#+\s+(.+)$", doc, re.M)}
+                anchors.update(re.findall(r'<a (?:id|name)="([^"]+)"', doc))
+                if anchor not in anchors:
+                    errors.append(f"{path}: отсутствует раздел {link}")
+    return errors
+
+
+def provider_checks(root):
+    store = root / "integrations-store"
+    if store.is_symlink() or not store.is_dir():
+        raise ValueError(f"{store}: нужен локальный каталог подключений")
+    check_paths(store)
+    index = store / "README.md"
+    names = re.findall(r"^\| .*?\]\(([a-z0-9_-]+)/README\.md\)", index.read_text(), re.M)
+    folders = [entry for entry in store.iterdir() if entry.is_dir()]
+    if not folders or sorted(names) != sorted(entry.name for entry in folders):
+        raise ValueError(f"{index}: проверьте список подключений")
+    errors = []
+    for folder in folders:
+        if folder.is_symlink():
+            raise ValueError(f"{folder}: нужен самостоятельный каталог")
+        check_paths(folder)
+        errors.extend(links(folder.rglob("*.md"), folder))
+        for name in ("INTEGRATION.md", "README.md"):
+            if not (folder / name).read_text().strip():
+                errors.append(f"{folder / name}: отсутствует описание")
+        with tempfile.TemporaryDirectory() as tmp:
+            # Paths in provider examples describe the installed project layout.
+            example = Path(tmp) / ".agents/sources.toml"
+            example.parent.mkdir()
+            shutil.copyfile(folder / "sources.example.toml", example)
+            entries = sources.load(example)
+        if not any(row["provider"] == folder.name for row in entries.values()):
+            errors.append(f"{folder}: пример не содержит свой провайдер")
+    return errors
+
+
+def local_checks(p):
+    check_paths(p)
+    errors = links(p.rglob("*.md"), p)
+    sources.load(p / ".agents/sources.example.toml")
+    if (p / ".agents/sources.toml").exists():
+        errors.append(f"{p.name}: активный реестр относится к принимающему проекту")
+    if "](sources.md)" not in (p / ".agents/README.md").read_text():
+        errors.append(f"{p.name}: проверьте маршрут к правилам выбора источника")
+    for name in ("AGENTS.md", "AGENTS_README.md", "Makefile", ".agents/README.md",
+                 ".agents/workflow.md", ".agents/profile.md", ".agents/execution.md",
+                 ".agents/verification.md", ".agents/cohesion-coupling.md", "dev_doc/evals.md",
+                 "dev_doc/setup.md", "dev_doc/README.md", "dev_doc/workflow.md",
+                 "dev_doc/composition.md", "dev_doc/terms.md", "dev_doc/sources.md", ".agents/sources.md"):
+        if not (p / name).is_file():
+            errors.append(f"{p.name}: отсутствует {name}")
+    if "@AGENTS.md" not in (p / "CLAUDE.md").read_text().splitlines():
+        errors.append(f"{p.name}/CLAUDE.md: отсутствует импорт @AGENTS.md")
+    return errors
+
+
+def portable(root):
+    errors = []
+    with tempfile.TemporaryDirectory(prefix="portable profiles ") as tmp:
+        ps = profiles(root)
+        catalogs = {kind: catalog(root, kind, ps) for kind in KINDS}
+        for number, p in ps.items():
+            # Only one profile is present in the temporary workspace at a time.
+            with tempfile.TemporaryDirectory(dir=tmp) as folder:
+                copy = shutil.copytree(p, Path(folder) / "project", symlinks=True)
+                errors.extend(local_checks(copy))
+                for kind, entries in catalogs.items():
+                    errors.extend(f"{p.name}: {error}" for error in compare(root, copy, kind, members(entries, number)))
+    if not errors:
+        print(f"Автономные копии проверены — {len(ps)}.")
+    return errors
+
+
+def inventory(root):
+    table = {}
+    for number, p in profiles(root).items():
+        check_paths(p)
+        skills = sorted(s.name for s in (p / "skills").iterdir() if s.is_dir())
+        table[str(number)] = {
+            "profile": p.name,
+            "roles": sorted(r.stem for r in (p / ".agents/roles").glob("*.md")),
+            "adapters": sorted(r.stem for r in (p / ".codex/agents").glob("*.toml")),
+            "skills": skills,
+            "resources": {name: sorted(str(f.relative_to(p / "skills" / name))
+                                        for f in (p / "skills" / name).rglob("*")
+                                        if f.is_file() and f.name != "SKILL.md") for name in skills},
+        }
+    return table
+
+
+def render(data):
+    lines = ["<!-- make ai-gen -->", "# Состав переносимых профилей", "",
+             "Проверка из корня коллекции — `make ai-gen-check`. Полный состав адаптеров и ресурсов "
+             "доступен через `make -s ai-inventory JSON=1`.", ""]
+    for number, row in data.items():
+        lines.append(f"- [{number} — {row['profile'].split('-rules-')[1]}](../{row['profile']}/AGENTS_README.md)"
+                     f" — навыки {len(row['skills'])}, роли {len(row['roles'])}, адаптеры Codex {len(row['adapters'])}")
+    for kind, title in (("skills", "Навыки"), ("roles", "Роли")):
+        lines.extend(["", f"## {title}", "", "| Источник | " + " | ".join(data) + " |",
+                      "| --- |" + " :---: |" * len(data)])
+        for name in sorted({s for row in data.values() for s in row[kind]}):
+            cells = ("✓" if name in row[kind] else "—" for row in data.values())
+            lines.append(f"| [{name}](../{kind}-store/{name}/README.md) | " + " | ".join(cells) + " |")
+    lines.extend(["", "## Файлы навыков", ""])
+    for name, paths in sorted({name: paths for row in data.values()
+                               for name, paths in row["resources"].items() if paths}.items()):
+        refs = ", ".join(f"[{path}](../skills-store/{name}/{path})" for path in paths)
+        lines.append(f"- `{name}` — {refs}")
+    return "\n".join(lines) + "\n"
+
+
+def metadata(root):
+    errors = []
+    ps = profiles(root)
+    reference = ps[2]
+    overview = (root / "README.md").read_text()
+    listed = re.findall(r"\]\((\d+-agent-rules-[\w-]+)/AGENTS_README\.md\)", overview)
+    if sorted(listed) != sorted(p.name for p in ps.values()):
+        errors.append("README.md: проверьте список профилей")
+    for n, p in ps.items():
+        expected = [len(list((p / "skills").iterdir())), len(list((p / ".agents/roles").glob("*.md")))]
+        passport = (p / "AGENTS_README.md").read_text()
+        match = re.search(r"\| Состав \| (\d+) навы\w+, (\d+) рол", passport)
+        if not match or list(map(int, match.groups())) != expected:
+            errors.append(f"{p.name}/AGENTS_README.md: проверьте числа навыков и ролей {expected}")
+        for line in overview.splitlines():
+            if f"]({p.name}/AGENTS_README.md)" in line:
+                for value, word in re.findall(r"(\d+) (?:общих )?(навы|рол)", line):
+                    if int(value) != expected[int(word == "рол")]:
+                        errors.append(f"README.md: устаревшие числа у {p.name}")
+        paths = COMMON if n == 1 else (*COMMON, ".agents/workflow.md", "dev_doc/sources.md")
+        for path in paths:
+            if (p / path).read_bytes() != (reference / path).read_bytes():
+                errors.append(f"{p.name}/{path}: расхождение с General")
+    return errors
+
+
+def generated(root, action):
+    path = root / OUTPUT
+    if path.parent.is_symlink() or path.is_symlink() or not path.resolve().is_relative_to(root):
+        raise ValueError(f"{OUTPUT}: недопустимый путь записи")
+    expected = render(inventory(root)).encode()
+    current = path.read_bytes() if path.exists() else b""
+    if expected == current:
+        return []
+    if action in ("gen-diff", "diff"):
+        sys.stdout.writelines(difflib.unified_diff(current.decode().splitlines(True),
+                              expected.decode().splitlines(True), fromfile=str(OUTPUT), tofile=str(OUTPUT)))
+    if action == "gen":
+        if path.exists() and not current.startswith(b"<!-- make ai-gen -->\n"):
+            raise ValueError(f"{OUTPUT}: файл без метки генератора, проверьте его вручную")
+        with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+            new = Path(tmp) / path.name
+            new.write_bytes(expected)
+            new.replace(path)
+        print(f"Обновлён {OUTPUT}")
+        return []
+    return [] if action == "gen-diff" else [f"{OUTPUT}: требуется make ai-gen"]
+
+
+def run(root, action, as_json=False):
+    if action == "doctor":
+        print(f"Python {sys.version.split()[0]}, PyYAML {yaml.__version__}")
+        for tool in ("git", "make", "codex", "claude"):
+            print(f"{tool} — {'есть' if shutil.which(tool) else 'нет в PATH'}")
+        return [] if shutil.which("git") and shutil.which("make") else ["Для тестов нужны Git и Make"]
+    if action == "inventory":
+        data = inventory(root)
+        print(json.dumps(data, ensure_ascii=False, indent=2) if as_json else render(data), end="\n" if as_json else "")
+        return []
+    if action == "gen-list":
+        print(OUTPUT)
+        return []
+    if action == "check-portability":
+        return portable(root)
+    if action in ("check-roles", "check-skills"):
+        return verify(root, (action.removeprefix("check-"),))
+    if action == "check-links":
+        errors = []
+    else:
+        errors = verify(root, KINDS)
+        errors.extend(metadata(root))
+    if action in ("check", "diff", "check-links"):
+        for p in profiles(root).values():
+            errors.extend(local_checks(p))
+        errors.extend(links(root.glob("*.md"), root))
+        errors.extend(provider_checks(root))
+        for folder in (".agents", "0-agent-rules-reference", "roles-store", "skills-store", "integrations-store", "tools"):
+            docs = (f for f in (root / folder).rglob("*.md") if f.relative_to(root) != OUTPUT or action == "check-links")
+            errors.extend(links(docs, root))
+    if action != "check-links" and (not errors or action != "gen"):
+        errors.extend(generated(root, action))
+    if action == "check" and not errors:
+        errors.extend(links([root / OUTPUT], root))
+        errors.extend(portable(root))
+    return errors
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Сопровождение коллекции профилей")
+    parser.add_argument("command", choices=["check", "check-links", "check-roles", "check-skills",
+                        "check-portability", "doctor", "diff", "inventory", "gen-list", "gen-check",
+                        "gen-diff", "gen"])
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    try:
+        problems = run(args.root.resolve(), args.command, args.json)
+    except (OSError, ValueError, RuntimeError, KeyError) as exc:
+        sys.exit(f"Проверка прервана — {exc}")
+    if problems:
+        sys.exit("\n".join(problems))
+    if args.command.startswith("check") or args.command in ("diff", "gen-check"):
+        print("Проверка пройдена.")
+
+
+if __name__ == "__main__":
+    main()

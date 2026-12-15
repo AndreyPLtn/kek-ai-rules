@@ -1,0 +1,54 @@
+# Collection maintenance only. Each portable profile owns its own Makefile.
+.DEFAULT_GOAL := help
+PYTHON ?= python3
+CHECK := $(PYTHON) -B .agents/tools/collection/check.py
+EVAL := $(PYTHON) -B .agents/tools/collection/evaluate.py
+CHECK_TARGETS := ai-check-roles ai-check-skills ai-check-links ai-check-portability \
+                 ai-doctor ai-diff ai-gen-list ai-gen-check ai-gen-diff ai-gen
+
+.PHONY: help ai-check ai-inventory ai-test ai-eval-plan ai-eval-check $(CHECK_TARGETS)
+help:
+	@printf '%s\n' 'Проверка среды и коллекции — ai-doctor, ai-check, ai-test' \
+	    'Отдельные проверки — ai-check-roles, ai-check-skills, ai-check-links, ai-check-portability' \
+	    'Карта проекта — ai-sources, ai-sources-check, ai-sources-doctor, ai-sources-probe, ai-sources-test' \
+	    'Состав и расхождения — ai-inventory [JSON=1], ai-diff' \
+	    'Матрица — ai-gen-list, ai-gen-diff, ai-gen-check, ai-gen (запись)' \
+	    'Сценарии — ai-eval-plan [BASE=ветка или CHANGED=путь], ai-eval-check' \
+	    'Руководство — 0-agent-rules-reference/sources/11-collection-tools.md'
+
+ai-check:
+	$(CHECK) check
+	$(EVAL) oracle
+
+$(CHECK_TARGETS):
+	$(CHECK) $(@:ai-%=%)
+
+ai-inventory:
+	@$(CHECK) inventory $(if $(filter 1,$(JSON)),--json)
+
+export BASE CHANGED
+ai-eval-plan:
+	@$(EVAL) plan
+
+ai-eval-check:
+	@$(EVAL) oracle
+
+ai-test: ai-sources-test
+	$(PYTHON) -B -m unittest discover -s .agents/tools/tests
+	$(PYTHON) -B -m unittest discover -s tools/gitlab-review/tests
+
+SOURCE_TOOLS := skills-store/configure-sources/scripts
+# Optional source registry. Only probe may invoke an explicitly selected reader.
+.PHONY: ai-sources ai-sources-check ai-sources-doctor ai-sources-probe ai-sources-test
+
+ai-sources:
+	@$(PYTHON) -IB $(SOURCE_TOOLS)/sources.py list
+
+ai-sources-check ai-sources-doctor:
+	@$(PYTHON) -IB $(SOURCE_TOOLS)/sources.py $(@:ai-sources-%=%)
+
+ai-sources-probe:
+	@$(PYTHON) -IB $(SOURCE_TOOLS)/sources.py probe $(if $(filter command line,$(origin SOURCE_READER)),--reader "$$SOURCE_READER")
+
+ai-sources-test:
+	$(PYTHON) -IB $(SOURCE_TOOLS)/test_sources.py

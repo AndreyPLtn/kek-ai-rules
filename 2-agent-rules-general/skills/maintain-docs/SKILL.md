@@ -5,6 +5,10 @@ description: Maintain or audit documentation when behavior, configuration, publi
 
 # Maintain documentation
 
+For a `document` or `api` source, identify the editable owner, publication target
+and applicable revision. Keep a supplied export or mirror distinct from that owner.
+Only publish to a remote destination when the task covers that action and audience.
+
 Keep the affected explanation aligned with the final result. Follow project ownership and the active
 role's allowed paths. An audit produces findings; edit only when the task authorizes changes.
 
@@ -14,6 +18,9 @@ Start from the affected behavior and the project's existing index, README, compo
 or decision record. Read relevant source, parsers and tests. Establish which files are generated and
 locate their producer; never fix only generated output. No particular docs framework is required.
 
+For generated material, use [generation checks](references/generated-docs.md) to scope the
+audit or refresh. Check the project's change-to-document map when one exists. A config change
+may affect defaults and example settings, an event may affect its consumers and catalog.
 When the task calls for a new generator for an architecture view, follow
 [Architecture as code](references/architecture-as-code.md) to implement and verify it.
 

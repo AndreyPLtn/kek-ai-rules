@@ -5,9 +5,17 @@ description: Clarify ambiguous system behavior or draft and review acceptance cr
 
 # Analyze requirements
 
+For `issue.read` and `document.history`, identify who owns task scope and who approves
+the rule in this area. Cite the applicable decision and revision. If history is unavailable,
+keep the current text usable and name what cannot be established about past approval.
+
 Read the task, existing requirements and relevant source before asking questions. Use the project's
 workflow for ownership and handoffs. This procedure does not authorize implementation or require
 a separate agent, a design approval ceremony or a new document for every task.
+
+When an issue or its comments drive scope, use [issue history](references/issue-analysis.md).
+For competing pages or revisions, use [specification history](references/specification-history.md).
+Apply the same checks to supplied exports. Use only relevant fields from authorized sources.
 
 Distinguish observed behavior, accepted requirements, assumptions and proposals. Code demonstrates
 what happens today; it does not establish what the business intended. Link each material rule to its

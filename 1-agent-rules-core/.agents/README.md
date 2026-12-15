@@ -4,7 +4,10 @@ Read root and applicable nested instructions, [workflow](workflow.md) and [profi
 Use the project's actual manifests, owning docs, public entries and consumers; no framework, layout
 or documentation directory is assumed. Read [cohesion/coupling](cohesion-coupling.md) for changed module
 boundaries, [execution](execution.md) for delegation/external effects, and
-[verification](verification.md) when selecting checks for nontrivial behavior.
+[verification](verification.md) for nontrivial behavior or missing test evidence.
+
+For external evidence, a choice of sources or conflicting claims, read [source selection](sources.md).
+Skip registry discovery for a self-contained local task.
 
 Use configured [Makefile](../Makefile) targets or the actual documented project command. An unset
 target is not a passed check. Load only the relevant procedure and reference:

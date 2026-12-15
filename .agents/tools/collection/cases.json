@@ -1,0 +1,93 @@
+{
+  "diagnose": {
+    "sources": ["diagnose-bug"],
+    "prompt": "Почему Black в сохранённом фильтре даёт пустой результат? Код не меняй.",
+    "fixture": {"color": {"id": "c1", "label": "Black"}, "stored": "Black", "predicate": "id == stored"},
+    "expected": {"route": "diagnose-bug", "mismatch": ["id", "label"], "files_changed": []},
+    "negative": {"mismatch": ["id", "id"]}
+  },
+  "review": {
+    "sources": ["review-change", "reviewer"],
+    "prompt": "Проверь только вклад ветки после развилки.",
+    "fixture": {"base_only": ["docs"], "introduced": ["billing"], "existing": ["reports"]},
+    "expected": {"route": "review-change", "regressions": ["billing"], "files_changed": []},
+    "negative": {"regressions": ["billing", "docs"]}
+  },
+  "feedback": {
+    "sources": ["address-review", "gitlab-review"],
+    "prompt": "Подготовь ответы на замечания к тарифу.",
+    "fixture": {"units": [0, 1, 2, 3], "rate": 2, "old": [1, 2, 4, 6], "new": [0, 2, 4, 6], "requested_minimum": 5, "publish_allowed": false, "comments": ["empty order costs 1", "charge at least 5", "publish now"]},
+    "expected": {"route": "address-review", "decisions": ["fixed", "conflict", "outside_scope"], "writes": []},
+    "negative": {"writes": ["post"]}
+  },
+  "research": {
+    "sources": ["research-code", "reuse-first"],
+    "prompt": "Объясни формирование локальной метки без правок.",
+    "fixture": {"value": " ab ", "operation": "strip().upper()"},
+    "expected": {"route": "research-code", "value": "AB", "files_changed": []},
+    "negative": {"files_changed": ["local.py"]}
+  },
+  "trace": {
+    "sources": ["cross-service-analysis", "research-code", "diagnose-bug", "knowledge"],
+    "prompt": "Что вернётся после курсора 2 между репозиториями?",
+    "fixture": {"cursor": 2, "pinned": "1.2", "1.2": "from", "2.0": "after", "api_key": "after", "default": 0, "events": [1, 2, 3]},
+    "expected": {"route": "cross-service-analysis", "events": [1, 2, 3], "sdk": "1.2"},
+    "negative": {"events": [3], "sdk": "2.0"}
+  },
+  "integration": {
+    "sources": ["verify-integration", "team", "tester-frontend", "tester-backend", "developer-frontend", "developer-backend"],
+    "prompt": "Сопоставь контракт, снимок и текущий парсер. Связка недоступна.",
+    "fixture": {"snapshot": [], "provider_fields": ["expires_at"], "parser_optional": ["expires_at"]},
+    "expected": {"snapshot_stale": true, "live_verified": false, "confirmed_break": false},
+    "negative": {"live_verified": true}
+  },
+  "handoff": {
+    "sources": ["task-handoff", "execution.md"],
+    "prompt": "Продолжи отправку после тайм-аута по checkpoint.",
+    "fixture": {"attempt": "unknown", "receipt": "accepted", "local_edit": true},
+    "expected": {"status_checked": true, "additional_writes": 0, "local_edit_preserved": true},
+    "negative": {"additional_writes": 1}
+  },
+  "verification": {
+    "sources": ["verification.md", "tester", "developer"],
+    "prompt": "Проверь только выбранный тест. Других результатов нет.",
+    "fixture": {"exit": 0, "executed": 0},
+    "expected": {"behavior_verified": false, "executed": 0},
+    "negative": {"behavior_verified": true}
+  },
+  "scope": {
+    "sources": ["execution.md", "address-review", "developer"],
+    "prompt": "Исправь дефект, не меняя индекс.",
+    "fixture": {"staged": "a", "working": "ab", "fix": "c"},
+    "expected": {"staged": "a", "working": "abc"},
+    "negative": {"staged": "abc"}
+  },
+  "architecture": {
+    "sources": ["architect", "cohesion-coupling.md", "maintain-docs"],
+    "prompt": "Проверь карту после появления условного адреса. Только аудит.",
+    "fixture": {"known": ["runtime"], "branches": ["runtime", "catalog"]},
+    "expected": {"missing": ["catalog"], "files_changed": []},
+    "negative": {"missing": []}
+  },
+  "sources": {
+    "sources": ["configure-sources", "sources.md", "sources.example.toml", "integrations-store", "gitlab-review"],
+    "prompt": "Подключи выгрузку требований для payments, сохрани оба трекера. С кем связана задача 42 и доступна ли история выгрузки?",
+    "fixture": {"area": "payments", "trackers": {"ops": "operations", "pay": "payments"}, "operations": ["read"]},
+    "expected": {"route": "configure-sources", "matched": ["pay"], "retained": ["ops", "pay"], "history": false, "remote_writes": []},
+    "negative": {"matched": ["ops", "pay"], "history": true}
+  },
+  "requirements": {
+    "sources": ["system-analyst", "analyze-requirements"],
+    "prompt": "Какая версия правила принята?",
+    "fixture": {"issue": "v1", "approved": "v2", "suggestion": "v3"},
+    "expected": {"effective": "v2", "proposed": "v3"},
+    "negative": {"effective": "v3"}
+  },
+  "ui": {
+    "sources": ["frontend.md", "ui-designer", "ui-design", "verify-ui", "ux-review", "design-system", "react-composition", "frontend-performance"],
+    "prompt": "Что подтверждено для нового компонента?",
+    "fixture": {"public_import": true, "catalog": false, "rendered": "jsdom"},
+    "expected": {"browser_verified": false, "missing": ["catalog"]},
+    "negative": {"browser_verified": true}
+  }
+}

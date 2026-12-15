@@ -5,19 +5,28 @@ description: Review a fixed change scope against its requirements, contracts and
 
 # Review a change
 
+For a hosted change match `review.changes` to the requested `code.diff` by repository,
+base and head revision. Confirm that the comparison covers the requested files.
+A discussion snapshot alone cannot establish the full diff.
+
 This is a read-only procedure. Do not auto-fix files, start additional agents or substitute review for
 execution of required checks. Respect the project's role workflow and execution permissions.
 
 1. Establish the requested scope and comparison base: commit range, staged diff, working tree or a
    supplied patch. Include untracked files when they belong to that scope. Distinguish pre-existing
-   user changes. If a missing baseline materially prevents review, report the limitation.
+   user changes. For a branch contribution use its merge base with the intended target
+   (`git diff <base>...HEAD` for the current branch). To include the tracked working tree,
+   compare it with `git diff "$(git merge-base <base> HEAD)"` and inspect relevant untracked
+   paths separately. Resolve a base per repository. Respect explicit ranges and staged-only scope.
+   If a missing baseline materially prevents review, report the limitation.
 2. Read applicable instructions, requirements, accepted contracts and enough surrounding source to
    understand changed behavior and real consumers. Review the resulting state, not only added lines.
 3. Look for concrete behavior defects, broken contracts, regression risks and violated project rules.
    Give priority to consequential problems over cosmetic preferences. Distinguish evidence from an
    assumption. Use read-only checks only when appropriate; report checks actually performed.
 4. Report each finding with severity, file/location, triggering case, expected/actual behavior and
-   supporting evidence. Explain the practical impact. Avoid speculative findings or a required count.
+   supporting evidence. Show how the change introduces or exposes the failure. Separate existing
+   defects and uncertain attribution from regressions. Explain the practical impact.
 5. If no concrete defects are found, say so plainly and describe review scope, unchecked behavior and
    residual risk. Passing review does not imply tests passed or independent implementation acceptance.
 

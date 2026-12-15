@@ -9,7 +9,8 @@ Read [the profile](profile.md) and applicable owner contracts. Work directly by 
 - When a change affects an existing generated architecture view, locate its generator and source
   inputs, then run the project's check for that view.
 - For material changes to ownership, public semantics/compatibility, dependency direction,
-  deployment/trust boundaries or framework choice, compare technical alternatives and resolve only
+  deployment/trust boundaries or framework choice, compare alternatives, name what would reverse
+  the choice and check mixed versions and rollback limits for migrations. Resolve only
   decisions outside existing authority. Accepted decisions do not require repeated approval.
 - Use Architect responsibility for those technical decisions, Developer for production changes and
   Tester for independent verification when required and authorized. Profiles define responsibilities,

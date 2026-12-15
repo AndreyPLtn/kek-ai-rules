@@ -8,6 +8,10 @@ result. A project may have stronger requirements. Discover commands and fixtures
 - Choose the narrowest check that can actually detect the regression. Unit tests suit isolated logic;
   integration checks suit interacting owners; browser checks establish rendering/focus behavior that
   a DOM emulator cannot. Type/lint/build checks answer different questions from behavior tests.
+- Confirm the intended cases actually ran. A successful exit with no selected tests or all cases
+  skipped gives no behavioral evidence. Check the filter and runner summary. Do not silently
+  broaden an empty selection to the entire suite. Revisit passing assertions and fixtures when
+  behavior changes.
 - TDD is useful for logic with fast deterministic feedback: observe a relevant failure, make the
   smallest correct change, then refactor while preserving behavior. It is not a required interview
   or a mandate to write tests for every text/style edit. Reuse already accepted testing boundaries.

@@ -42,6 +42,10 @@ remove replaced values/overrides where in scope. Name remaining consumers outsid
 silently changing every screen. Do not conceal system drift with increasingly specific CSS or global
 `!important` overrides. Document a necessary scoped vendor override at its owner.
 
+For a new shared component, verify that a consumer can find and import it from its public entry.
+Update the existing catalog and runnable examples where the project uses them. Exercise a
+representative example with supported themes and keyboard interaction where relevant.
+
 Use [verify-ui](../verify-ui/SKILL.md) on representative affected components, themes, states, portals
 and compositions. Add focused regression checks for durable shared contracts using existing tooling.
 Check type/API compatibility where relevant; a token-name assertion alone cannot establish readability.

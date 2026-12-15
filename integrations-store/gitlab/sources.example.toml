@@ -1,0 +1,16 @@
+[sources.backend]
+kind = "code"
+area = "payments"
+provider = "git"
+via = "local"
+path = ".."
+authority = ["implementation"]
+
+[sources.feedback]
+kind = "review"
+area = "payments"
+provider = "gitlab"
+via = "cli:reviews"
+container = "payments/backend"
+related_source = "backend"
+operations = ["read", "threads", "status"]

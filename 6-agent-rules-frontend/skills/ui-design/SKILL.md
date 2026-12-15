@@ -5,6 +5,10 @@ description: Create or substantially refine web interface composition, visual hi
 
 # Design a web interface
 
+When an external `design` reference is relevant, match the file, frame or component,
+state and revision. Use `document` or `issue` for accepted behavior. A static preview
+does not establish keyboard, loading or failure behavior.
+
 Follow `.agents/frontend.md`, the requested deliverable and the active role's edit ownership. Support
 implementation requests through a concrete design and verification; an analysis or mockup request
 does not authorize product edits. No external design tool or new dependency is required.
