@@ -7,11 +7,12 @@
 | --- | --- | --- |
 | [0 — Reference](0-agent-rules-reference/README.md) | Изучение, сравнение, сопровождение | Справочник и источники, не устанавливаемые инструкции |
 | [1 — Core](1-agent-rules-core/AGENTS_README.md) | Понятные локальные задачи | Короткий workflow, 3 навыка, работа напрямую по умолчанию |
-| [2 — General](2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | 6 общих навыков, базовый профиль для специализаций |
-| [3 — Orchestration Lab](3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | General плюс проект и пилоты будущего runtime |
-| [4 — Requirements](4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | General плюс System Analyst, 7 навыков |
-| [5 — Fullstack Team](5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | 7 ролей, lead/leaf, интеграционные обязанности, 7 навыков |
-| [6 — Frontend](6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, 12 навыков, визуальная и браузерная проверка |
+| [2 — General](2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | 8 общих навыков, базовый профиль для специализаций |
+| [3 — Orchestration Lab](3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | 8 навыков, 4 роли, включая экспериментального Reviewer |
+| [4 — Requirements](4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | General плюс System Analyst, 9 навыков |
+| [5 — Fullstack Team](5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | 7 ролей, lead/leaf, интеграционные обязанности, 9 навыков |
+| [6 — Frontend](6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, 14 навыков, визуальная и браузерная проверка |
+| [7 — Multi-repo](7-agent-rules-multi-repo/AGENTS_README.md) | Несколько самостоятельных репозиториев и релизов | 10 навыков, 3 роли, карта сервисов и проверка совместимости версий |
 
 Для обычного проекта начни с General. Core сохраняет общие обязательства при меньшем ролевом
 протоколе. Специализации включаются по задаче. Выбор роли не закрепляет модель и не даёт полномочий.
@@ -24,10 +25,43 @@
 По мере необходимости дополни его фактическими командами, владельцами и источниками проекта.
 В каждом профиле `dev_doc/` содержит руководство для разработчика по настройке и проверке профиля.
 
-Requirements, Fullstack Team и Frontend можно сочетать через
+Requirements, Fullstack Team, Frontend и Multi-repo можно сочетать через
 [руководство по совмещению](2-agent-rules-general/dev_doc/composition.md). Перенеси нужные
 ответственности/навыки и объедини router/profile; копирование каталогов друг поверх друга теряет решения.
 Единый источник правил — внутри выбранного проекта. Обязательной цепочки всех ролей нет.
+
+## Подключение источников
+
+Чтобы указать, где искать задачи, принятые требования, код и обсуждения, используй
+[руководство](2-agent-rules-general/dev_doc/sources.md) и
+[пример карты](2-agent-rules-general/.agents/sources.example.toml). В профилях 2–7 поручить
+настройку можно навыку [configure-sources](skills-store/configure-sources/README.md).
+Core читает карту напрямую. Для проекта с локальными файлами отдельная настройка необязательна.
+
+В [каталоге подключений](integrations-store/README.md) выбери необходимые инструкции.
+В поставке есть примеры для Jira, Confluence, GitLab, GitHub и локальных выгрузок.
+Настройки авторизации остаются у пользователя. Подробнее см.
+[как разделены источники и способы доступа](0-agent-rules-reference/sources/12-project-sources.md).
+
+## Быстрая проверка
+
+Запускай из корня коллекции. Для проверок нужны Python 3.11+, PyYAML, Make и Git.
+Клиент и доступ к сети не требуются. Профили можно переносить без этих утилит.
+
+```sh
+make ai-doctor
+make ai-check
+make ai-test
+make ai-inventory
+make ai-sources-check SOURCES=2-agent-rules-general/.agents/sources.example.toml
+```
+
+См. [матрицу профилей](0-agent-rules-reference/inventory.generated.md),
+[руководство по командам и оценке](0-agent-rules-reference/sources/11-collection-tools.md)
+и отдельную [утилиту разбора GitLab](tools/gitlab-review/README.md).
+При распаковке проверь `make ai-check-portability`. Если символьные ссылки превратились
+в файлы с путями, восстанови их из источника с сохранением типа ссылки. Для проекта без
+поддержки ссылок см. [вариант с полными копиями](2-agent-rules-general/dev_doc/setup.md#единственные-источники-и-переносимость).
 
 ## Сопровождение коллекции
 

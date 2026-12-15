@@ -5,6 +5,10 @@ description: Verify behavior across separately implemented clients, servers or m
 
 # Verify integration
 
+When using `api`, `ci` or `observability` sources, bind each result to the tested
+versions, environment and scenario. Separate the published contract, a successful job,
+and evidence that the actual consumer and provider exchanged the expected data.
+
 Follow the active role, project workflow and authorized resources. Derive expectations from the
 original task and canonical contract; implementation reports help locate work but cannot define success.
 
@@ -12,6 +16,12 @@ Identify consumer, provider, agreed version/comparison point and integration own
 sites, serialization/parsing and relevant fixtures. Include semantics that matter: omitted/default
 values, errors, permissions, pagination, ordering, retries or compatibility. A schema match alone does
 not establish behavioral agreement. Do not invent missing domain rules.
+
+Separate the declared contract, generated snapshot or fixture, actual producer and consumer code,
+and observations of a running pair. A field missing from a snapshot may already be handled by the
+parser. Check the resolved versions and whether the mismatch changes an observable outcome.
+For reconnects, compare the last committed cursor with replayed events, omissions, duplicates
+and the final visible state. Check that a distinct legitimate event still reaches the consumer.
 
 Determine which components are real and which are mocked. Use documented commands and isolated
 data/services when available; coordinate ports, migrations, schemas and fixtures. Do not write

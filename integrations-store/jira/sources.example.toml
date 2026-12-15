@@ -1,0 +1,7 @@
+[sources.tasks]
+kind = "issue"
+area = "payments"
+provider = "jira"
+via = "mcp:tracker"
+container = "PAY"
+authority = ["task_scope", "task_status"]

@@ -4,15 +4,20 @@ Read root and applicable nested instructions, [workflow](workflow.md) and [profi
 Use the project's actual manifests, owning docs, public entries and consumers; no framework, layout
 or documentation directory is assumed. Read [cohesion/coupling](cohesion-coupling.md) for changed module
 boundaries, [execution](execution.md) for delegation/external effects, and
-[verification](verification.md) when selecting checks for nontrivial behavior.
+[verification](verification.md) for nontrivial behavior or missing test evidence.
+
+For external evidence, a choice of sources or conflicting claims, read [source selection](sources.md).
+Skip registry discovery for a self-contained local task.
 
 Use configured [Makefile](../Makefile) targets or the actual documented project command. An unset
 target is not a passed check. Load only the relevant procedure and reference:
 
 | Task | Skill |
 | --- | --- |
+| Set up, replace or troubleshoot project source access or mappings | [configure-sources](skills/configure-sources/SKILL.md) |
 | Diagnose a concrete symptom, even without known reproduction steps | [diagnose-bug](skills/diagnose-bug/SKILL.md) |
 | Fixed-diff read-only review | [review-change](skills/review-change/SKILL.md) |
+| Assess or address existing review comments, including a request for draft replies | [address-review](skills/address-review/SKILL.md) |
 | Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
 | Existing behavior, owners or impact | [research-code](skills/research-code/SKILL.md) |
 | Create/extend/extract components, hooks or utilities | [reuse-first](skills/reuse-first/SKILL.md) |

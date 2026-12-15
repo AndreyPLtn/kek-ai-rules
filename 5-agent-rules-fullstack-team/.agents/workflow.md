@@ -47,7 +47,8 @@ independent Tester. If independent acceptance is required but unavailable, repor
 
 - Architect returns `DESIGN READY` or `NEEDS CLARIFICATION`: scope, evidence, meaningful alternatives,
   risks and criteria. For changed boundaries, name owner/consumers, dependency edges, compatibility,
-  operational/failure impact and migration/rollback proportionally to the change.
+  operational/failure impact and the assumption that would reverse the recommendation. For migrations,
+  cover deployment order, supported mixed versions in both directions and the last safe rollback point.
 - Developer returns `IMPLEMENTATION READY FOR TESTER` or `DESIGN BLOCKER`: task/design reference,
   changes, actual checks, skipped checks and next step. A blocker identifies the smallest missing
   decision with evidence. In single-session mode this is a pass boundary, not a required extra message.
@@ -56,7 +57,7 @@ independent Tester. If independent acceptance is required but unavailable, repor
 
 Tester derives expectations from the task and owning contracts, not the author's interpretation or
 test summary. Inspect actual changes and relevant consumers; confirm required checks independently.
-Separate contexts can still repeat a mistaken assumption. Freeze reviewed inputs or recheck changes.
+When feasible, give an independent checker the task, diff and tests before the author’s conclusions. Freeze reviewed inputs or recheck changes.
 
 Production and Developer-authored test defects return to the responsible Developer, then the same
 Tester. Tester-authored test defects stay with that Tester without weakening expectations. Architectural

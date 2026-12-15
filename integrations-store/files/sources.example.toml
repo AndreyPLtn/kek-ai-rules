@@ -1,0 +1,16 @@
+[sources.requests]
+kind = "issue"
+area = "payments"
+provider = "files"
+via = "local"
+path = "../exports/issues"
+operations = ["read", "search"]
+
+[sources.docs]
+kind = "document"
+area = "payments"
+provider = "files"
+via = "local"
+path = "../docs"
+authority = ["approved_requirements"]
+operations = ["read", "search"]

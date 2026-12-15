@@ -5,10 +5,22 @@ description: Investigate existing code, ownership, dependencies or change impact
 
 # Research code
 
+If several project sources can answer the question, distinguish `code` at a revision
+from a `document` describing intended behavior or `api` describing a published contract.
+Use the applicable source for each claim and keep a local lookup local.
+
 Answer the requested question with evidence from the receiving project. Follow its applicable
 instructions and `.agents/workflow.md`. Research authorizes only the requested analysis or artifact.
 
 ## Trace the relevant behavior
+
+Start with filenames, symbols or a small result preview. Read the relevant ranges and check
+truncation before claiming absence. Reuse an accessible full result while its inputs are current.
+After an uninformative search, change the query, source or hypothesis. Keep only decisive evidence.
+
+For a request or event spanning services, use [boundary checks](references/cross-service-analysis.md).
+For a version-sensitive assumption behind a durable choice, use the
+[experiment format](references/experiment.md) when a small reproduction can settle it.
 
 - Establish the question, affected behavior and relevant owner. State assumptions and investigate
   what is available; ask only when a missing fact prevents a useful bounded conclusion.

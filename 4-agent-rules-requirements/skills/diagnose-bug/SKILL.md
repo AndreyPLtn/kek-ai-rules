@@ -5,11 +5,18 @@ description: Diagnose a reported mismatch between expected and observed behavior
 
 # Diagnose a bug
 
+When evidence spans systems, match the `issue`, `code`, `ci` or `observability` sample
+by service, version, environment and time. Distinguish missing access or filtered logs
+from an observed absence of events.
+
 Establish the expected behavior, reported symptom and affected scope. Read relevant instructions,
 contracts and source within the task's authorization.
 
 1. Find the smallest input or command that reproduces the symptom. If it cannot be reproduced,
    work from available observations and identify what remains unverified. Remove secrets from evidence.
+   For a distributed failure, trace the same input from producer to parser and visible state.
+   Identify the first divergence and the versions on both sides. Use the project's cross-service
+   procedure when available.
 2. Form a concrete hypothesis tied to that evidence. Check one discriminating case at a time rather
    than applying several speculative fixes. Separate an environment failure from a code defect.
 3. If a check rules out a hypothesis or leaves competing explanations, run the next available check

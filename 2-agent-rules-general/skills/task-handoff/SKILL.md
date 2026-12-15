@@ -5,6 +5,10 @@ description: Prepare a compact checkpoint for resuming a long task or handing it
 
 # Prepare a task handoff
 
+For claims based on external sources include the source alias or origin, resource,
+revision or observation time, live versus exported access and any material gaps.
+Recheck changed evidence before acting. Omit credentials and raw payloads.
+
 Use [the checkpoint form](references/checkpoint.md) when a durable record is useful. Otherwise include
 the same relevant facts in the handoff message. This skill grants no permission to write arbitrary
 documentation: use an authorized agent-state location and the current role's edit ownership.

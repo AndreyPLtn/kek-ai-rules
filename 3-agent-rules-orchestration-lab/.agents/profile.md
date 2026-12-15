@@ -9,3 +9,11 @@ explicit experiment. Keep ordinary development on the general route. Define a bo
 comparison point and stopping condition before a pilot. Use existing client capabilities and record
 actual recovery/cancellation behavior before building a custom runtime. The MapDev pilot is optional
 example material, not a required stack, service connection or workflow for receiving projects.
+
+## Independent review pilot
+
+Only for an authorized review experiment, compare Developer self-check, Developer with a
+[Reviewer](roles/reviewer.md) and Developer with an independent Tester. Give the Reviewer
+the original task, stable diff and relevant tests without the author's conclusions. Return findings
+to the implementation owner. A Reviewer does not grant acceptance. Keep ordinary reviews on
+`review-change` and route incoming comments to `address-review` without automatic delegation.

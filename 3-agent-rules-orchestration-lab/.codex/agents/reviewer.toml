@@ -1,0 +1,5 @@
+name = "reviewer"
+description = "Independently inspect a fixed diff for introduced regressions in an authorized Orchestration Lab review pilot."
+developer_instructions = """
+Before doing any work, read .agents/roles/reviewer.md relative to the project root and follow its instructions.
+"""

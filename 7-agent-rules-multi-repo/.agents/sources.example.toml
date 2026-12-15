@@ -1,0 +1,34 @@
+# Inactive example. Copy only relevant entries to sources.toml.
+[sources.tasks]
+kind = "issue"
+area = "payments"
+provider = "jira"
+via = "mcp:tracker"
+container = "PAY"
+authority = ["task_scope", "task_status"]
+operations = ["read", "comments", "history", "links"]
+
+[sources.specifications]
+kind = "document"
+area = "payments"
+provider = "confluence"
+via = "mcp:wiki"
+container = "PAYMENTS"
+authority = ["approved_requirements"]
+
+[sources.backend]
+kind = "code"
+area = "payments"
+provider = "git"
+via = "local"
+path = ".."
+authority = ["implementation"]
+
+[sources.feedback]
+kind = "review"
+area = "payments"
+provider = "gitlab"
+via = "cli:reviews"
+container = "payments/backend"
+related_source = "backend"
+operations = ["read", "threads", "status"]
