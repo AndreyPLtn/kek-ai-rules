@@ -6,6 +6,7 @@ import re
 import ssl
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
@@ -123,7 +124,7 @@ def text(value):
     return "".join(c for c in value if c.isprintable() or c in "\n\t")
 
 
-def discussions(api, endpoint, url, user_id):
+def discussions(api, endpoint, url, user_id, commit=None):
     for thread in api.pages(endpoint + "/discussions"):
         notes = [n for n in thread["notes"] if not n["system"]]
         if not notes or any(n.get("resolved") for n in notes):
@@ -134,13 +135,50 @@ def discussions(api, endpoint, url, user_id):
             continue
         first = notes[0]
         pos = first.get("position") or {}
-        yield {
+        item = {
             "id": thread["id"], "url": f"{url}#note_{int(first['id'])}",
-            "file": text(pos.get("new_path") or pos.get("old_path") or ""),
+            "file": text((pos.get("new_path") if pos.get("new_line") else pos.get("old_path"))
+                         or pos.get("new_path") or ""),
             "line": pos.get("new_line") or pos.get("old_line"),
             "notes": [{"id": n["id"], "author": text(n["author"]["username"]),
                        "body": text(n["body"]), "updated": n["updated_at"]} for n in notes],
         }
+        # A discussion can refer to an older diff or to a commit included in the MR.
+        if pos or first.get("commit_id") or commit:
+            position = {field: pos.get(field) for field in ("base_sha", "start_sha", "head_sha",
+                                                            "old_line", "new_line")}
+            for side in ("old_path", "new_path"):
+                position[side] = text(pos.get(side) or "")
+            position["commit_id"] = first.get("commit_id") or commit
+            for field in ("base_sha", "start_sha", "head_sha", "commit_id"):
+                value = position[field]
+                if value is not None and (not isinstance(value, str) or not SHA.fullmatch(value)):
+                    raise ValueError(f"GitLab вернул неверный {field} обсуждения.")
+            item["position"] = position
+        yield item
+
+
+def merge_notes(left, right):
+    """Keep the opener first and compare edit times only for conflicting copies."""
+    notes = {}
+    for note in (*left, *right):
+        ident = note["id"]
+        previous = notes.get(ident)
+        if previous is None or note == previous:
+            notes[ident] = note
+            continue
+        try:
+            old, new = (datetime.fromisoformat(n["updated"]) for n in (previous, note))
+            if old.tzinfo is None or new.tzinfo is None:
+                raise ValueError
+        except (ValueError, TypeError):
+            raise ValueError(f"Нельзя сравнить время правок комментария {ident}.") from None
+        if new == old and (note["body"], note["author"]) != (previous["body"], previous["author"]):
+            raise ValueError(f"Противоречивые версии комментария {ident}. Повторите синхронизацию.")
+        if new > old:
+            notes[ident] = note
+    opener = notes.pop(left[0]["id"])
+    return [opener, *(notes[k] for k in sorted(notes))]
 
 
 def add(items, repo, project, suffix, title, branch, sha, url, threads):
@@ -150,12 +188,29 @@ def add(items, repo, project, suffix, title, branch, sha, url, threads):
         ref = repo.name + suffix
         if ref in items:
             raise ValueError("Повторный идентификатор ревью. Повторите синхронизацию.")
-        # A commit comment can also appear on the MR. Keep replies from the fuller view.
+        # A commit comment can also appear on the MR with a different set of replies.
         unique = {}
         for thread in threads:
             key = thread["notes"][0]["id"]
-            if key not in unique or len(thread["notes"]) > len(unique[key]["notes"]):
+            if key not in unique:
                 unique[key] = thread
+                continue
+            # Keep the MR link and position even if the commit view has more replies.
+            entry = unique[key].copy()
+            # Compute the old key from the longest original view, never from the union.
+            legacy = entry.get("_legacy_location", entry)
+            if len(thread["notes"]) > len(legacy["notes"]):
+                legacy = thread
+            pos = legacy.get("position", {})
+            entry["_legacy_location"] = dict(id=legacy["id"], url=legacy["url"], line=legacy["line"],
+                                             file=pos.get("new_path") or pos.get("old_path") or legacy["file"],
+                                             notes=legacy["notes"])
+            entry["notes"] = merge_notes(entry["notes"], thread["notes"])
+            if "position" not in entry and "position" in thread:
+                entry.update({k: thread[k] for k in ("position", "file", "line")})
+            elif "position" in entry and not entry["position"].get("commit_id"):
+                entry["position"] = dict(entry["position"], commit_id=thread.get("position", {}).get("commit_id"))
+            unique[key] = entry
         items[ref] = dict(ref=ref, repo=repo.name, project=project, title=text(title),
                           issues=sorted(set(MENTION.findall(f"{branch} {title}"))),
                           branch=branch, sha=sha, url=url, threads=list(unique.values()))
@@ -163,7 +218,7 @@ def add(items, repo, project, suffix, title, branch, sha, url, threads):
 
 def collect(api, user, repos):
     """Build a full snapshot before updating the database. Do not fetch or switch branches."""
-    items, associated = {}, set()
+    items, associated, gaps = {}, set(), []
     emails = {str(user.get(field) or "").lower() for field in ("email", "commit_email", "public_email")}
     authors = {}
     for path, repo in repos.items():
@@ -176,7 +231,7 @@ def collect(api, user, repos):
         if not SHA.fullmatch(sha):
             raise ValueError("Неверный SHA коммита GitLab.")
         endpoint = f"projects/{quote(path, safe='')}/repository/commits/{sha}"
-        return list(discussions(api, endpoint, f"{api.base}/{path}/-/commit/{sha}", user["id"]))
+        return list(discussions(api, endpoint, f"{api.base}/{path}/-/commit/{sha}", user["id"], sha))
 
     for mr in api.pages("merge_requests", scope="created_by_me", state="opened"):
         if mr["author"]["id"] != user["id"]:
@@ -207,9 +262,10 @@ def collect(api, user, repos):
             try:
                 threads = commit_threads(path, sha)
             except NotFound:
+                gaps.append({"project": path, "sha": sha, "http_status": 404})
                 print(f"{repo.name}@{sha[:12]} — GitLab вернул 404. Проверьте доступ и ссылки origin.",
                       file=sys.stderr)
                 continue
             add(items, repo, path, "@" + sha[:12], title, "", sha,
                 f"{api.base}/{path}/-/commit/{sha}", threads)
-    return items
+    return items, gaps

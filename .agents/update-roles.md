@@ -17,7 +17,9 @@ commas. The receiving project uses its own role files and client adapters.
    collection root, after reviewing the diff for General's Architect, run
    `cp roles-store/architect/ROLE.md 2-agent-rules-general/.agents/roles/architect.md`.
    Match the name and description in each affected `.codex/agents/<name>.toml`. Its instructions
-   must load the local role file. Preserve unrelated adapter fields and profile settings.
+   must match the loader template in [the catalog check](tools/collection/catalog.py).
+   The collection ships only the name, description and loader. Keep project overrides in
+   receiving projects and preserve them when merging a profile.
    The relative Claude alias is `.claude/agents/<name>.md -> ../../.agents/roles/<name>.md`.
 
 ## Add, remove or rename a role or consumer

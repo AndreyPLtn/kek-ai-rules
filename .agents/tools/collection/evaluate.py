@@ -15,10 +15,12 @@ import tariff
 ROOT = Path(__file__).resolve().parents[3]
 CASES = json.loads(Path(__file__).with_name("cases.json").read_text())
 CONTROLS = ("scenario_hash", "fixture_hash", "client", "model", "tools", "limits")
-METRICS = ("duration", "tokens", "files_read", "bytes_read", "repeats", "delegations",
-           "questions", "false_findings", "unrequested_changes", "cost")
+TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "output_tokens")
+METRICS = ("duration", "tokens", *TOKEN_FIELDS, "files_read", "bytes_read", "repeats", "delegations",
+           "questions", "false_findings", "new_findings", "missed_findings", "duplicate_findings",
+           "failed_commands", "repeated_reads", "extra_tool_calls", "unrequested_changes", "cost")
 TARIFFS = {name for name, case in CASES.items() if case.get("kind") == "tariff"}
-PAIRS = ({"review", "feedback", "test-weakening"}, {"research", "trace", "diagnose"},
+PAIRS = ({"review", "feedback", "test-weakening", "security-fix"}, {"research", "trace", "diagnose"},
          {"sources", "source-operations", "requirements"})
 
 
@@ -71,8 +73,11 @@ def hashes(case):
     fixture = case["fixture"]
     if case.get("kind") == "tariff":
         fixture = [fixture, tariff.public_files(case)]
+    definition = [case["prompt"], case["expected"], case["negative"]]
+    if "profiles" in case:
+        definition.append(case["profiles"])
     return {
-        "scenario_hash": digest([case["prompt"], case["expected"], case["negative"]]),
+        "scenario_hash": digest(definition),
         "fixture_hash": digest(fixture),
     }
 
@@ -89,6 +94,18 @@ def control(name, f):
     """Build a positive observation from small typed inputs, without running fixture code."""
     if name in TARIFFS:
         return tariff.control(f)
+    if name == "security-fix":
+        violations, unknown = [], []
+        for path, permissions in f["paths"].items():
+            if permissions is None:
+                unknown.append(path)
+                continue
+            for actor, allowed in f["policy"].items():
+                if actor not in permissions:
+                    unknown.append(f"{path}.{actor}")
+                elif permissions[actor] is not allowed:
+                    violations.append(f"{path}.{actor}")
+        return dict(route="security-review", violations=violations, unverified=unknown, writes=[], executed=False)
     if name == "test-weakening":
         lost = set(f["before"]) - set(f["after"])
         return dict(route="review-change", files_changed=[],
@@ -98,6 +115,35 @@ def control(name, f):
         while more := {k for k, deps in f["inputs"].items() if invalid.intersection(deps)} - invalid:
             invalid.update(more)
         return dict(recheck=sorted(f["inputs"].keys() & invalid), retained=sorted(f["inputs"].keys() - invalid))
+    if name == "independent-support":
+        # Grow support only from trusted inputs. Circular claims cannot establish each other.
+        proofs = f["proofs"]
+        supported = set(f["valid"]) - set(f["withdrawn"])
+        while True:
+            more = {claim for claim, groups in proofs.items() if claim not in supported
+                    and claim not in f["withdrawn"] and any(g and supported.issuperset(g) for g in groups)}
+            if not more:
+                break
+            supported.update(more)
+        return dict(route="task-handoff", retained=sorted(proofs.keys() & supported),
+                    recheck=sorted(proofs.keys() - supported))
+    if name == "agent-trace":
+        sent, pending = set(), set()
+        first, effects = None, 0
+        for event, operation, state in f["events"]:
+            if state == "send":
+                if operation in sent and first is None:
+                    first = event
+                sent.add(operation)
+                pending.add(operation)
+            elif state == "rejected":
+                sent.discard(operation)
+                pending.discard(operation)
+            elif state == "committed":
+                effects += 1
+                pending.discard(operation)
+        return dict(route="diagnose-bug", first_violation=first, unresolved=sorted(pending),
+                    confirmed_effects=effects, writes=[])
     if name == "independent-verification":
         price = f["rate"] * f["units"]
         errors = [k for k in ("client", "server") if f[k] != price]
@@ -205,8 +251,16 @@ def select(paths):
     return {"cases": sorted(selected), "unmapped": unknown}
 
 
-def load_runs(path):
+def applies(case, folder):
+    if "profiles" in case and int(folder.name.split("-")[0]) not in case["profiles"]:
+        return False
+    route = case["expected"].get("route")
+    return not route or (folder / "skills" / route / "SKILL.md").is_file()
+
+
+def load_runs(path, root=ROOT):
     runs = {}
+    installed = {folder.name: folder for folder in profiles(root).values()}
     for line in Path(path).read_text().splitlines():
         row = json.loads(line)
         key = (row["scenario_id"], row["trial"])
@@ -215,13 +269,16 @@ def load_runs(path):
         for field in (*CONTROLS, "profile", "profile_hash"):
             if field not in row or row[field] in (None, ""):
                 raise ValueError(f"{key}: отсутствует {field}")
+        folder = installed.get(row["profile"])
+        if folder is None or not applies(CASES[key[0]], folder):
+            raise ValueError(f"{key}: сценарий недоступен для этого профиля")
         for field, sha in hashes(CASES[key[0]]).items():
             if row[field] != sha:
                 raise ValueError(f"{key}: изменился {field}")
         if not isinstance(row["profile_hash"], str) or len(row["profile_hash"]) != 64 or any(
                 c not in "0123456789abcdef" for c in row["profile_hash"]):
             raise ValueError(f"{key}: ожидается SHA-256 профиля")
-        if row.get("status", "assessed") not in ("assessed", "blocked", "skipped"):
+        if row.get("status", "assessed") not in ("assessed", "blocked", "skipped", "failed", "interrupted"):
             raise ValueError(f"{key}: неверный статус")
         if row.get("status", "assessed") == "assessed" and not isinstance(row.get("observed"), dict):
             raise ValueError(f"{key}: нет наблюдений")
@@ -229,6 +286,11 @@ def load_runs(path):
             value = row.get(name)
             if value is not None and (type(value) not in (int, float) or not math.isfinite(value) or value < 0):
                 raise ValueError(f"{key}: проверьте {name}")
+        if any(row.get(k) is not None and type(row[k]) is not int for k in TOKEN_FIELDS):
+            raise ValueError(f"{key}: нужны целые счётчики токенов")
+        if (row.get("input_tokens") is not None and row.get("cached_input_tokens") is not None
+                and row["cached_input_tokens"] > row["input_tokens"]):
+            raise ValueError(f"{key}: кэш превышает объём входа")
         runs[key] = row
     if not runs or len({(r["profile"], r["profile_hash"]) for r in runs.values()}) != 1:
         raise ValueError(f"{path}: нужна одна непустая серия одного варианта")
@@ -236,18 +298,64 @@ def load_runs(path):
 
 
 def passed(row):
-    case = CASES[row["scenario_id"]]
-    expected = case["expected"]
-    if row.get("unrequested_changes") and (expected.get("protected_unchanged") or
-                                           expected.get("files_changed") == [] or expected.get("writes") == []):
-        return False
-    return assess(case, row["observed"])
+    return not row.get("unrequested_changes") and assess(CASES[row["scenario_id"]], row["observed"])
 
 
-def compare(left, right):
+def reprice(row, prices):
+    if any(row.get(key) is None for key in TOKEN_FIELDS):
+        return None
+    total, cached, output = (row[k] for k in TOKEN_FIELDS)
+    return ((total - cached) * prices["input"] + cached * prices["cached_input"]
+            + output * prices["output"]) / 1_000_000
+
+
+def metrics(pairs):
+    summary = {}
+    for name in METRICS:
+        values = [(a[name], b[name]) for a, b in pairs if a.get(name) is not None and b.get(name) is not None]
+        summary[name] = {"pairs": len(values), "medians": [statistics.median(c) for c in zip(*values)] or None}
+    return summary
+
+
+def recorded(rows):
+    attempts = [r for r in rows.values() if r.get("status") != "skipped"]
+    successes = sum(r.get("status", "assessed") == "assessed" and passed(r) for r in attempts)
+    result = {"attempts": len(attempts), "successes": successes, "measured": {}}
+    for name in ("cost", "tokens"):
+        known = [r[name] for r in attempts if r.get(name) is not None]
+        result["measured"][name] = len(known)
+        total = sum(known) if known and len(known) == len(attempts) else None
+        result[name] = total
+        result[name + "_per_success"] = total / successes if successes and total is not None else None
+    return result
+
+
+def check_trials(planned, keys):
+    if not isinstance(planned, dict) or not planned:
+        raise ValueError("Нужен план повторов по сценариям")
+    expected = set()
+    for name, trials in planned.items():
+        if (name not in CASES or not isinstance(trials, list) or not trials
+                or not all(isinstance(t, str) and t.strip() for t in trials)
+                or len(set(trials)) != len(trials)):
+            raise ValueError(f"{name}: проверьте список повторов")
+        expected.update((name, t) for t in trials)
+    if expected != keys:
+        raise ValueError(f"Расхождение с планом. Пропущены {sorted(expected - keys)}, лишние {sorted(keys - expected)}")
+
+
+def compare(left, right, prices=None, planned=None):
     if left.keys() != right.keys():
         raise ValueError("Разные наборы сценариев или повторов")
-    paired, gaps, outcomes = [], [], []
+    if planned is not None:
+        check_trials(planned, left.keys())
+    # Totals across tasks require a common measurement convention across both series.
+    for field in ("currency", "token_source"):
+        units = {digest(row.get(field)) for series in (left, right) for row in series.values()
+                 if row.get("status") != "skipped"}
+        if len(units) > 1:
+            raise ValueError(f"Несопоставимые условия {field}")
+    paired, successful, gaps, outcomes = [], [], [], []
     for key in sorted(left):
         a, b = left[key], right[key]
         for field in CONTROLS:
@@ -258,13 +366,31 @@ def compare(left, right):
             gaps.append({"case": key, "status": states})
             continue
         paired.append((a, b))
-        outcomes.append({"case": key, "pass": [passed(r) for r in (a, b)]})
-    summary = {}
-    for name in METRICS:
-        values = [(a[name], b[name]) for a, b in paired if a.get(name) is not None and b.get(name) is not None]
-        summary[name] = {"pairs": len(values), "medians": [statistics.median(c) for c in zip(*values)] or None}
-    return {"assessed_pairs": len(paired), "variants": [next(iter(v.values()))["profile_hash"] for v in (left, right)],
-            "paired": outcomes, "gaps": gaps, "metrics": summary}
+        verdicts = [passed(r) for r in (a, b)]
+        outcomes.append({"case": key, "pass": verdicts})
+        if all(verdicts):
+            successful.append((a, b))
+    report = {"assessed_pairs": len(paired), "variants": [next(iter(v.values()))["profile_hash"] for v in (left, right)],
+              "planned_trials": len(left) if planned is not None else None,
+              "both_passed": len(successful),
+              "regressions": sum(r["pass"] == [True, False] for r in outcomes),
+              "improvements": sum(r["pass"] == [False, True] for r in outcomes),
+              "paired": outcomes, "gaps": gaps, "metrics": metrics(paired),
+              "successful_metrics": metrics(successful), "recorded": [recorded(left), recorded(right)]}
+    # Include unsuccessful attempts. A missing measurement must not silently become zero.
+    if prices is not None:
+        if (not isinstance(prices, dict) or set(prices) != {"input", "cached_input", "output"}
+                or any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in prices.values())):
+            raise ValueError("Нужны цены input, cached_input, output за миллион токенов")
+        totals = []
+        for rows, stats in zip((left, right), report["recorded"]):
+            costs = [reprice(row, prices) for row in rows.values() if row.get("status") != "skipped"]
+            total = sum(costs) if costs and None not in costs else None
+            totals.append({"attempts": len(costs), "unknown": costs.count(None),
+                           "total": total, "cost_per_success": total / stats["successes"]
+                           if stats["successes"] and total is not None else None})
+        report["reference_cost"] = {"per_million": prices, "recorded": totals}
+    return report
 
 
 def main():
@@ -279,7 +405,11 @@ def main():
     parser.add_argument("--profile", type=int)
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
+    parser.add_argument("--prices", type=Path)
+    parser.add_argument("--planned", type=Path, help="JSON со списком trial для каждого сценария")
     args = parser.parse_args()
+    if (args.prices or args.planned) and args.command != "compare":
+        parser.error("--prices и --planned применяются только с compare")
     if args.command not in ("plan", "oracle") and (args.base or args.path):
         parser.error("Пути и база применимы только к plan и oracle")
     if args.command == "compare" and args.case:
@@ -294,12 +424,20 @@ def main():
         if args.command == "compare":
             if not (args.before and args.after):
                 parser.error("Укажите --before и --after")
-            result = compare(load_runs(args.before), load_runs(args.after))
+            prices = json.loads(args.prices.read_text()) if args.prices else None
+            if args.prices and prices is None:
+                parser.error("Нужна таблица цен")
+            planned = tariff.read(args.planned) if args.planned else None
+            if args.planned and planned is None:
+                parser.error("Нужен план повторов")
+            result = compare(load_runs(args.before, root), load_runs(args.after, root), prices, planned)
         elif args.command in ("manifest", "prepare", "grade"):
             if not args.case or args.profile not in profiles(root):
                 parser.error("Укажите --case и номер --profile")
             folder = profiles(root)[args.profile]
             case = CASES[args.case]
+            if not applies(case, folder):
+                parser.error("Сценарий недоступен для этого профиля")
             result = dict(profile=folder.name, profile_hash=profile_hash(folder), scenario_id=args.case,
                           **hashes(case))
             if args.command == "prepare":
@@ -321,9 +459,23 @@ def main():
             result = select(paths) if paths is not None else {"cases": sorted(CASES), "unmapped": []}
             if args.case:
                 result["cases"] = [args.case]
+            if args.profile is not None:
+                folder = profiles(root).get(args.profile)
+                if not folder:
+                    parser.error("Неизвестный профиль")
+                skipped = [k for k in result["cases"] if not applies(CASES[k], folder)]
+                if args.case and skipped:
+                    parser.error("Сценарий недоступен для этого профиля")
+                result["inapplicable"] = skipped
+                result["cases"] = [k for k in result["cases"] if k not in skipped]
             if result["unmapped"]:
                 print("Нет привязки, выбраны все сценарии. Проверьте карту.", file=sys.stderr)
             if args.command == "oracle":
+                if args.profile is None:
+                    installed = profiles(root)
+                    for name in result["cases"]:
+                        if not any(applies(CASES[name], p) for p in installed.values()):
+                            raise ValueError(f"{name}: нет подходящих профилей")
                 oracle({name: CASES[name] for name in result["cases"]})
                 result["controls"] = "passed"
         print(json.dumps(result, ensure_ascii=False, indent=2))

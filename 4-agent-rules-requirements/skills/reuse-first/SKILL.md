@@ -1,25 +1,27 @@
 ---
 name: reuse-first
-description: Find and reuse suitable components, hooks or utilities before creating, substantially extending or extracting implementations. Skip changes limited to copy or local styling.
+description: Check for reuse before creating, extending or extracting a component, hook or utility, or when choosing a library, SDK or custom implementation for a technical capability. Skip copy, local styling and routine domain changes.
 ---
 
 # Reuse first
 
-Choose a suitable existing implementation or a justified local extension before introducing another
-capability. Follow the active role's ownership and the requested mode; an audit does not authorize edits.
+Identify the required behavior, constraints, owner and actual consumers. For a recommendation
+alone, explain the choice and leave the project unchanged.
+
+For a dependency decision or a new client, protocol adapter or parser, use
+[dependency selection](references/dependency-selection.md). End the search when a local
+option meets the requirements unless the task calls for comparing alternatives.
 
 ## Discover candidates
 
-- Identify the required behavior, actual consumers and owner. Locate the project's existing component
-  catalog or package exports if present; do not create a registry just to perform this search.
-- Inspect the current owner and analogous screens with behavior-based searches. Compare source,
-  tests and real call sites, including state, accessibility, error handling, theming and cleanup.
+- Locate existing public entries, catalogs or exports. Search by behavior in the owning module
+  and similar implementations. Compare source, tests and real call sites, including error
+  handling, state and cleanup. For UI, also check accessibility and theming.
   If a candidate relies on a special case, check it against the current contract before copying
   it, even when other consumers or earlier reviewers accepted it.
 - Check public entries and dependency boundaries. Another application's private implementation may
   inform a pattern or an authorized extraction; resemblance does not permit an illegal import.
-- Inspect installed libraries if local candidates are insufficient. A missing local component does
-  not by itself justify a new dependency or package.
+- Check platform features and available libraries when project code is insufficient.
 
 ## Choose the owner
 
@@ -33,8 +35,8 @@ capability. Follow the active role's ownership and the requested mode; an audit 
 
 Keep domain state, API/cache ownership and routing with their owners; reusable UI normally receives
 data and callbacks. Follow existing placement conventions rather than mandating a monorepo or FSD.
-Use `.agents/cohesion-coupling.md` when a boundary changes. A new package needs actual independent
-consumers and a distinct responsibility; avoid catch-all abstractions or universal components with
+Use `.agents/cohesion-coupling.md` when a boundary changes. Creating a shared project package
+requires independent consumers and a distinct responsibility. Avoid universal components with
 interacting domain flags. In React projects, consult an available composition procedure
 when API complexity actually calls for it; simple props remain valid.
 

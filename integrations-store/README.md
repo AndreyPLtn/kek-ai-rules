@@ -10,7 +10,7 @@
 | [Confluence](confluence/README.md) | `document` | Пространство, ID страницы, согласованная версия |
 | [GitLab](gitlab/README.md) | `review`, `code` | Проект и SHA, границы локальной сводки и связь с задачей |
 | [GitHub](github/README.md) | `issue`, `review`, `code` | Совпадение номеров в разных репозиториях и тип объекта |
-| [Локальные файлы](files/README.md) | `issue`, `document` | Возраст и полнота выгрузки, владелец исходного документа |
+| [Локальные файлы](files/README.md) | `issue`, `document`, `observability` | Возраст и полнота выгрузки, владелец исходного документа, границы трассы |
 
 ## Перенос
 

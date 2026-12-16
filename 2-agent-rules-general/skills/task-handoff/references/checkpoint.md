@@ -25,6 +25,13 @@
 - Exact commands and actual results:
 - Skipped checks and reasons:
 
+## Evidence dependencies (when relevant)
+
+- Claim, scope and revision:
+- Required inputs and downstream consumers:
+- Independent evidence sufficient for the same claim, if any:
+- What invalidates the result and the smallest check to restore it:
+
 ## Disputed evidence (when relevant)
 
 - Owning rule, conflicting observation and evidence reference:

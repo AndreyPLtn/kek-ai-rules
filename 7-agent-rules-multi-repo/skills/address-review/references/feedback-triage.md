@@ -2,6 +2,9 @@
 
 Group duplicates by behavior and root cause. Keep each thread ID mapped to its decision.
 Check the original trigger on both revisions when available.
+Confirm or refute the claim using affirmative evidence. If a necessary fact is missing,
+leave it unresolved. Assess a fix separately against the original failure, equivalent affected
+paths and a legitimate case. Distinguish verified, still present and inconclusive results.
 
 | Evidence | Decision |
 | --- | --- |

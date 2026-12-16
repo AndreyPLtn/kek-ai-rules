@@ -23,6 +23,11 @@ affected work and next independent check. Keep a reference for investigation. Om
 for reproducing a workaround from routine handoffs. On resumption verify affected claims before
 reuse even if the files and prior approval are unchanged.
 
+When results depend on one another, link each affected claim to its required inputs and
+any independently sufficient evidence for the same scope and revision. Follow lost support
+through downstream claims. Retain conclusions with sufficient current support and explain
+why. Two reports derived from the same disputed input share its limitation.
+
 When execution state matters, include external changes with receipt or artifact references, attempts
 with unknown outcomes, and child tasks or processes still running. Note the status checks needed
 before resuming or retrying. Use the project's workflow for action authorization, retries and stopping;

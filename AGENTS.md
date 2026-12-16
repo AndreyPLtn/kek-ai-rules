@@ -19,6 +19,7 @@ usable on its own.
   [role update procedure](.agents/update-roles.md) when changing a role, its adapters or its profile membership.
 - **Skill or its consumers.** When adding or changing a skill or its profile membership, follow the
   [skill catalog](skills-store/README.md) and the [skill update procedure](.agents/update-skills.md).
+  Check external candidates [before importing or activating them](.agents/update-skills.md#before-importing-or-updating-an-external-skill).
 - **Project sources.** Use the [source guide](0-agent-rules-reference/sources/12-project-sources.md)
   and [integration catalog](integrations-store/README.md). Keep provider notes standalone.
   Keep the schema and tests in the configure-sources skill, shared selection rules in

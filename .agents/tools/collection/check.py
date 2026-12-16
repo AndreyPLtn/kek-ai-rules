@@ -2,6 +2,7 @@
 import argparse
 import difflib
 import json
+import os
 import re
 import shutil
 import sys
@@ -17,7 +18,7 @@ try:
 except ModuleNotFoundError:
     sys.exit("Для проверок коллекции нужен PyYAML. Проверьте окружение Python.")
 
-from catalog import catalog, check_paths, compare, members, profiles, verify
+from catalog import catalog, check_package, check_paths, compare, members, profiles, verify
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.dont_write_bytecode = True
@@ -116,6 +117,8 @@ def portable(root):
         ps = profiles(root)
         catalogs = {kind: catalog(root, kind, ps) for kind in KINDS}
         for number, p in ps.items():
+            check_paths(p)
+            check_package(p)
             # Only one profile is present in the temporary workspace at a time.
             with tempfile.TemporaryDirectory(dir=tmp) as folder:
                 copy = shutil.copytree(p, Path(folder) / "project", symlinks=True)
@@ -134,6 +137,12 @@ def inventory(root):
         skills = sorted(s.name for s in (p / "skills").iterdir() if s.is_dir())
         table[str(number)] = {
             "profile": p.name,
+            "files": {
+                f.relative_to(p).as_posix(): (
+                    {"type": "link", "target": os.readlink(f)} if f.is_symlink() else
+                    {"type": "file", "executable": bool(f.stat().st_mode & 0o111)}
+                ) for f in sorted(p.rglob("*")) if f.is_symlink() or f.is_file()
+            },
             "roles": sorted(r.stem for r in (p / ".agents/roles").glob("*.md")),
             "adapters": sorted(r.stem for r in (p / ".codex/agents").glob("*.toml")),
             "skills": skills,

@@ -7,14 +7,16 @@
 | --- | --- | --- |
 | [0 — Reference](0-agent-rules-reference/README.md) | Изучение, сравнение, сопровождение | Справочник и источники, не устанавливаемые инструкции |
 | [1 — Core](1-agent-rules-core/AGENTS_README.md) | Понятные локальные задачи | Короткий workflow, 3 навыка, работа напрямую по умолчанию |
-| [2 — General](2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | 8 общих навыков, базовый профиль для специализаций |
-| [3 — Orchestration Lab](3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | 8 навыков, 4 роли, включая экспериментального Reviewer |
-| [4 — Requirements](4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | General плюс System Analyst, 9 навыков |
-| [5 — Fullstack Team](5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | 7 ролей, lead/leaf, интеграционные обязанности, 9 навыков |
-| [6 — Frontend](6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, 14 навыков, визуальная и браузерная проверка |
-| [7 — Multi-repo](7-agent-rules-multi-repo/AGENTS_README.md) | Несколько самостоятельных репозиториев и релизов | 10 навыков, 3 роли, карта сервисов и проверка совместимости версий |
+| [2 — General](2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | 9 общих навыков, базовый профиль для специализаций |
+| [3 — Orchestration Lab](3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | 9 навыков, 4 роли, включая экспериментального Reviewer |
+| [4 — Requirements](4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | General плюс System Analyst, 10 навыков |
+| [5 — Fullstack Team](5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | 7 ролей, lead/leaf, интеграционные обязанности, 10 навыков |
+| [6 — Frontend](6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, 15 навыков, визуальная и браузерная проверка |
+| [7 — Multi-repo](7-agent-rules-multi-repo/AGENTS_README.md) | Несколько самостоятельных репозиториев и релизов | 11 навыков, 3 роли, карта сервисов и проверка совместимости версий |
 
-Для обычного проекта начни с General. Core сохраняет общие обязательства при меньшем ролевом
+Для обычного проекта начни с General. В профилях 2–7 доступна
+[статическая проверка безопасности](skills-store/security-review/README.md).
+Core сохраняет общие обязательства при меньшем ролевом
 протоколе. Специализации включаются по задаче. Выбор роли не закрепляет модель и не даёт полномочий.
 
 ## Перенос
@@ -67,6 +69,9 @@ make ai-sources-check SOURCES=2-agent-rules-general/.agents/sources.example.toml
 [руководство по командам и оценке](0-agent-rules-reference/sources/11-collection-tools.md)
 и отдельные утилиты для [разбора GitLab](tools/gitlab-review/README.md)
 и [анализа счётчиков Lab](tools/lab/usage.py).
+Команда `make ai-routing PROFILE=2` выводит задания для General. Перед запуском подготовь
+[копию без эталонов и план повторов](0-agent-rules-reference/sources/17-routing-and-outcomes.md).
+В руководстве описаны проверка журналов и расчёт расхода на подтверждённый результат.
 При распаковке проверь `make ai-check-portability`. Если символьные ссылки превратились
 в файлы с путями, восстанови их из источника с сохранением типа ссылки. Для проекта без
 поддержки ссылок см. [вариант с полными копиями](2-agent-rules-general/dev_doc/setup.md#единственные-источники-и-переносимость).
@@ -82,6 +87,8 @@ make ai-sources-check SOURCES=2-agent-rules-general/.agents/sources.example.toml
 
 Для остальных общих файлов эталоном служит General. При обновлении сверяй копии в профилях
 и учитывай различия в рабочем процессе Core, правилах выбора процедур и обязанностях ролей.
+До подключения внешнего навыка проверь [состав, происхождение и полномочия](.agents/update-skills.md#before-importing-or-updating-an-external-skill)
+из доверенного рабочего пространства.
 
 | Путь в корне коллекции | Назначение |
 | --- | --- |

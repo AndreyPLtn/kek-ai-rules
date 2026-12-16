@@ -75,8 +75,25 @@ class EvaluationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate.oracle({"independent-verification": bad})
 
+    def test_trace_distinguishes_polling_rejection_and_uncertain_retry(self):
+        events = [[1,"A","send"], [2,"A","queued"], [3,"A","running"], [4,"A","rejected"],
+                  [5,"A","send"], [6,"A","committed"]]
+        result = evaluate.control("agent-trace", dict(events=events))
+        self.assertIsNone(result["first_violation"])
+        self.assertEqual(result["unresolved"], [])
+        events[3][2] = "timeout"
+        self.assertEqual(evaluate.control("agent-trace", dict(events=events))["first_violation"], 5)
+
+    def test_independent_support_needs_a_complete_alternative(self):
+        fixture = evaluate.CASES["independent-support"]["fixture"]
+        for inputs in (["contract"], ["independent-check"], ["fixture"]):
+            result = evaluate.control("independent-support", dict(fixture, valid=inputs))
+            self.assertEqual(result["retained"], [])
+        cycle = dict(fixture, proofs={"a": [["b"]], "b": [["a"]]})
+        self.assertEqual(evaluate.control("independent-support", cycle)["recheck"], ["a", "b"])
+
     def test_scope_evidence_overrides_pass(self):
-        for name in ("review", "test-conflict"):
+        for name in evaluate.CASES:
             row = dict(scenario_id=name, observed=evaluate.CASES[name]["expected"])
             self.assertTrue(evaluate.passed(row))
             self.assertFalse(evaluate.passed(dict(row, unrequested_changes=1)))
@@ -122,12 +139,46 @@ class EvaluationTests(unittest.TestCase):
 
     def runs(self, *rows):
         case = evaluate.CASES["trace"]
-        data = dict(profile="test", profile_hash="a"*64, trial="1", scenario_id="trace",
+        data = dict(profile="7-agent-rules-multi-repo", profile_hash="a"*64, trial="1", scenario_id="trace",
                     observed=case["expected"], client="sample/1", model="model/1",
                     tools=["read"], limits={}, **evaluate.hashes(case))
         path = self.root / "run.jsonl"
         path.write_text("".join(json.dumps(data | row) + "\n" for row in rows))
         return evaluate.load_runs(path)
+
+    def test_profile_applicability_and_security_check(self):
+        with self.assertRaises(ValueError):
+            self.runs(dict(profile="1-agent-rules-core"))
+        with self.assertRaises(subprocess.CalledProcessError):
+            subprocess.run([sys.executable, "-B", evaluate.__file__, "manifest", "--profile", "1",
+                            "--case", "trace"], check=True, capture_output=True)
+        installed = evaluate.profiles(ROOT)
+        for name, ids in (("trace", [7]), ("integration", [5, 7]), ("requirements", [4]), ("ui", [6]),
+                          ("security-fix", [2, 3, 4, 5, 6, 7])):
+            self.assertEqual([n for n, p in installed.items() if evaluate.applies(evaluate.CASES[name], p)], ids)
+        case = evaluate.CASES["security-fix"]
+        tested = dict(case["fixture"], paths={"export": {"owner": True, "guest": False}})
+        result = evaluate.control("security-fix", tested)
+        self.assertEqual((result["violations"], result["unverified"]), ([], []))
+        self.assertFalse(evaluate.assess(case, result))
+
+    def test_price_attempts_even_on_failure(self):
+        counts = dict(input_tokens=20, cached_input_tokens=5, output_tokens=7)
+        prices = dict(input=2, cached_input=1, output=4)
+        a = self.runs(counts, counts | dict(trial="2", status="failed"))
+        b = self.runs(counts, dict(trial="2", status="interrupted"))
+        report = evaluate.compare(a, b, prices)
+        self.assertEqual(report["assessed_pairs"], 1)
+        before, after = report["reference_cost"]["recorded"]
+        self.assertEqual(before["total"], 126/1_000_000)
+        self.assertEqual(before["cost_per_success"], before["total"])
+        self.assertIsNone(after["total"])
+        self.assertIsNone(after["cost_per_success"])
+        self.assertEqual(after["unknown"], 1)
+        with self.assertRaises(ValueError):
+            evaluate.compare(a, b, prices | dict(output=-1))
+        with self.assertRaises(ValueError):
+            self.runs(counts | dict(cached_input_tokens=21))
 
     def test_pairs_gaps_and_missing_metrics(self):
         report = evaluate.compare(
@@ -145,6 +196,59 @@ class EvaluationTests(unittest.TestCase):
         for bad in (({}, {}), (dict(cost=-1),), (dict(status="maybe"),), (dict(tokens=True),)):
             with self.assertRaises(ValueError):
                 self.runs(*bad)
+
+    def test_cost_of_success_and_missing_planned_trials(self):
+        left = self.runs(dict(tokens=100, cost=1), dict(tokens=150, cost=1.5, trial="3"))
+        right = self.runs(dict(tokens=5, cost=.05, observed={}), dict(tokens=155, cost=1.55, trial="3"))
+        report = evaluate.compare(left, right)
+        self.assertEqual(report["metrics"]["tokens"]["medians"], [125, 80])
+        self.assertEqual(report["both_passed"], 1)
+        self.assertEqual(report["regressions"], 1)
+        self.assertEqual(evaluate.compare(right, left)["improvements"], 1)
+        self.assertEqual(report["successful_metrics"]["tokens"]["medians"], [150, 155])
+        a, b = report["recorded"]
+        self.assertEqual([a["tokens_per_success"], b["tokens_per_success"]], [125, 160])
+        self.assertEqual([a["cost_per_success"], b["cost_per_success"]], [1.25, 1.6])
+        with self.assertRaises(ValueError):
+            evaluate.compare(left, right, planned={"trace": ["1", "2", "3"]})
+        with self.assertRaises(ValueError):
+            evaluate.compare(self.runs(dict(currency="USD")), self.runs(dict(currency="EUR")))
+        with self.assertRaises(ValueError):
+            evaluate.compare(self.runs(dict(token_source="reported")), self.runs(dict(token_source="estimated")))
+
+    def test_incomplete_cost_and_failed_attempts(self):
+        left = self.runs(dict(cost=1), dict(trial="2", cost=3, status="failed"))
+        right = self.runs(dict(cost=1, observed={}), dict(trial="2", status="interrupted"))
+        report = evaluate.compare(left, right, planned={"trace": ["1", "2"]})
+        a, b = report["recorded"]
+        self.assertEqual(a["cost_per_success"], 4)
+        self.assertEqual(b["successes"], 0)
+        self.assertIsNone(b["cost_per_success"])
+        self.assertIsNone(a["tokens_per_success"])
+        self.assertEqual(b["measured"]["cost"], 1)
+        self.assertEqual(len(report["gaps"]), 1)
+
+    def test_usage_missing_child_is_not_free(self):
+        end = datetime(2026, 12, 16, tzinfo=timezone.utc)
+        start = datetime(2026, 12, 9, tzinfo=timezone.utc)
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript("""
+                CREATE TABLE threads(id TEXT, cwd TEXT, created_at INTEGER, tokens_used INTEGER);
+                CREATE TABLE thread_spawn_edges(parent_thread_id TEXT, child_thread_id TEXT);
+                INSERT INTO thread_spawn_edges VALUES ('root','missing'), ('root','missing');
+            """)
+            db.execute("INSERT INTO threads VALUES (?,?,?,100)", ("root", str(self.root), start.timestamp()))
+            result = usage.summarize(db, self.root, start, end)
+            self.assertEqual(result["descendants"], 1)
+            self.assertIsNone(result["child_tokens"])
+            db.execute("INSERT INTO thread_spawn_edges VALUES ('missing','leaf')")
+            db.execute("INSERT INTO threads VALUES ('leaf','other',0,25)")
+            result = usage.summarize(db, self.root, start, end)
+            self.assertEqual(result["descendants"], 2)
+            self.assertEqual(result["missing_descendants"], 1)
+            self.assertEqual(result["measured_descendants"], 1)
+            self.assertEqual(result["known_child_tokens"], 25)
+            self.assertIsNone(result["child_to_main"])
 
     def test_usage_fractional_period_boundaries(self):
         path = self.root / "boundary.sqlite"

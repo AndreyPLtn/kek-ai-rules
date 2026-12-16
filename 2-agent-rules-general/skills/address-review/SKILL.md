@@ -19,8 +19,10 @@ replies, timestamps and resolution status where available. With excerpts, state 
 and assess only visible claims. A missing reader or empty snapshot cannot prove there are
 no outstanding threads. Never start a fixer or publish replies to retrieve comments.
 
-Compare the reviewed revision with the current code, caller and accepted requirement. A moved
-line can still have a real defect. For repeated, conflicting or stale comments use
+Compare the reviewed revision with the current code, caller and accepted requirement. A thread
+can refer to an older diff. Keep an unknown revision explicit. For a security claim or verification
+of a security fix, use [security-review](../security-review/SKILL.md) for the static assessment.
+Retain this procedure for the thread decision. For repeated, conflicting or stale comments use
 [feedback triage](references/feedback-triage.md). Distinguish observed failures from preferences.
 
 For assessment or a draft reply, leave files and discussions unchanged. For requested fixes,

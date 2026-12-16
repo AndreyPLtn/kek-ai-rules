@@ -1,9 +1,7 @@
 """Prepare a small pricing task and score its data without running submitted code."""
 import json
-import shutil
-from pathlib import Path
 
-from catalog import check_paths
+from catalog import copy_for_evaluation
 
 
 CHECK = """import json
@@ -64,14 +62,7 @@ def public_files(case):
 
 
 def prepare(profile, case, work):
-    check_paths(profile)
-    if work.resolve().is_relative_to(profile.parent.resolve()):
-        raise ValueError("Выберите новый каталог вне коллекции")
-
-    def exclude(folder, _names):
-        return ["evals.md"] if Path(folder) == profile / "dev_doc" else []
-
-    shutil.copytree(profile, work, symlinks=True, ignore=exclude)
+    copy_for_evaluation(profile, work)
     for path, content in public_files(case).items():
         with (work / path).open("x", encoding="utf-8") as output:
             output.write(content)

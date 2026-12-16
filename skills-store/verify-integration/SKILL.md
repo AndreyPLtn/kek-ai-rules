@@ -1,6 +1,6 @@
 ---
 name: verify-integration
-description: Verify behavior across separately implemented clients, servers or modules after a shared contract change. Use for fullstack integration and mismatched consumer/provider behavior, not an isolated unit or layout fix.
+description: Verify joined behavior across clients and servers, message producers and consumers or separately implemented modules after a contract change or mismatch. Skip isolated unit and layout changes.
 ---
 
 # Verify integration
@@ -16,6 +16,10 @@ Identify consumer, provider, agreed version/comparison point and integration own
 sites, serialization/parsing and relevant fixtures. Include semantics that matter: omitted/default
 values, errors, permissions, pagination, ordering, retries or compatibility. A schema match alone does
 not establish behavioral agreement. Do not invent missing domain rules.
+
+For HTTP failures, compare the status and public error body with the contract and the client's
+actual handling. For changes to message delivery, routing or handlers, follow
+[message contracts](references/message-contracts.md).
 
 Separate the declared contract, generated snapshot or fixture, actual producer and consumer code,
 and observations of a running pair. A field missing from a snapshot may already be handled by the

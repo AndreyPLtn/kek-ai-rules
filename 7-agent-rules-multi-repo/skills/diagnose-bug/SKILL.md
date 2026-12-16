@@ -12,6 +12,9 @@ from an observed absence of events.
 Establish the expected behavior, reported symptom and affected scope. Read relevant instructions,
 contracts and source within the task's authorization.
 
+For a failed agent run, unexpected tool effect or suspected retry loop, use
+[agent traces](references/agent-traces.md). Skip this for ordinary application defects.
+
 1. Find the smallest input or command that reproduces the symptom. If it cannot be reproduced,
    work from available observations and identify what remains unverified. Remove secrets from evidence.
    For a distributed failure, trace the same input from producer to parser and visible state.
@@ -28,6 +31,8 @@ contracts and source within the task's authorization.
 4. For diagnosis alone, return the findings. When a fix is authorized, apply the smallest sufficient
    change within the active role's edit ownership and add a regression check when useful. If implementation
    belongs to another role, hand off the evidence.
-5. Run relevant checks and report reproduction before/after, changes, actual results, skipped checks
-   and residual risk. Stop at an unplanned material architectural change and route the decision through the project
-   workflow. Do not broaden scope to unrelated defects or add a test for every inspection action.
+5. For a fix, recheck the original failure, affected equivalent paths and legitimate behavior.
+   Distinguish verified, still present and inconclusive results. Report reproduction before/after,
+   changes, actual results, skipped checks and residual risk. Route any unplanned material
+   architectural decision through the project workflow before proceeding with dependent work.
+   Do not broaden scope to unrelated defects or add a test for every inspection action.

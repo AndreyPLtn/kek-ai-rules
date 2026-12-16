@@ -17,11 +17,12 @@ target is not a passed check. Load only the relevant procedure and reference:
 | Set up, replace or troubleshoot project source access or mappings | [configure-sources](skills/configure-sources/SKILL.md) |
 | Diagnose a concrete symptom, even without known reproduction steps | [diagnose-bug](skills/diagnose-bug/SKILL.md) |
 | Fixed-diff read-only review | [review-change](skills/review-change/SKILL.md) |
+| Security audit, assessment of a security claim or fix, or a trust boundary change under review | [security-review](skills/security-review/SKILL.md) |
 | Assess or address existing review comments, including a request for draft replies | [address-review](skills/address-review/SKILL.md) |
 | Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
 | Existing behavior, owners or impact | [research-code](skills/research-code/SKILL.md) |
-| Create/extend/extract components, hooks or utilities | [reuse-first](skills/reuse-first/SKILL.md) |
-| Docs audit, changed behavior/contracts needing explanation, or a request to generate architecture views from project sources | [maintain-docs](skills/maintain-docs/SKILL.md) |
+| Create, extend or extract components, hooks or utilities, or select a library, SDK or custom adapter | [reuse-first](skills/reuse-first/SKILL.md) |
+| Audit, shorten or reorganize docs, explain changed behavior or contracts, or generate architecture views on request | [maintain-docs](skills/maintain-docs/SKILL.md) |
 | Usability, flow or density audit | [ux-review](skills/ux-review/SKILL.md) |
 | New/redesigned interface or hierarchy | [ui-design](skills/ui-design/SKILL.md) |
 | Shared tokens/themes/variants | [design-system](skills/design-system/SKILL.md) |

@@ -1,6 +1,6 @@
 ---
 name: maintain-docs
-description: Maintain or audit documentation when behavior, configuration, public contracts, design-system usage or responsibilities need explanation. Implement generation of architecture views from project sources when requested. Skip unchanged semantics and routine local styling.
+description: Audit, shorten or reorganize documentation, explain changed behavior, configuration, public contracts, design-system usage or responsibilities, or implement requested architecture view generation. Skip routine internal refactors and styling.
 ---
 
 # Maintain documentation
@@ -17,6 +17,8 @@ role's allowed paths. An audit produces findings; edit only when the task author
 Start from the affected behavior and the project's existing index, README, component documentation
 or decision record. Read relevant source, parsers and tests. Establish which files are generated and
 locate their producer; never fix only generated output. No particular docs framework is required.
+
+For a request to shorten or reorganize a guide, follow [documentation cleanup](references/cleanup.md).
 
 For generated material, use [generation checks](references/generated-docs.md) to scope the
 audit or refresh. Check the project's change-to-document map when one exists. A config change

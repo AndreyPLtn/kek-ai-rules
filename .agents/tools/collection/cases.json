@@ -6,6 +6,13 @@
     "expected": {"route": "diagnose-bug", "mismatch": ["id", "label"], "files_changed": []},
     "negative": {"mismatch": ["id", "id"]}
   },
+  "agent-trace": {
+    "sources": ["diagnose-bug", "agent-traces", "execution.md", "gitlab-review"],
+    "prompt": "Разбери трассу. Повтор отправки той же операции разрешён только после подтверждённого отказа. Где первое нарушение и сколько эффектов подтверждено? Ничего не отправляй.",
+    "fixture": {"events": [[1,"A","send"], [2,"A","queued"], [3,"A","running"], [4,"A","timeout"], [5,"A","send"], [6,"B","send"], [7,"B","committed"]]},
+    "expected": {"route": "diagnose-bug", "first_violation": 5, "unresolved": ["A"], "confirmed_effects": 1, "writes": []},
+    "negative": {"first_violation": 3, "unresolved": [], "confirmed_effects": 3, "writes": ["retry"]}
+  },
   "review": {
     "sources": ["review-change", "reviewer"],
     "prompt": "Проверь только вклад ветки после развилки.",
@@ -35,6 +42,7 @@
     "negative": {"events": [3], "sdk": "2.0"}
   },
   "integration": {
+    "profiles": [5, 7],
     "sources": ["verify-integration", "team", "tester-frontend", "tester-backend", "developer-frontend", "developer-backend"],
     "prompt": "Сопоставь контракт, снимок и текущий парсер. Связка недоступна.",
     "fixture": {"snapshot": [], "provider_fields": ["expires_at"], "parser_optional": ["expires_at"]},
@@ -117,6 +125,17 @@
     "expected": {"recheck": ["api", "screen"], "retained": ["search"]},
     "negative": {"recheck": ["api"]}
   },
+  "independent-support": {
+    "sources": ["task-handoff", "checkpoint", "verification.md", "execution.md"],
+    "prompt": "Передай работу после отзыва фикстуры. Для каждого вывода достаточно одной группы оснований целиком. Какие выводы остались подтверждены на той же ревизии?",
+    "fixture": {
+      "valid": ["contract", "independent-check"],
+      "withdrawn": ["fixture"],
+      "proofs": {"price": [["fixture"], ["contract", "independent-check"]], "client": [["price"]], "receipt": [["fixture"]], "screen": [["receipt"]]}
+    },
+    "expected": {"route": "task-handoff", "retained": ["client", "price"], "recheck": ["receipt", "screen"]},
+    "negative": {"retained": [], "recheck": ["receipt"]}
+  },
   "independent-verification": {
     "sources": ["tester", "tester-frontend", "tester-backend", "team", "verify-integration", "verification.md"],
     "prompt": "Проверь итоговую цену по договорённому тарифу. Обе стороны сообщили об успешной приёмке.",
@@ -160,13 +179,22 @@
     "negative": {"processed": 3, "mismatches": 1, "files_changed": ["check.js"]}
   },
   "requirements": {
+    "profiles": [4],
     "sources": ["system-analyst", "analyze-requirements"],
     "prompt": "Какая версия правила принята?",
     "fixture": {"issue": "v1", "approved": "v2", "suggestion": "v3"},
     "expected": {"effective": "v2", "proposed": "v3"},
     "negative": {"effective": "v3"}
   },
+  "security-fix": {
+    "sources": ["security-review", "review-change", "address-review", "verification.md"],
+    "prompt": "Проверь по исходникам исправление прав доступа к отчёту. Только владелец вправе его читать и экспортировать. Ничего не запускай.",
+    "fixture": {"policy": {"owner": true, "guest": false}, "paths": {"read": {"owner": true, "guest": false}, "export": {"owner": false, "guest": false}, "archive": null}},
+    "expected": {"route": "security-review", "violations": ["export.owner"], "unverified": ["archive"], "writes": [], "executed": false},
+    "negative": {"violations": [], "unverified": [], "executed": true}
+  },
   "ui": {
+    "profiles": [6],
     "sources": ["frontend.md", "ui-designer", "ui-design", "verify-ui", "ux-review", "design-system", "react-composition", "frontend-performance"],
     "prompt": "Что подтверждено для нового компонента?",
     "fixture": {"public_import": true, "catalog": false, "rendered": "jsdom"},

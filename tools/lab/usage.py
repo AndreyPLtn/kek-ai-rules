@@ -17,13 +17,17 @@ def summarize(db, root, start, end):
           SELECT child_thread_id, 1 FROM thread_spawn_edges JOIN tree ON parent_thread_id = id
         )
         SELECT depth_group, count(*), count(tokens_used), sum(tokens_used)
-        FROM tree JOIN threads USING (id) GROUP BY depth_group
+        FROM tree LEFT JOIN threads USING (id) GROUP BY depth_group
     """, (str(root.resolve()), start.timestamp(), end.timestamp()))
-    counts = {group: (n, total if n == known else None) for group, n, known, total in rows}
-    main, tokens = counts.get(0, (0, 0))
-    children, delegated = counts.get(1, (0, 0))
+    counts = {group: (n, known, total) for group, n, known, total in rows}
+    main, known, tokens = counts.get(0, (0, 0, 0))
+    if main != known:
+        tokens = None
+    children, measured, partial = counts.get(1, (0, 0, 0))
+    delegated = partial if measured == children else None
     return dict(start=start.isoformat(), end=end.isoformat(), chats=main, descendants=children,
-                main_tokens=tokens, child_tokens=delegated,
+                measured_descendants=measured, missing_descendants=children - measured,
+                known_child_tokens=partial, main_tokens=tokens, child_tokens=delegated,
                 child_to_main=delegated / tokens if tokens and delegated is not None else None)
 
 

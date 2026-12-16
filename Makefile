@@ -6,15 +6,16 @@ EVAL := $(PYTHON) -B .agents/tools/collection/evaluate.py
 CHECK_TARGETS := ai-check-roles ai-check-skills ai-check-links ai-check-portability \
                  ai-doctor ai-diff ai-gen-list ai-gen-check ai-gen-diff ai-gen
 
-.PHONY: help ai-check ai-inventory ai-test ai-eval-plan ai-eval-check $(CHECK_TARGETS)
+.PHONY: help ai-check ai-inventory ai-test ai-eval-plan ai-eval-check ai-routing $(CHECK_TARGETS)
 help:
 	@printf '%s\n' 'Проверка среды и коллекции — ai-doctor, ai-check, ai-test' \
 	    'Отдельные проверки — ai-check-roles, ai-check-skills, ai-check-links, ai-check-portability' \
 	    'Карта проекта — ai-sources, ai-sources-check, ai-sources-doctor, ai-sources-probe, ai-sources-test' \
 	    'Состав и расхождения — ai-inventory [JSON=1], ai-diff' \
 	    'Матрица — ai-gen-list, ai-gen-diff, ai-gen-check, ai-gen (запись)' \
-	    'Сценарии — ai-eval-plan [BASE=ветка или CHANGED=путь], ai-eval-check' \
-	    'Руководство — 0-agent-rules-reference/sources/11-collection-tools.md'
+	    'Сценарии — ai-eval-plan [PROFILE=номер] [BASE=ветка или CHANGED=путь], ai-eval-check' \
+	    'Выбор навыков — ai-routing PROFILE=номер [WORK=копия_без_эталонов] [EVENTS=каталог_журналов]' \
+	    'Руководства — 0-agent-rules-reference/sources/11-collection-tools.md и 17-routing-and-outcomes.md'
 
 ai-check:
 	$(CHECK) check
@@ -28,7 +29,12 @@ ai-inventory:
 
 export BASE CHANGED
 ai-eval-plan:
-	@$(EVAL) plan
+	@$(EVAL) plan $(if $(filter command line,$(origin PROFILE)),--profile "$$PROFILE")
+
+ai-routing:
+	@$(PYTHON) -B .agents/tools/collection/routing.py --profile "$$PROFILE" \
+	    $(if $(filter command line,$(origin EVENTS)),--events "$$EVENTS") \
+	    $(if $(filter command line,$(origin WORK)),--work "$$WORK")
 
 ai-eval-check:
 	@$(EVAL) oracle

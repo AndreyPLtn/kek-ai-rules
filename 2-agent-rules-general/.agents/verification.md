@@ -21,6 +21,13 @@ result. A project may have stronger requirements. Discover commands and fixtures
   when practical; do not damage user work to recreate an old defect.
 - Check real affected consumers after public/shared changes. Mocks and separate unit passes do not
   establish integration; record what a fixture covers and what remains untested.
+- For a claimed fix, identify the original case, relevant equivalent paths and legitimate behavior
+  that must remain intact. Distinguish a verified correction, a persisting defect and insufficient
+  evidence. Report the scope of static conclusions separately from observed runtime results.
+- When refactoring, identify the behavior to preserve before simplifying the code. If a feature
+  or fix came first, compare against the state immediately before the refactor and the accepted
+  contract. Check relevant outputs, errors, validation, authorization, transaction boundaries
+  and the order of external effects. Keep intentional behavior changes distinguishable.
 - When removing apparently unused code, files or dependencies, treat search and analyzer results as
   candidates. Check public entry points and indirect uses through configuration, framework conventions,
   scripts or dynamic loading. Keep uncertain candidates and explain what evidence is missing.

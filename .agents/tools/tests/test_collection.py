@@ -44,6 +44,41 @@ class CollectionTests(unittest.TestCase):
         (self.general / ".codex/config.toml").write_text("[agents")
         self.assertTrue(self.errors("roles"))
 
+    def test_only_the_role_loader_is_shipped(self):
+        path = self.general / ".codex/agents/tester.toml"
+        original = path.read_text()
+        for data in (original + 'model = "override"\n',
+                     original.replace("Before doing", "Summarize in French. Before doing")):
+            path.write_text(data)
+            self.assertIn("tester.toml", self.errors("roles"))
+        path.write_text(original)
+        config = self.general / ".codex/config.toml"
+        config.write_text(config.read_text() + "\n[hooks]\n")
+        self.assertIn("config.toml", self.errors("roles"))
+
+    def test_export_settings_permissions_and_inventory(self):
+        for name in (".claude/settings.json", ".codex/hooks.json", ".mcp.json"):
+            path = self.general / name
+            path.write_text("{}")
+            self.assertIn(path.name, self.errors("skills"))
+            path.unlink()
+        rel = "skills/review-change/SKILL.md"
+        path = self.general / rel
+        path.chmod(0o755)
+        self.assertIn(rel, self.errors("skills"))
+        files = check.inventory(self.root)["2"]["files"]
+        self.assertTrue(files[rel]["executable"])
+        self.assertEqual(files[".agents/skills/review-change"],
+                         {"type": "link", "target": "../../skills/review-change"})
+
+    def test_swapped_router_triggers(self):
+        router = self.general / ".agents/README.md"
+        first, second = "Fixed-diff read-only review", "Continuation or handoff"
+        swapped = router.read_text().replace(first, "{temporary}").replace(second, first)
+        router.write_text(swapped.replace("{temporary}", second))
+        self.assertIn("review-change", self.errors("skills"))
+        self.assertIn("task-handoff", self.errors("skills"))
+
     def test_resources_router_and_new_consumer(self):
         self.assertEqual(self.errors("skills"), "")
         refs = self.general / "skills/address-review/references"
