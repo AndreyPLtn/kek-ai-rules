@@ -1,16 +1,18 @@
 # Agent context router
 
-Read root and applicable nested instructions, [workflow](workflow.md) and [profile routes](profile.md).
-Use the project's actual manifests, owning docs, public entries and consumers; no framework, layout
-or documentation directory is assumed. Read [cohesion/coupling](cohesion-coupling.md) for changed module
-boundaries, [execution](execution.md) for delegation/external effects, and
-[verification](verification.md) for nontrivial behavior or missing test evidence.
+Use documented commands. An unset [Makefile](../Makefile) target proves nothing.
+Read only applicable rules and skills. Reassess when scope or evidence changes.
 
-For external evidence, a choice of sources or conflicting claims, read [source selection](sources.md).
-Skip registry discovery for a self-contained local task.
-
-Use configured [Makefile](../Makefile) targets or the actual documented project command. An unset
-target is not a passed check. Load only the relevant procedure and reference:
+- Read [workflow](workflow.md) for material changes to ownership, public contracts, dependency
+  direction, deployment/trust boundaries or framework choice, architecture documentation,
+  explicit role assignments, delegation or independent acceptance. For authorized delegation read
+  the matching `roles/` entry and [execution](execution.md).
+- Read [verification](verification.md) for nontrivial behavior, inadequate evidence, temporary
+  checks, refactoring, unused code audits or removal.
+- Read [source selection](sources.md) for external evidence, source choices or conflicting claims.
+  Skip registry discovery for self-contained local work.
+- Consult the [Core profile](profile.md) at setup. For changes affecting a generated architecture
+  view, find its generator and inputs, then run the project check for that view.
 
 | Task | Skill |
 | --- | --- |
@@ -18,7 +20,5 @@ target is not a passed check. Load only the relevant procedure and reference:
 | Fixed-diff read-only review | [review-change](skills/review-change/SKILL.md) |
 | Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
 
-For authorized delegation, read the matching `roles/` entry; shared ownership remains in workflow
-and profile. Keep a bounded checkpoint only when useful, in the project's authorized task-state
-location. Read [AGENTS_README](../AGENTS_README.md) and [setup](../dev_doc/setup.md) only while
-installing/maintaining this bundle, not as application architecture. Do not read sibling profiles.
+Keep checkpoints only when useful and authorized. Reserve [setup](../dev_doc/setup.md) and
+[AGENTS_README](../AGENTS_README.md) for bundle maintenance. Do not read sibling profiles.

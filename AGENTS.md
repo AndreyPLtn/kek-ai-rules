@@ -1,6 +1,6 @@
 # Maintain the agent profile collection
 
-Start with the user's task and the [profile catalog](README.md). Check the working tree and preserve
+Start with the user's task and the relevant section of the [profile catalog](README.md). Check the working tree and preserve
 the user's changes. Each profile's `AGENTS.md` governs the project that receives it. Keep each profile
 usable on its own.
 
@@ -60,7 +60,7 @@ behavior and acceptance criteria, link the context and record unresolved decisio
 Check assumptions and explain material trade-offs. Add a role for a distinct responsibility or a skill
 for a distinct procedure. Prefer the smallest change that serves the task. Leave stack, commands, tools
 and conventions to the receiving project. Check current primary sources for client capability or version
-claims, and check ideas in `TODO.md` against the implementation and the user's task.
+claims. Check proposed changes against the implementation and the user's task.
 
 ## Verify the change
 

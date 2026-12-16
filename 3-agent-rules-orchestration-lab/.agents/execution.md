@@ -33,8 +33,9 @@ the recipient inherits the whole conversation. A delegate cannot expand the pare
 
 Return the result, artifact/evidence references, actual checks, assumptions and unresolved work.
 Include external effects, unknown outcomes and child work still running when relevant. Use a compact
-message for local work or the existing task checkpoint for continuation. Resume the same specialist
-for fixes; sequence dependent phases. Concurrent writers need disjoint ownership or isolated trees.
+message for local work or the existing task checkpoint for continuation. Prefer the same specialist
+for fixes when available and useful. Sequence dependent phases. Concurrent writers need disjoint
+ownership or isolated trees.
 
 If a shared check or example contradicts the contract, alert the lead or Coordinator promptly.
 Identify dependent work, notify its owners which evidence is unreliable and recheck affected

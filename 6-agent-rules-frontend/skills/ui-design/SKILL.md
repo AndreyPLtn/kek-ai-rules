@@ -39,7 +39,7 @@ Read the relevant references, not every reference by default:
 - For maps, charts, legends and status encodings, use
   [data visualization](../design-system/references/data-visualization.md).
 
-Discover existing capabilities with `reuse-first`. Keep semantic HTML and normal platform behavior.
+Use `reuse-first` for shared component choices. Preserve semantic HTML and platform behavior.
 Work from information grouping and reading order to typography, spacing, surfaces and color, then
 refine details. This is a useful reasoning order, not a requirement to rewrite each layer separately.
 Use approved assets and established icons. Decorative illustration, animation and visual novelty

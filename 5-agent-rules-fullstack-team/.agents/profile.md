@@ -1,6 +1,6 @@
 # Fullstack team profile
 
-These extensions refine the shared workflow only for authorized work that benefits from splitting.
+Use the team procedures for an authorized split. Joined changes also require integration checks.
 
 ## Specializations
 

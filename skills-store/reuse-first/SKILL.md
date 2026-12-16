@@ -1,6 +1,6 @@
 ---
 name: reuse-first
-description: Check for reuse before creating, extending or extracting a component, hook or utility, or when choosing a library, SDK or custom implementation for a technical capability. Skip copy, local styling and routine domain changes.
+description: Choose between reuse, extension and extraction of shared behavior or select a dependency, SDK or custom adapter. Skip routine local edits without a reuse decision.
 ---
 
 # Reuse first

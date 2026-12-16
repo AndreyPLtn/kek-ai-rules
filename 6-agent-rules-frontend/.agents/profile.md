@@ -1,7 +1,7 @@
 # Frontend profile
 
-Read [frontend policy](frontend.md) for UI work. Backend-only and instruction-maintenance tasks do
-not load UI procedures just because this profile contains them.
+Read [frontend policy](frontend.md) beyond local copy, color or spacing fixes. Skip UI procedures
+for backend-only and instruction-maintenance tasks.
 
 UI/UX Designer owns task flow, information hierarchy and visual decisions for new/substantial UI.
 May edit authorized design artifacts/prototypes; Developer owns production implementation. Use
@@ -23,10 +23,11 @@ routes to `frontend-performance`. Developer investigates and implements an autho
 React API or its composition. Involve Designer for changes to the user flow and Architect for
 material changes to contracts, data ownership or deployment boundaries.
 
-Designer returns `UI DESIGN READY` or `NEEDS CLARIFICATION` with sources, priorities, state/theme/layout
-choices, criteria and uncertainty. Separate observations, hypotheses and taste. UI decision gaps return
-to Designer; production defects return to Developer. Tester checks the original task and accepted
-design, actual rendering/interactions and representative consumers, not just screenshots from the author.
+Designer reports sources, priorities, state/theme/layout choices, criteria and uncertainty.
+Use `UI DESIGN READY` or `NEEDS CLARIFICATION` for formal handoffs. Separate observations,
+hypotheses and taste. Return UI decisions to Designer and production defects to Developer.
+Tester checks the original task and accepted design against actual rendering, interactions
+and representative consumers. The author's screenshots alone are insufficient.
 
 When combined with Requirements or Fullstack Team, preserve their ownership and integration checks.
 UI verification adds rendering evidence; mocks or separate UI/API passes do not prove integration.

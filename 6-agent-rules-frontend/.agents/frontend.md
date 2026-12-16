@@ -1,6 +1,6 @@
 # Frontend policy
 
-Apply to UI tasks. This is a portable method, not a prescribed framework, brand or directory layout.
+Use for UI work beyond a local copy, color or spacing fix. Keep shared tokens and semantic colors in scope.
 Keep the receiving project's architecture and working conventions unless the task changes them.
 Palette values, fonts and accent choices belong to the receiving project or an explicitly requested
 design. This template specifies hierarchy, semantics and verification without fixed visual values.
@@ -38,8 +38,8 @@ design. This template specifies hierarchy, semantics and verification without fi
 
 ## Deliver and verify
 
-- Use `.agents/workflow.md` for responsibility and authorization. A visual change alone does not
-  require software architecture approval. Mockups, Figma, external tools and extra agents are optional
+- Follow the [router](README.md) for role assignments and architectural decisions. A visual
+  change alone does not require software architecture approval. Mockups, Figma, external tools and extra agents are optional
   means, not prerequisites. Do not install integrations or generate paid assets just to follow a skill.
 - Use `verify-ui` for affected rendering and interaction. A local fix needs targeted evidence;
   a new screen or shared theme needs broader states and consumers. Automated checks, visual

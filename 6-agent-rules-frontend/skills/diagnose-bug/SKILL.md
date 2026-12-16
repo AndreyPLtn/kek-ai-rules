@@ -20,10 +20,10 @@ For a failed agent run, unexpected tool effect or suspected retry loop, use
    For a distributed failure, trace the same input from producer to parser and visible state.
    Identify the first divergence and the versions on both sides. Use the project's cross-service
    procedure when available.
-2. Form a concrete hypothesis tied to that evidence. Check one discriminating case at a time rather
-   than applying several speculative fixes. Separate an environment failure from a code defect.
+2. Test hypotheses against evidence. Batch independent cases when useful and keep results
+   attributable. Avoid combining speculative fixes. Distinguish environment and code failures.
    If a test and the contract disagree, check the test itself. Derive the expected value for the
-   disputed input independently and follow `.agents/verification.md` when available. Identify
+   disputed input independently and use `.agents/verification/conflicts.md` when available. Identify
    which expectation or implementation is wrong, or what remains unclear.
 3. If a check rules out a hypothesis or leaves competing explanations, run the next available check
    within scope that distinguishes the remaining possibilities. If none is available, report what was

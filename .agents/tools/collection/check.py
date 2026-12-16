@@ -27,6 +27,7 @@ import sources
 
 OUTPUT = Path("0-agent-rules-reference/inventory.generated.md")
 COMMON = ("AGENTS.md", "CLAUDE.md", ".agents/execution.md", ".agents/verification.md",
+          ".agents/verification/cleanup.md", ".agents/verification/conflicts.md",
           ".agents/cohesion-coupling.md", "dev_doc/composition.md",
           ".agents/sources.md", ".agents/sources.example.toml")
 KINDS = ("roles", "skills")
@@ -226,7 +227,7 @@ def generated(root, action):
 def run(root, action, as_json=False):
     if action == "doctor":
         print(f"Python {sys.version.split()[0]}, PyYAML {yaml.__version__}")
-        for tool in ("git", "make", "codex", "claude"):
+        for tool in ("git", "make", "codex", "claude", "freehand"):
             print(f"{tool} — {'есть' if shutil.which(tool) else 'нет в PATH'}")
         return [] if shutil.which("git") and shutil.which("make") else ["Для тестов нужны Git и Make"]
     if action == "inventory":

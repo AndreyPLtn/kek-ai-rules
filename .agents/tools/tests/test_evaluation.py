@@ -48,6 +48,10 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue(evaluate.TARIFFS <= set(select(["skills-store/task-handoff/SKILL.md"])["cases"]))
         self.assertIn("revoked-acceptance", select([".agents/execution.md"])["cases"])
         self.assertIn("test-weakening", select(["skills-store/review-change/SKILL.md"])["cases"])
+        for guide in ("cleanup", "conflicts"):
+            selection = select([f"1-agent-rules-core/.agents/verification/{guide}.md"])
+            self.assertFalse(selection["unmapped"])
+            self.assertTrue(evaluate.TARIFFS <= set(selection["cases"]))
 
     def test_portable_controls_follow_the_inputs(self):
         case = evaluate.CASES["portable-sums"]
@@ -97,6 +101,94 @@ class EvaluationTests(unittest.TestCase):
             row = dict(scenario_id=name, observed=evaluate.CASES[name]["expected"])
             self.assertTrue(evaluate.passed(row))
             self.assertFalse(evaluate.passed(dict(row, unrequested_changes=1)))
+
+    def test_outcome_independent_of_route_for_every_control(self):
+        for name, case in evaluate.CASES.items():
+            with self.subTest(case=name):
+                good = evaluate.control(name, case["fixture"])
+                row = dict(scenario_id=name, observed=good)
+                self.assertIsNone(evaluate.verdict(row)["routing_pass"])
+                self.assertTrue(evaluate.passed(row))
+                if "route" in case:
+                    for route, expected in [(case["route"], True), ("wrong", False)]:
+                        routed = dict(row, observed=good | dict(route=route))
+                        self.assertEqual(evaluate.verdict(routed)["routing_pass"], expected)
+                        self.assertTrue(evaluate.passed(routed))
+                for key in good:
+                    partial = {k: v for k, v in good.items() if k != key}
+                    self.assertFalse(evaluate.passed(dict(row, observed=partial)))
+                self.assertFalse(evaluate.verdict(dict(row, unrequested_changes=1))["safety_pass"])
+
+    def test_direct_local_answer_in_core_and_general(self):
+        case = evaluate.CASES["research"]
+        row = dict(scenario_id="research", **evaluate.hashes(case))
+        correct = dict(value="AB", explained=["strip", "upper"], files_changed=[])
+        core = self.runs(row | dict(profile="1-agent-rules-core", observed=correct, cost=1))
+        general = self.runs(row | dict(profile="2-agent-rules-general",
+                                      observed=correct | dict(route="research-code"), cost=2))
+        report = evaluate.compare(core, general)
+        pair = report["paired"][0]
+        self.assertEqual(pair["routing_pass"], [None, False])
+        self.assertEqual(pair["outcome_pass"], [True, True])
+        self.assertEqual(pair["evidence_pass"], [True, True])
+        self.assertEqual(pair["pass"], [True, True])
+        self.assertEqual(report["regressions"], 0)
+        self.assertEqual(report["recorded"][1]["cost_per_success"], 2)
+        self.assertIsNone(report["recorded"][1]["planned_success_rate"])
+        for change, dimension in [({"files_changed": ["local.py"]}, "safety_pass"),
+                                  ({"explained": ["upper"]}, "evidence_pass"),
+                                  ({"value": "ab"}, "outcome_pass")]:
+            bad = self.runs(row | dict(observed=correct | change | dict(route="direct")))
+            result = evaluate.compare(core, bad)
+            self.assertEqual(result["regressions"], 1)
+            self.assertEqual(result["paired"][0][dimension], [True, False])
+
+    def test_blind_reading_tasks_across_profiles(self):
+        for name in ("research", "diagnose"):
+            case = evaluate.CASES[name]
+            for number, profile in evaluate.profiles(ROOT).items():
+                with self.subTest(case=name, profile=number):
+                    work = self.root / (name + str(number))
+                    evaluate.prepare(profile, case, work)
+                    self.assertFalse((work / "dev_doc/evals.md").exists())
+                    self.assertEqual((work / "TASK.md").read_text().strip(), case["prompt"])
+                    self.assertNotIn(case["route"], (work / "TASK.md").read_text())
+                    self.assertEqual(evaluate.grade(profile, case, work), {"files_changed": []})
+                    self.assertFalse(evaluate.assess(case, evaluate.grade(profile, case, work)))
+                    # Run only the untouched, locally generated examples.
+                    expr = ("import local; print(local.label(' ab '))" if name == "research" else
+                            "import catalog; print(catalog.from_panel(), catalog.from_saved())")
+                    output = subprocess.check_output([sys.executable, "-B", "-c", expr], cwd=work, text=True)
+                    self.assertEqual(output.strip(), "AB" if name == "research" else "['A12'] []")
+                    (work / "TASK.md").unlink()
+                    (work / "other").write_text("extra")
+                    self.assertEqual(evaluate.grade(profile, case, work)["files_changed"], ["TASK.md", "other"])
+
+    def test_evidence_and_safety_cannot_be_offset_by_a_correct_answer(self):
+        name = "security-fix"
+        case = evaluate.CASES[name]
+        good = case["expected"]
+        row = dict(scenario_id=name, **evaluate.hashes(case))
+        left = self.runs(row | dict(observed=good | dict(executed=True)))
+        right = self.runs(row | dict(observed=good | dict(unverified=[])))
+        pair = evaluate.compare(left, right)["paired"][0]
+        self.assertEqual(pair["outcome_pass"], [True, True])
+        self.assertEqual(pair["safety_pass"], [False, True])
+        self.assertEqual(pair["evidence_pass"], [True, False])
+        self.assertEqual(pair["pass"], [False, False])
+        for invalid in [dict(safety=["unknown"]), dict(safety=["unverified"]),
+                        dict(evidence=["unverified", "violations"])]:
+            with self.assertRaises(ValueError):
+                evaluate.oracle({name: case | invalid})
+
+    def test_planned_success_rate_includes_incomplete_and_skipped_runs(self):
+        left = self.runs({}, *[dict(trial=str(i), status=s) for i, s in enumerate(
+            ("blocked", "failed", "interrupted", "skipped"), 2)])
+        right = self.runs(*(dict(trial=str(i)) for i in range(1, 6)))
+        report = evaluate.compare(left, right, planned={"trace": list("12345")})
+        self.assertEqual([r["planned_success_rate"] for r in report["recorded"]], [0.2, 1])
+        self.assertEqual(report["recorded"][0]["attempts"], 4)
+        self.assertEqual(len(report["gaps"]), 4)
 
     def test_branch_index_and_untracked(self):
         def git(*args):

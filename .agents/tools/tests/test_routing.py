@@ -41,6 +41,8 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual("messages" in expected, n in (5, 7))
             if n in (5, 7):
                 self.assertEqual(expected["messages"], {"verify-integration"})
+            if n == 6:
+                self.assertEqual(expected["rendering"], {"verify-ui"})
             if n != 1:
                 self.assertEqual(expected["permissions-comment"], {"address-review", "security-review"})
                 self.assertEqual(expected["naming-comment"], {"address-review"})
@@ -48,6 +50,10 @@ class RoutingTests(unittest.TestCase):
                 self.assertEqual(expected["shorten"], {"maintain-docs"})
                 self.assertEqual(expected["local"], set())
                 self.assertEqual(expected["copy"], set())
+                self.assertEqual(expected["explain"], {"research-code"})
+                self.assertEqual(expected["shared"], {"reuse-first"})
+                for local in ("label", "private", "summary"):
+                    self.assertEqual(expected[local], set())
             for name, routes in expected.items():
                 with self.subTest(profile=n, case=name):
                     texts = [(folder / "skills" / s / "SKILL.md").read_text() for s in routes]

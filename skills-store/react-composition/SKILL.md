@@ -5,7 +5,7 @@ description: Design or refactor reusable React component APIs when interacting m
 
 # Compose React components
 
-Use after discovering existing owners and candidates with `reuse-first`. Preserve the project's React
+Identify existing owners. Use `reuse-first` for a reuse decision. Preserve the project's React
 version, public contracts, state ownership and server/client boundaries. This is authored guidance,
 not a vendored rule set or a mandate to migrate working code to newer APIs.
 

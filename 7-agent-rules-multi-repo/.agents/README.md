@@ -1,16 +1,19 @@
 # Agent context router
 
-Read root and applicable nested instructions, [workflow](workflow.md) and [profile routes](profile.md).
-Use the project's actual manifests, owning docs, public entries and consumers; no framework, layout
-or documentation directory is assumed. Read [cohesion/coupling](cohesion-coupling.md) for changed module
-boundaries, [execution](execution.md) for delegation/external effects, and
-[verification](verification.md) for nontrivial behavior or missing test evidence.
+Use documented commands. An unset [Makefile](../Makefile) target proves nothing.
+Read only applicable rules and skills. Reassess when scope or evidence changes.
 
-For external evidence, a choice of sources or conflicting claims, read [source selection](sources.md).
-Skip registry discovery for a self-contained local task.
-
-Use configured [Makefile](../Makefile) targets or the actual documented project command. An unset
-target is not a passed check. Load only the relevant procedure and reference:
+- Read [workflow](workflow.md) for material changes to ownership, public contracts, dependency
+  direction, deployment/trust boundaries or framework choice, architecture documentation,
+  explicit role assignments, delegation or independent acceptance. For authorized delegation read
+  the matching `roles/` entry and [execution](execution.md).
+- Read [verification](verification.md) for nontrivial behavior, inadequate evidence, temporary
+  checks, refactoring, unused code audits or removal.
+- Read [source selection](sources.md) for external evidence, source choices or conflicting claims.
+  Skip registry discovery for self-contained local work.
+- Read the [multi-repository profile](profile.md) for independently versioned repositories
+  on the same path. Use the [map](knowledge/repositories.md) for unfamiliar checkouts.
+  Keep a single-checkout task local.
 
 | Task | Skill |
 | --- | --- |
@@ -22,12 +25,9 @@ target is not a passed check. Load only the relevant procedure and reference:
 | Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
 | Trace a request, event or impact across independently versioned repositories | [cross-service-analysis](skills/cross-service-analysis/SKILL.md) |
 | Verify joined behavior across clients and servers, message producers and consumers or other modules | [verify-integration](skills/verify-integration/SKILL.md) |
-| Existing behavior, owners or impact within one project | [research-code](skills/research-code/SKILL.md) |
-| Create, extend or extract components, hooks or utilities, or select a library, SDK or custom adapter | [reuse-first](skills/reuse-first/SKILL.md) |
-| Audit, shorten or reorganize docs, explain changed behavior or contracts, or generate architecture views on request | [maintain-docs](skills/maintain-docs/SKILL.md) |
+| Trace calls, resolve unclear ownership or assess change impact within one project | [research-code](skills/research-code/SKILL.md) |
+| Choose reuse, extension or extraction for shared behavior, or select a dependency or adapter | [reuse-first](skills/reuse-first/SKILL.md) |
+| Audit or change documentation, reconcile affected guidance, or generate requested architecture views | [maintain-docs](skills/maintain-docs/SKILL.md) |
 
-For unfamiliar repositories use the [workspace map](knowledge/repositories.md).
-For authorized delegation, read the matching `roles/` entry; shared ownership remains in workflow
-and profile. Keep a bounded checkpoint only when useful, in the project's authorized task-state
-location. Read [AGENTS_README](../AGENTS_README.md) and [setup](../dev_doc/setup.md) only while
-installing/maintaining this bundle, not as application architecture. Do not read sibling profiles.
+Keep checkpoints only when useful and authorized. Reserve [setup](../dev_doc/setup.md) and
+[AGENTS_README](../AGENTS_README.md) for bundle maintenance. Do not read sibling profiles.

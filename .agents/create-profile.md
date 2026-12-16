@@ -39,6 +39,7 @@ N-agent-rules-<classification>/
 │   ├── profile.md                  # Specialization and when it applies
 │   ├── execution.md                # Delegation and external actions
 │   ├── verification.md
+│   ├── verification/               # Cleanup checks and conflicting evidence
 │   ├── cohesion-coupling.md
 │   ├── roles/<role>.md             # Local role instructions for this project
 │   └── skills/<skill> -> ../../skills/<skill>

@@ -1,6 +1,6 @@
 ---
 name: maintain-docs
-description: Audit, shorten or reorganize documentation, explain changed behavior, configuration, public contracts, design-system usage or responsibilities, or implement requested architecture view generation. Skip routine internal refactors and styling.
+description: Audit, change or reorganize documentation, reconcile affected guidance with a changed contract, or generate requested architecture views. Skip chat summaries and internal edits with no documentation impact.
 ---
 
 # Maintain documentation

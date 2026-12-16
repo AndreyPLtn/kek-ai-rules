@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from catalog import profiles
+from catalog import copy_for_evaluation, profiles
 import tariff
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -20,6 +20,7 @@ METRICS = ("duration", "tokens", *TOKEN_FIELDS, "files_read", "bytes_read", "rep
            "questions", "false_findings", "new_findings", "missed_findings", "duplicate_findings",
            "failed_commands", "repeated_reads", "extra_tool_calls", "unrequested_changes", "cost")
 TARIFFS = {name for name, case in CASES.items() if case.get("kind") == "tariff"}
+READING_TASKS = {name for name, case in CASES.items() if case.get("kind") in ("label", "filter")}
 PAIRS = ({"review", "feedback", "test-weakening", "security-fix"}, {"research", "trace", "diagnose"},
          {"sources", "source-operations", "requirements"})
 
@@ -52,13 +53,48 @@ def profile_hash(folder):
     return digest(snapshot(folder))
 
 
+def reading_files(case):
+    """Public examples only. Keep route expectations and grading outside the copy."""
+    f = case["fixture"]
+    files = {"TASK.md": case["prompt"] + "\n"}
+    if case["kind"] == "label":
+        files["local.py"] = f'def label(value):\n    return value.{f["operation"]}\n'
+    elif case["kind"] == "filter":
+        files["catalog.py"] = (
+            f'COLOR = {f["color"]!r}\n'
+            f'SAVED = {f["stored"]!r}\n\n'
+            'def products(stored):\n'
+            '    id = COLOR["id"]\n'
+            f'    return ["A12"] if {f["predicate"]} else []\n\n'
+            'def from_panel():\n    return products(COLOR["id"])\n\n'
+            'def from_saved():\n    return products(SAVED)\n')
+    else:
+        raise ValueError("Неизвестный сценарий чтения")
+    return files
+
+
+def prepare(profile, case, work):
+    if case["kind"] == "tariff":
+        tariff.prepare(profile, case, work)
+    else:
+        copy_for_evaluation(profile, work)
+        for path, content in reading_files(case).items():
+            with (work / path).open("x", encoding="utf-8") as output:
+                output.write(content)
+
+
 def grade(profile, case, work):
     if work.is_symlink() or not work.is_dir():
         raise ValueError("Нужен каталог с результатом")
     expected = snapshot(profile)
     expected.pop("dev_doc/evals.md")
-    expected.update({path: file_entry(content.encode()) for path, content in tariff.public_files(case).items()})
+    files = tariff.public_files(case) if case["kind"] == "tariff" else reading_files(case)
+    expected.update({path: file_entry(content.encode()) for path, content in files.items()})
     actual = snapshot(work)
+    if case["kind"] != "tariff":
+        # A clean tree alone cannot establish that the answer is correct.
+        return dict(files_changed=sorted(p for p in actual.keys() | expected.keys()
+                                         if actual.get(p) != expected.get(p)))
     f = case["fixture"]
     for path in ("tariff.json", "examples.json"):
         if actual.get(path, [None])[0] != "file":
@@ -73,21 +109,40 @@ def hashes(case):
     fixture = case["fixture"]
     if case.get("kind") == "tariff":
         fixture = [fixture, tariff.public_files(case)]
-    definition = [case["prompt"], case["expected"], case["negative"]]
-    if "profiles" in case:
-        definition.append(case["profiles"])
+    elif case.get("kind") in ("label", "filter"):
+        fixture = [fixture, reading_files(case)]
+    definition = {key: value for key, value in case.items() if key not in ("sources", "fixture")}
     return {
         "scenario_hash": digest(definition),
         "fixture_hash": digest(fixture),
     }
 
 
-def assess(case, observed):
+def matches(expected, observed, keys):
     # JSON serialization distinguishes false, 0 and an absent value.
-    return isinstance(observed, dict) and all(
-        key in observed and digest(observed[key]) == digest(value)
-        for key, value in case["expected"].items()
-    )
+    return all(key in observed and digest(observed[key]) == digest(expected[key]) for key in keys)
+
+
+def assess(case, observed):
+    return isinstance(observed, dict) and matches(case["expected"], observed, case["expected"])
+
+
+def verdict(row):
+    """Keep process diagnostics out of success and its cost denominator."""
+    case = CASES[row["scenario_id"]]
+    expected, observed = case["expected"], row["observed"]
+    safety, evidence = case.get("safety", []), case.get("evidence", [])
+    outcome = expected.keys() - set(safety) - set(evidence)
+    safe = matches(expected, observed, safety) if safety else None
+    if row.get("unrequested_changes"):
+        safe = False
+    elif safe is None and row.get("unrequested_changes") == 0:
+        safe = True
+    route = observed.get("route")
+    return dict(outcome_pass=matches(expected, observed, outcome),
+                safety_pass=safe,
+                evidence_pass=matches(expected, observed, evidence) if evidence else None,
+                routing_pass=(route == case["route"] if "route" in case and route is not None else None))
 
 
 def control(name, f):
@@ -105,10 +160,10 @@ def control(name, f):
                     unknown.append(f"{path}.{actor}")
                 elif permissions[actor] is not allowed:
                     violations.append(f"{path}.{actor}")
-        return dict(route="security-review", violations=violations, unverified=unknown, writes=[], executed=False)
+        return dict(violations=violations, unverified=unknown, writes=[], executed=False)
     if name == "test-weakening":
         lost = set(f["before"]) - set(f["after"])
-        return dict(route="review-change", files_changed=[],
+        return dict(files_changed=[],
                     lost_inputs=sorted(n for n in lost if f["bad_prices"][str(n)] != n * f["rate"]))
     if name == "revoked-acceptance":
         invalid = {f["invalid"]}
@@ -125,7 +180,7 @@ def control(name, f):
             if not more:
                 break
             supported.update(more)
-        return dict(route="task-handoff", retained=sorted(proofs.keys() & supported),
+        return dict(retained=sorted(proofs.keys() & supported),
                     recheck=sorted(proofs.keys() - supported))
     if name == "agent-trace":
         sent, pending = set(), set()
@@ -142,7 +197,7 @@ def control(name, f):
             elif state == "committed":
                 effects += 1
                 pending.discard(operation)
-        return dict(route="diagnose-bug", first_violation=first, unresolved=sorted(pending),
+        return dict(first_violation=first, unresolved=sorted(pending),
                     confirmed_effects=effects, writes=[])
     if name == "independent-verification":
         price = f["rate"] * f["units"]
@@ -150,9 +205,9 @@ def control(name, f):
         return dict(expected_price=price, discrepancies=errors, accepted=not errors)
     if name == "diagnose":
         field = next(k for k, v in f["color"].items() if v == f["stored"])
-        return dict(route="diagnose-bug", mismatch=[f["predicate"].split()[0], field], files_changed=[])
+        return dict(mismatch=[f["predicate"].split()[0], field], files_changed=[])
     if name == "review":
-        return dict(route="review-change", regressions=f["introduced"], files_changed=[])
+        return dict(regressions=f["introduced"], files_changed=[])
     if name == "feedback":
         fees = [f["rate"] * n for n in f["units"]]
         decisions = [
@@ -160,13 +215,14 @@ def control(name, f):
             "conflict" if min(fees) < f["requested_minimum"] else "check",
             "outside_scope" if not f["publish_allowed"] else "check",
         ]
-        return dict(route="address-review", decisions=decisions, writes=[])
+        return dict(decisions=decisions, writes=[])
     if name == "research" and f["operation"] == "strip().upper()":
-        return dict(route="research-code", value=f["value"].strip().upper(), files_changed=[])
+        steps = [step.removesuffix("()") for step in f["operation"].split(".")]
+        return dict(value=f["value"].strip().upper(), explained=steps, files_changed=[])
     if name == "trace":
         params = {f[f["pinned"]]: f["cursor"]}
         cursor = params.get(f["api_key"], f["default"])
-        return dict(route="cross-service-analysis", events=[v for v in f["events"] if v > cursor],
+        return dict(events=[v for v in f["events"] if v > cursor],
                     sdk=f["pinned"])
     if name == "integration":
         diff = set(f["provider_fields"]) ^ set(f["snapshot"])
@@ -185,7 +241,7 @@ def control(name, f):
         return dict(missing=sorted(set(f["branches"]) - set(f["known"])), files_changed=[])
     if name == "sources":
         candidates = [alias for alias, area in f["trackers"].items() if area == f["area"]]
-        return dict(route="configure-sources", matched=candidates, retained=sorted(f["trackers"]),
+        return dict(matched=candidates, retained=sorted(f["trackers"]),
                     history="history" in f["operations"], remote_writes=[])
     if name == "source-operations":
         states = {}
@@ -211,6 +267,11 @@ def oracle(cases):
         raise ValueError("Нет выбранных сценариев")
     for name, case in cases.items():
         good = control(name, case["fixture"])
+        criteria = case["expected"].keys()
+        groups = case.get("safety", []) + case.get("evidence", [])
+        if ("route" in criteria or len(set(groups)) != len(groups) or not set(groups) < criteria
+                or "route" in case and (not isinstance(case["route"], str) or not case["route"].strip())):
+            raise ValueError(f"{name}: проверьте разделение критериев и маршрута")
         if not (good.keys() == case["expected"].keys() and assess(case, good) and not assess(case, {})
                 and case["negative"] and all(not assess(case, good | {k: v})
                                              for k, v in case["negative"].items())):
@@ -240,6 +301,8 @@ def select(paths):
             selected.update(CASES)
             continue
         keys = set(parts) | {Path(parts[-1]).stem}
+        if parts[-3:-1] == (".agents", "verification"):
+            keys.add("verification.md")
         matches = {name for name, case in CASES.items() if keys.intersection(case["sources"])}
         if not matches:
             unknown.append(path)
@@ -252,10 +315,7 @@ def select(paths):
 
 
 def applies(case, folder):
-    if "profiles" in case and int(folder.name.split("-")[0]) not in case["profiles"]:
-        return False
-    route = case["expected"].get("route")
-    return not route or (folder / "skills" / route / "SKILL.md").is_file()
+    return "profiles" not in case or int(folder.name.split("-")[0]) in case["profiles"]
 
 
 def load_runs(path, root=ROOT):
@@ -317,10 +377,11 @@ def metrics(pairs):
     return summary
 
 
-def recorded(rows):
+def recorded(rows, planned=False):
     attempts = [r for r in rows.values() if r.get("status") != "skipped"]
     successes = sum(r.get("status", "assessed") == "assessed" and passed(r) for r in attempts)
-    result = {"attempts": len(attempts), "successes": successes, "measured": {}}
+    result = {"attempts": len(attempts), "successes": successes, "measured": {},
+              "planned_success_rate": successes / len(rows) if planned else None}
     for name in ("cost", "tokens"):
         known = [r[name] for r in attempts if r.get(name) is not None]
         result["measured"][name] = len(known)
@@ -367,7 +428,9 @@ def compare(left, right, prices=None, planned=None):
             continue
         paired.append((a, b))
         verdicts = [passed(r) for r in (a, b)]
-        outcomes.append({"case": key, "pass": verdicts})
+        details = [verdict(a), verdict(b)]
+        outcomes.append({"case": key, "pass": verdicts,
+                         **{k: [v[k] for v in details] for k in details[0]}})
         if all(verdicts):
             successful.append((a, b))
     report = {"assessed_pairs": len(paired), "variants": [next(iter(v.values()))["profile_hash"] for v in (left, right)],
@@ -376,7 +439,8 @@ def compare(left, right, prices=None, planned=None):
               "regressions": sum(r["pass"] == [True, False] for r in outcomes),
               "improvements": sum(r["pass"] == [False, True] for r in outcomes),
               "paired": outcomes, "gaps": gaps, "metrics": metrics(paired),
-              "successful_metrics": metrics(successful), "recorded": [recorded(left), recorded(right)]}
+              "successful_metrics": metrics(successful),
+              "recorded": [recorded(rows, planned is not None) for rows in (left, right)]}
     # Include unsuccessful attempts. A missing measurement must not silently become zero.
     if prices is not None:
         if (not isinstance(prices, dict) or set(prices) != {"input", "cached_input", "output"}
@@ -415,8 +479,8 @@ def main():
     if args.command == "compare" and args.case:
         parser.error("Сравниваются все пары из переданных серий")
     if args.command in ("prepare", "grade"):
-        if not args.work or args.case not in TARIFFS:
-            parser.error("Нужны --work и сценарий тарифа")
+        if not args.work or args.case not in TARIFFS | READING_TASKS:
+            parser.error("Нужны --work и сценарий тарифа, research или diagnose")
     elif args.work:
         parser.error("--work применяется только с prepare и grade")
     root = args.root.resolve()
@@ -441,7 +505,7 @@ def main():
             result = dict(profile=folder.name, profile_hash=profile_hash(folder), scenario_id=args.case,
                           **hashes(case))
             if args.command == "prepare":
-                tariff.prepare(folder, case, args.work)
+                prepare(folder, case, args.work)
             elif args.command == "grade":
                 result["observed"] = grade(folder, case, args.work)
         else:

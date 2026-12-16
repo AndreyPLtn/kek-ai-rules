@@ -14,9 +14,9 @@ Distinguish current behavior, accepted intent, assumptions and proposals. Trace 
 to a scenario, observable criterion and available verification evidence. A short list suffices for a
 small task. Missing business rules stay explicit; do not manufacture targets or weaken criteria.
 
-Return `ANALYSIS READY` or `NEEDS CLARIFICATION` with sources, acceptance criteria, unresolved
-choices and limits. Readiness does not approve proposals. Ask only about material missing decisions
-outside delegated authority; continue independent investigation and preserve accepted choices.
+Report sources, criteria, unresolved choices and limits. For a formal handoff use
+`ANALYSIS READY` or `NEEDS CLARIFICATION`. Readiness does not approve proposals.
+Ask only about material decisions outside delegated authority. Continue independent investigation.
 
 When the user requests an implementation plan for a change with several deliverable steps, give
 each step an observable outcome and a check against the relevant requirement. Identify dependencies

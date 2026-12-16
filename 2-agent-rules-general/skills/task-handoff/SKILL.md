@@ -9,14 +9,12 @@ For claims based on external sources include the source alias or origin, resourc
 revision or observation time, live versus exported access and any material gaps.
 Recheck changed evidence before acting. Omit credentials and raw payloads.
 
-Use [the checkpoint form](references/checkpoint.md) when a durable record is useful. Otherwise include
-the same relevant facts in the handoff message. This skill grants no permission to write arbitrary
-documentation: use an authorized agent-state location and the current role's edit ownership.
+For a short handoff give the goal, scope, accepted decisions, current state, checks or gaps
+and next step. Preserve user changes and outstanding effects. A message usually suffices.
 
-Record the goal, scope and observable completion criteria; link accepted decisions and owning
-contracts rather than copying architecture. Identify the baseline and current diff, including scoped
-untracked files and pre-existing user changes. List relevant files, completed work, exact checks and
-results, skipped checks with reasons, open issues, and the next executable step.
+For complex recovery include the baseline, relevant diff and untracked files, criteria,
+contract references, exact checks and blockers. Use the [checkpoint form](references/checkpoint.md)
+when a durable record helps, only in an authorized location within the role's edit scope.
 
 If evidence proved unreliable, identify the disputed case, owning rule, withdrawn conclusions,
 affected work and next independent check. Keep a reference for investigation. Omit instructions

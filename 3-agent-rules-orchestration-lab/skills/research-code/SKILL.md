@@ -1,6 +1,6 @@
 ---
 name: research-code
-description: Investigate existing code, ownership, dependencies or change impact before implementation. Route fixed-diff reviews and diagnosis of reported defects to their respective skills.
+description: Trace a code path across callers, resolve unclear ownership or assess change impact. Skip a single local lookup, a fixed diff or a reported defect.
 ---
 
 # Research code
@@ -9,8 +9,8 @@ If several project sources can answer the question, distinguish `code` at a revi
 from a `document` describing intended behavior or `api` describing a published contract.
 Use the applicable source for each claim and keep a local lookup local.
 
-Answer the requested question with evidence from the receiving project. Follow its applicable
-instructions and `.agents/workflow.md`. Research authorizes only the requested analysis or artifact.
+Answer from project evidence. Follow the local router for any additional responsibilities.
+Research authorizes only the requested analysis or artifact.
 
 ## Trace the relevant behavior
 

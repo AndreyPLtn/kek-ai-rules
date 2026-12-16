@@ -5,9 +5,14 @@ description: Verify rendered web UI and interactions after appearance or behavio
 
 # Verify a web interface
 
-Use `.agents/frontend.md` and `.agents/workflow.md` for policy and ownership. Derive expected behavior
-from the original task, owning contracts and design decisions. The author's report is a locator, not
-proof. This procedure verifies; production fixes return to the role owning implementation.
+Derive expectations from the task, contracts and accepted design. For local copy, color or
+spacing corrections, check only the affected element, state, theme and nearby composition in
+a browser. Preserve data semantics. Check applicable WCAG 2.2 AA criteria or stronger project
+requirements, including actual contrast for color changes. Report the scenario, evidence and gaps.
+If a browser is unavailable, state what remains unverified.
+
+For wider UI changes follow `.agents/frontend.md`. Check behavior independently of the author's
+report. Return production defects to the implementation owner.
 
 ## Establish scope and environment
 
@@ -16,8 +21,7 @@ fixtures and available browser tooling. Prefer an isolated local/test environmen
 data; do not mutate live records or use paid/external services merely for UI checks. Inspection and
 ephemeral interaction in an authorized test environment are distinct from production mutations.
 
-For a local correction, check the changed element, relevant state/theme and nearby composition. For
-a new flow or shared component/theme, include representative consumers and their meaningful states.
+For a new flow or shared component/theme, include representative consumers and meaningful states.
 Select supported browsers and layout widths from project requirements and affected boundaries;
 do not require a full Cartesian product for every edit.
 

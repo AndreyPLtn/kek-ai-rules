@@ -5,11 +5,12 @@
 | Источник | Ответственность |
 | --- | --- |
 | `AGENTS.md` | Общие обязательства и вход в контекст |
-| `.agents/workflow.md` | Общий порядок и владельцы; в Core — компактный маршрут |
+| [Маршруты](../.agents/README.md) | Выбор процедур по задаче |
+| `.agents/workflow.md` | Архитектурные решения, назначенные роли, делегирование и независимая приёмка |
 | `.agents/profile.md` | Специализация этого экспорта |
 | [Reviewer](../.agents/roles/reviewer.md) | Разбор фиксированного diff в [пилоте с тремя вариантами](evals.md#офлайн-реакция-с-повторной-доставкой) |
 | `.agents/execution.md` | Делегирование, effects, повторы, отмена и доказательства |
-| `.agents/verification.md` | Выбор проверок по поведению и риску |
+| [Проверки](../.agents/verification.md) | Выбор по риску, [сохранение поведения](../.agents/verification/cleanup.md) и [конфликт с контрактом](../.agents/verification/conflicts.md) |
 | `.agents/cohesion-coupling.md` | Решения о границах модулей |
 | `skills/` | Канонические процедуры и условные references |
 | `.agents/roles/` | Канонические role entrypoints |
