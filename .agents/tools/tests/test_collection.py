@@ -56,6 +56,32 @@ class CollectionTests(unittest.TestCase):
         for name in ("feedback-triage.md", "extra.md", ".agents/README.md", "unused"):
             self.assertIn(name, errors)
 
+    def test_source_checks_stay_in_collection(self):
+        self.assertEqual(self.errors("skills"), "")
+        for profile in catalog.profiles(self.root).values():
+            self.assertFalse(list(profile.rglob("*.py")), profile)
+            self.assertNotIn("ai-sources", (profile / "Makefile").read_text())
+        skill = self.general / "skills/configure-sources"
+        shutil.copytree(self.root / "skills-store/configure-sources/scripts", skill / "scripts")
+        (skill / "references/validation-cases.md").unlink()
+        errors = self.errors("skills")
+        for name in ("scripts/sources.py", "scripts/test_sources.py", "validation-cases.md"):
+            self.assertIn(name, errors)
+
+    def test_python_cache_is_local_to_store(self):
+        source = self.root / "skills-store/configure-sources"
+        cache = source / "scripts/__pycache__"
+        cache.mkdir(exist_ok=True)
+        artifact = cache / "sources.cpython-312.pyc"
+        artifact.write_bytes(b"cache")
+        (source / "scripts/another_helper.py").write_text("pass")
+        (source / "references/old.pyc").write_bytes(b"cache")
+        self.assertEqual(self.errors("skills"), "")
+        dest = self.general / "skills/configure-sources" / artifact.relative_to(source)
+        dest.parent.mkdir(parents=True)
+        shutil.copyfile(artifact, dest)
+        self.assertIn(str(dest), self.errors("skills"))
+
     def test_pointer_files_and_wrong_aliases(self):
         for client, target in ((".agents", None), (".claude", "../../skills/review-change")):
             alias = self.general / client / "skills/address-review"

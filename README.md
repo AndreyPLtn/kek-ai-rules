@@ -25,6 +25,11 @@
 По мере необходимости дополни его фактическими командами, владельцами и источниками проекта.
 В каждом профиле `dev_doc/` содержит руководство для разработчика по настройке и проверке профиля.
 
+Профили работают без установки Python, Make и Docker. Агент использует готовые средства
+проекта или пишет временную проверку для доступной среды. Когда доступны только файлы
+или текст, он сообщает результат разбора и отдельно указывает, что не запускал.
+См. [порядок выбора проверки](2-agent-rules-general/dev_doc/workflow.md).
+
 Requirements, Fullstack Team, Frontend и Multi-repo можно сочетать через
 [руководство по совмещению](2-agent-rules-general/dev_doc/composition.md). Перенеси нужные
 ответственности/навыки и объедини router/profile; копирование каталогов друг поверх друга теряет решения.
@@ -56,9 +61,12 @@ make ai-inventory
 make ai-sources-check SOURCES=2-agent-rules-general/.agents/sources.example.toml
 ```
 
-См. [матрицу профилей](0-agent-rules-reference/inventory.generated.md),
+Цели `ai-sources*` остались в коллекции. Для установленного профиля доступны
+[проверка по инструкции и отдельный запуск утилиты](0-agent-rules-reference/sources/14-portable-checks.md).
+См. также [матрицу профилей](0-agent-rules-reference/inventory.generated.md),
 [руководство по командам и оценке](0-agent-rules-reference/sources/11-collection-tools.md)
-и отдельную [утилиту разбора GitLab](tools/gitlab-review/README.md).
+и отдельные утилиты для [разбора GitLab](tools/gitlab-review/README.md)
+и [анализа счётчиков Lab](tools/lab/usage.py).
 При распаковке проверь `make ai-check-portability`. Если символьные ссылки превратились
 в файлы с путями, восстанови их из источника с сохранением типа ссылки. Для проекта без
 поддержки ссылок см. [вариант с полными копиями](2-agent-rules-general/dev_doc/setup.md#единственные-источники-и-переносимость).
@@ -68,7 +76,9 @@ make ai-sources-check SOURCES=2-agent-rules-general/.agents/sources.example.toml
 В [каталоге ролей](roles-store/README.md) выбери исполнителя по ответственности,
 а в [каталоге навыков](skills-store/README.md) — процедуру по задаче. Оба каталога
 показывают, в какие профили входит инструкция. Общую правку внеси в исходник, затем перенеси
-её в указанные профили. Для ролей проверь совпадение копий командой `python3 roles-store/check.py`.
+её в указанные профили. Для `configure-sources` переноси `SKILL.md` и `references/`.
+Валидатор и тесты остаются в `skills-store/configure-sources/scripts/`.
+Для ролей проверь совпадение копий командой `python3 roles-store/check.py`.
 
 Для остальных общих файлов эталоном служит General. При обновлении сверяй копии в профилях
 и учитывай различия в рабочем процессе Core, правилах выбора процедур и обязанностях ролей.

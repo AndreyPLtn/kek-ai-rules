@@ -19,6 +19,9 @@ contracts and source within the task's authorization.
    procedure when available.
 2. Form a concrete hypothesis tied to that evidence. Check one discriminating case at a time rather
    than applying several speculative fixes. Separate an environment failure from a code defect.
+   If a test and the contract disagree, check the test itself. Derive the expected value for the
+   disputed input independently and follow `.agents/verification.md` when available. Identify
+   which expectation or implementation is wrong, or what remains unclear.
 3. If a check rules out a hypothesis or leaves competing explanations, run the next available check
    within scope that distinguishes the remaining possibilities. If none is available, report what was
    ruled out and which observation is missing. Explain a confirmed cause with its evidence.

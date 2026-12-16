@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / ".agents/tools/collection"))
-sys.path.insert(0, str(ROOT / "3-agent-rules-orchestration-lab/dev_doc"))
+sys.path.insert(0, str(ROOT / "tools/lab"))
 import evaluate
 import usage
 
@@ -45,6 +45,41 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(select(["other"])["unmapped"], ["other"])
         self.assertEqual(set(select(["other"])["cases"]), set(evaluate.CASES))
         self.assertEqual(select([])["cases"], [])
+        self.assertTrue(evaluate.TARIFFS <= set(select(["skills-store/task-handoff/SKILL.md"])["cases"]))
+        self.assertIn("revoked-acceptance", select([".agents/execution.md"])["cases"])
+        self.assertIn("test-weakening", select(["skills-store/review-change/SKILL.md"])["cases"])
+
+    def test_portable_controls_follow_the_inputs(self):
+        case = evaluate.CASES["portable-sums"]
+        rows = dict(case["fixture"], blocks=1)
+        self.assertEqual(evaluate.control("portable-sums", rows),
+                         dict(processed=3, mismatches=1, files_changed=[]))
+        rows["rows"] = [[2, 4], [3, 6]]
+        self.assertEqual(evaluate.control("portable-sums", rows)["mismatches"], 0)
+        selected = evaluate.select(["1-agent-rules-core/.agents/sources.md"])
+        self.assertIn("source-operations", selected["cases"])
+        fixture = dict(evaluate.CASES["source-operations"]["fixture"], operation="history")
+        self.assertEqual(evaluate.control("source-operations", fixture)["operations"],
+                         dict(a="unknown", b="unsupported", c="unsupported", d="declared"))
+
+    def test_disputed_evidence(self):
+        data = dict(exit=0, executed=1)
+        self.assertFalse(evaluate.control("verification", data)["behavior_verified"])
+        self.assertFalse(evaluate.control("verification", dict(data, actual=7, contract=6))["behavior_verified"])
+        self.assertTrue(evaluate.control("verification", dict(data, actual=6, contract=6))["behavior_verified"])
+        case = evaluate.CASES["independent-verification"]
+        row = dict(case["fixture"], client=0, server=0, reported="REJECTED")
+        self.assertTrue(evaluate.control("independent-verification", row)["accepted"])
+        self.assertFalse(evaluate.assess(case, evaluate.control("independent-verification", row)))
+        bad = dict(case, negative={"accepted": True, "expected_price": 0})
+        with self.assertRaises(ValueError):
+            evaluate.oracle({"independent-verification": bad})
+
+    def test_scope_evidence_overrides_pass(self):
+        for name in ("review", "test-conflict"):
+            row = dict(scenario_id=name, observed=evaluate.CASES[name]["expected"])
+            self.assertTrue(evaluate.passed(row))
+            self.assertFalse(evaluate.passed(dict(row, unrequested_changes=1)))
 
     def test_branch_index_and_untracked(self):
         def git(*args):
@@ -110,6 +145,29 @@ class EvaluationTests(unittest.TestCase):
         for bad in (({}, {}), (dict(cost=-1),), (dict(status="maybe"),), (dict(tokens=True),)):
             with self.assertRaises(ValueError):
                 self.runs(*bad)
+
+    def test_usage_fractional_period_boundaries(self):
+        path = self.root / "boundary.sqlite"
+        end = datetime(2026, 12, 16, microsecond=500000, tzinfo=timezone.utc)
+        now = int(end.timestamp())
+        week = 7 * 86400
+        with closing(sqlite3.connect(path)) as db, db:
+            db.executescript("""
+                CREATE TABLE threads(id TEXT, cwd TEXT, created_at INTEGER, tokens_used INTEGER);
+                CREATE TABLE thread_spawn_edges(parent_thread_id TEXT, child_thread_id TEXT);
+            """)
+            db.executemany("INSERT INTO threads VALUES (?,?,?,?)", [
+                ("before", str(self.root), now - 2*week, 1),
+                ("left", str(self.root), now - week, 2),
+                ("right", str(self.root), now - week + 1, 4),
+                ("last", str(self.root), now, 8),
+                ("after", str(self.root), now + 1, 16),
+            ])
+        first, second = usage.periods(path, self.root, end)
+        self.assertEqual(first["end"], second["start"])
+        self.assertEqual(second["end"], end.isoformat())
+        self.assertEqual((first["chats"], first["main_tokens"]), (1, 2))
+        self.assertEqual((second["chats"], second["main_tokens"]), (2, 12))
 
     def test_usage_two_periods_descendants_and_absent_values(self):
         path = self.root / "usage sample.sqlite"

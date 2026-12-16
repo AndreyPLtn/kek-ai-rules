@@ -8,6 +8,7 @@ Check the original trigger on both revisions when available.
 | The current code violates the contract | Confirm the defect and identify a check that detects it |
 | A later change addresses it | Cite the revision or diff and verify the original case |
 | The proposal contradicts accepted behavior | Explain the counterexample and propose a compatible alternative |
+| A proposed change makes the check pass | Verify the original failure against the contract and check that a wrong result would still be caught |
 | Two proposals conflict | State the incompatible outcomes, check the owning decision, isolate any open choice |
 | The input or baseline is unavailable | Mark the specific uncertainty and the observation that would resolve it |
 

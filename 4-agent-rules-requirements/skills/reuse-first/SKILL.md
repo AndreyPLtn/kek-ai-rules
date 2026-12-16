@@ -14,6 +14,8 @@ capability. Follow the active role's ownership and the requested mode; an audit 
   catalog or package exports if present; do not create a registry just to perform this search.
 - Inspect the current owner and analogous screens with behavior-based searches. Compare source,
   tests and real call sites, including state, accessibility, error handling, theming and cleanup.
+  If a candidate relies on a special case, check it against the current contract before copying
+  it, even when other consumers or earlier reviewers accepted it.
 - Check public entries and dependency boundaries. Another application's private implementation may
   inform a pattern or an authorized extraction; resemblance does not permit an illegal import.
 - Inspect installed libraries if local candidates are insufficient. A missing local component does

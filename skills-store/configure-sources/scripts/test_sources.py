@@ -89,6 +89,51 @@ class SourceTests(unittest.TestCase):
             sources.choose(items, "tasks", operation="history")
         self.assertEqual(sources.choose(items, "tasks", operation="read")[0], "tasks")
 
+    def test_unknown_operations_are_distinct_from_empty_and_verified(self):
+        unknown = LOCAL.replace('operations = ["read"]', '')
+        self.load(unknown)
+        select = ("select", "--source", "docs")
+        probe = ("probe", "--source", "docs", "--resource", "report.md")
+        self.assertEqual(self.cli(*select).returncode, 0)
+        for operation, status in (("read", "unknown"), ("history", "unknown"), ("threads", "unsupported")):
+            result = self.cli(*select, "--operation", operation)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(status, result.stderr)
+        self.assertEqual(json.loads(self.cli(*probe).stdout)["status"], "available")
+        self.assertEqual(self.file.read_text(), unknown)
+        self.load(unknown + "operations = []\n")
+        for args in ((*select, "--operation", "read"), probe):
+            result = self.cli(*args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("unsupported", result.stderr)
+
+    def test_portable_validation_examples(self):
+        examples = Path(__file__).resolve().parents[1] / "references/validation-cases.md"
+        registry = examples.read_text(encoding="utf-8").split("```toml\n", 1)[1].split("```", 1)[0]
+        entries = self.load(registry)
+        self.assertEqual(sources.choose(entries, kind="issue", area="payments", operation="read")[0], "pay")
+        for expected, params in [
+            ("ambiguous", dict(kind="issue", operation="read")),
+            ("unmapped", dict(alias="pay", area="operations")),
+            ("unsupported", dict(alias="pay", operation="history")),
+            ("unknown", dict(alias="ops", operation="read")),
+        ]:
+            with self.subTest(params=params), self.assertRaisesRegex(ValueError, expected):
+                sources.choose(entries, **params)
+        for invalid in [registry.replace('"operations"', '"payments"'),
+                        registry.replace('["read"]', '["read", "read"]'),
+                        registry.replace('["read"]', '["read", "threads"]'),
+                        registry.replace('[sources.pay]', '[sources.pay]\nrelated_source = "ops"')]:
+            with self.subTest(registry=invalid), self.assertRaises(ValueError):
+                self.load(invalid)
+        local = registry.replace('via = "mcp:team"\ncontainer = "PAY"', 'via = "local"\npath = "../docs"')
+        (self.root / "docs").mkdir()
+        self.assertEqual(self.load(local)["pay"]["path"], "../docs")
+        (self.root / "docs").rmdir()
+        (self.root / "docs").symlink_to(self.root.parent)
+        with self.assertRaisesRegex(ValueError, "за пределами проекта"):
+            self.load(local)
+
     def test_review_requires_known_code_when_linked(self):
         review = REMOTE.replace("tasks", "feedback").replace("issue", "review").replace(
             "comments", "threads") + 'related_source="repo"\n'

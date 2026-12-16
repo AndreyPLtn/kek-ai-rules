@@ -25,6 +25,12 @@
 - Exact commands and actual results:
 - Skipped checks and reasons:
 
+## Disputed evidence (when relevant)
+
+- Owning rule, conflicting observation and evidence reference:
+- Withdrawn conclusions and dependent work:
+- Owner and independent check needed before reuse:
+
 ## Interface evidence (when relevant)
 
 - Design source / reference fidelity and accepted visual decisions:

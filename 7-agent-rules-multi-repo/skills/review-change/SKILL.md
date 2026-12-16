@@ -43,6 +43,10 @@ when necessary. A possible risk becomes a finding only with a triggering case an
 - **State/cache:** trace ownership, keys, invalidation, identity changes and relevant URL state.
 - **Contracts/dependencies:** inspect exports, defaults, errors, compatibility and real consumers.
   Use `.agents/cohesion-coupling.md` for changed boundaries.
+- **Verification:** when behavior or checks change, look for a concrete wrong result that would
+  now pass. Inspect affected assertions, fixtures, mocks, filters and runner settings. Check
+  special cases against the owning contract. Distinguish an authorized correction of a bad
+  expectation from a loss of coverage. Show the failing example before reporting a regression.
 - **Build/configuration:** check affected parsing, defaults, runtime/build projections and deployment
   assumptions. A runtime condition does not prove exclusion from a bundle when exclusion is required.
 - **UI:** inspect relevant loading/empty/error/retry, navigation, keyboard and focus behavior. Use

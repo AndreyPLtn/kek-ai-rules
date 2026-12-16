@@ -35,3 +35,9 @@ Return the result, artifact/evidence references, actual checks, assumptions and 
 Include external effects, unknown outcomes and child work still running when relevant. Use a compact
 message for local work or the existing task checkpoint for continuation. Resume the same specialist
 for fixes; sequence dependent phases. Concurrent writers need disjoint ownership or isolated trees.
+
+If a shared check or example contradicts the contract, alert the lead or Coordinator promptly.
+Identify dependent work, notify its owners which evidence is unreliable and recheck affected
+results before reuse. Share the violated rule, failing case and evidence reference. Keep the
+original available for diagnosis and review without forwarding the workaround as a plan or
+template to other workers. Preserve unaffected work.

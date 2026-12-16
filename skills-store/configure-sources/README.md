@@ -6,5 +6,10 @@
 успешное чтение конкретного ресурса.
 
 [Инструкция](SKILL.md) · [Поиск](references/discovery.md) · [Настройка](references/configuration.md) ·
-[Проверка](references/verification.md) · [Утилита](scripts/sources.py) ·
-[Формат и команды](../../2-agent-rules-general/dev_doc/sources.md)
+[Проверка](references/verification.md) · [Правила](references/validation-rules.md) ·
+[Примеры](references/validation-cases.md) ·
+[Формат карты](../../2-agent-rules-general/dev_doc/sources.md)
+
+Профили получают инструкцию и примеры. Для автоматической проверки отдельно доступны
+[утилита](scripts/sources.py) и [тесты](scripts/test_sources.py) на Python 3.11+.
+Используй [команды коллекции](../../0-agent-rules-reference/sources/14-portable-checks.md).
