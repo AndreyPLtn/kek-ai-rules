@@ -43,8 +43,11 @@ usable on its own.
 - **Collection sources.** Maintain role instructions in `roles-store/<name>/ROLE.md` and distribute
   them to the profiles listed in the role catalog. Maintain reusable skills in `skills-store/<name>/SKILL.md`
   with `name` and `description`, reference material in `references/` and a short Russian overview in each skill's
-  `README.md`. Keep research and rationale in the [reference collection](0-agent-rules-reference/sources/README.md).
-  Carry only applicable conclusions into portable profiles.
+  `README.md`. Carry only applicable research conclusions into portable profiles.
+- **Reference history.** Preserve existing files in `0-agent-rules-reference/sources/` unless the
+  user explicitly requests an edit. Add research, corrections and updates in a new numbered file.
+  Link to the earlier files and relevant sections, explain what changed and why, and identify
+  which conclusions still apply. List the new file in the [reference index](0-agent-rules-reference/README.md).
 
 ## Write for the intended reader
 

@@ -99,7 +99,7 @@ def load(file):
     return entries
 
 
-def choose(entries, alias=None, *, kind=None, area=None, authority=None, operation=None):
+def choose(entries, alias=None, *, kind=None, area=None, authority=None, operation=None, probe_read=False):
     """Check identity before capability. Never reroute a denied or unavailable request."""
     matches = [(key, entry) for key, entry in entries.items()
                if (alias is None or alias == key)
@@ -109,9 +109,16 @@ def choose(entries, alias=None, *, kind=None, area=None, authority=None, operati
     require(matches, "unmapped — нет соответствующего источника")
     require(len(matches) == 1, "ambiguous — уточните источник или область")
     name, item = matches[0]
+    if probe_read:
+        operation = "read"
     if operation is not None:
-        require(operation in item.get("operations", KINDS[item["kind"]].split()),
-                f"{name}: unsupported — операция отсутствует в описании")
+        require(operation in KINDS[item["kind"]].split(),
+                f"{name}: unsupported — операция неприменима к типу источника")
+        if "operations" in item:
+            require(operation in item["operations"],
+                    f"{name}: unsupported — операция отсутствует в описании")
+        else:
+            require(probe_read, f"{name}: unknown — список операций не задан")
     return name, item
 
 
@@ -189,7 +196,7 @@ def main():
             require(args.source, "Укажите один источник через --source или SOURCE")
             require(args.operation in (None, "read"), "unsupported — probe проверяет только read")
         name, item = choose(entries, args.source, kind=args.kind, area=args.area,
-                            authority=args.authority, operation="read" if action == "probe" else args.operation)
+                            authority=args.authority, operation=args.operation, probe_read=action == "probe")
         if action == "probe":
             status = probe(file, name, item, args.resource, args.reader)
             print(json.dumps(dict(source=name, status=status)))

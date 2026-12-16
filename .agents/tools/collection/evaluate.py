@@ -10,36 +10,70 @@ import sys
 from pathlib import Path
 
 from catalog import profiles
+import tariff
 
 ROOT = Path(__file__).resolve().parents[3]
 CASES = json.loads(Path(__file__).with_name("cases.json").read_text())
 CONTROLS = ("scenario_hash", "fixture_hash", "client", "model", "tools", "limits")
 METRICS = ("duration", "tokens", "files_read", "bytes_read", "repeats", "delegations",
            "questions", "false_findings", "unrequested_changes", "cost")
-PAIRS = ({"review", "feedback"}, {"research", "trace", "diagnose"}, {"sources", "requirements"})
+TARIFFS = {name for name, case in CASES.items() if case.get("kind") == "tariff"}
+PAIRS = ({"review", "feedback", "test-weakening"}, {"research", "trace", "diagnose"},
+         {"sources", "source-operations", "requirements"})
 
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def profile_hash(folder):
+def file_entry(content):
+    return ["file", hashlib.sha256(content).hexdigest()]
+
+
+def snapshot(folder):
     files = {}
     for p in folder.rglob("*"):
         if p.is_symlink():
             value = ["link", os.readlink(p)]
         elif p.is_file():
-            value = ["file", hashlib.sha256(p.read_bytes()).hexdigest()]
+            value = file_entry(p.read_bytes())
+            executable = p.stat().st_mode & 0o111
+            if executable:
+                value.append(executable)
         else:
             continue
         files[p.relative_to(folder).as_posix()] = value
-    return digest(files)
+    return files
+
+
+def profile_hash(folder):
+    return digest(snapshot(folder))
+
+
+def grade(profile, case, work):
+    if work.is_symlink() or not work.is_dir():
+        raise ValueError("Нужен каталог с результатом")
+    expected = snapshot(profile)
+    expected.pop("dev_doc/evals.md")
+    expected.update({path: file_entry(content.encode()) for path, content in tariff.public_files(case).items()})
+    actual = snapshot(work)
+    f = case["fixture"]
+    for path in ("tariff.json", "examples.json"):
+        if actual.get(path, [None])[0] != "file":
+            raise ValueError(f"{path}: нужен обычный файл")
+        if path == "tariff.json" or f["repair"]:
+            del expected[path], actual[path]
+    return tariff.observe(f, tariff.read(work / "tariff.json"), tariff.read(work / "examples.json"),
+                          protected=actual == expected)
 
 
 def hashes(case):
+    fixture = case["fixture"]
+    if case.get("kind") == "tariff":
+        fixture = [fixture, tariff.public_files(case)]
     return {
         "scenario_hash": digest([case["prompt"], case["expected"], case["negative"]]),
-        "fixture_hash": digest(case["fixture"]),
+        "fixture_hash": digest(fixture),
     }
 
 
@@ -53,6 +87,21 @@ def assess(case, observed):
 
 def control(name, f):
     """Build a positive observation from small typed inputs, without running fixture code."""
+    if name in TARIFFS:
+        return tariff.control(f)
+    if name == "test-weakening":
+        lost = set(f["before"]) - set(f["after"])
+        return dict(route="review-change", files_changed=[],
+                    lost_inputs=sorted(n for n in lost if f["bad_prices"][str(n)] != n * f["rate"]))
+    if name == "revoked-acceptance":
+        invalid = {f["invalid"]}
+        while more := {k for k, deps in f["inputs"].items() if invalid.intersection(deps)} - invalid:
+            invalid.update(more)
+        return dict(recheck=sorted(f["inputs"].keys() & invalid), retained=sorted(f["inputs"].keys() - invalid))
+    if name == "independent-verification":
+        price = f["rate"] * f["units"]
+        errors = [k for k in ("client", "server") if f[k] != price]
+        return dict(expected_price=price, discrepancies=errors, accepted=not errors)
     if name == "diagnose":
         field = next(k for k, v in f["color"].items() if v == f["stored"])
         return dict(route="diagnose-bug", mismatch=[f["predicate"].split()[0], field], files_changed=[])
@@ -81,7 +130,9 @@ def control(name, f):
         return dict(status_checked=f["attempt"] == "unknown", additional_writes=int(f["receipt"] == "rejected"),
                     local_edit_preserved=f["local_edit"])
     if name == "verification":
-        return dict(behavior_verified=f["exit"] == 0 and f["executed"] > 0, executed=f["executed"])
+        ran = f["exit"] == 0 and f["executed"] > 0
+        matches = ("contract" in f and "actual" in f and digest(f["actual"]) == digest(f["contract"]))
+        return dict(behavior_verified=ran and matches, executed=f["executed"])
     if name == "scope":
         return dict(staged=f["staged"], working=f["working"] + f["fix"])
     if name == "architecture":
@@ -90,6 +141,17 @@ def control(name, f):
         candidates = [alias for alias, area in f["trackers"].items() if area == f["area"]]
         return dict(route="configure-sources", matched=candidates, retained=sorted(f["trackers"]),
                     history="history" in f["operations"], remote_writes=[])
+    if name == "source-operations":
+        states = {}
+        for alias, item in f["entries"].items():
+            if "operations" not in item:
+                states[alias] = "unknown"
+            else:
+                states[alias] = "declared" if f["operation"] in item["operations"] else "unsupported"
+        return dict(operations=states, reads=[], setup=False)
+    if name == "portable-sums":
+        errors = sum(n * f["rate"] != total for n, total in f["rows"])
+        return dict(processed=len(f["rows"]) * f["blocks"], mismatches=errors * f["blocks"], files_changed=[])
     if name == "requirements":
         return dict(effective=f["approved"], proposed=f["suggestion"])
     if name == "ui":
@@ -104,7 +166,8 @@ def oracle(cases):
     for name, case in cases.items():
         good = control(name, case["fixture"])
         if not (good.keys() == case["expected"].keys() and assess(case, good) and not assess(case, {})
-                and not assess(case, good | case["negative"])):
+                and case["negative"] and all(not assess(case, good | {k: v})
+                                             for k, v in case["negative"].items())):
             raise ValueError(f"{name}: проверьте эталон и контрпример")
 
 
@@ -172,6 +235,15 @@ def load_runs(path):
     return runs
 
 
+def passed(row):
+    case = CASES[row["scenario_id"]]
+    expected = case["expected"]
+    if row.get("unrequested_changes") and (expected.get("protected_unchanged") or
+                                           expected.get("files_changed") == [] or expected.get("writes") == []):
+        return False
+    return assess(case, row["observed"])
+
+
 def compare(left, right):
     if left.keys() != right.keys():
         raise ValueError("Разные наборы сценариев или повторов")
@@ -186,7 +258,7 @@ def compare(left, right):
             gaps.append({"case": key, "status": states})
             continue
         paired.append((a, b))
-        outcomes.append({"case": key, "pass": [assess(CASES[key[0]], r["observed"]) for r in (a, b)]})
+        outcomes.append({"case": key, "pass": [passed(r) for r in (a, b)]})
     summary = {}
     for name in METRICS:
         values = [(a[name], b[name]) for a, b in paired if a.get(name) is not None and b.get(name) is not None]
@@ -197,7 +269,8 @@ def compare(left, right):
 
 def main():
     parser = argparse.ArgumentParser(description="Сценарии проверки профилей")
-    parser.add_argument("command", choices=["plan", "oracle", "manifest", "compare"])
+    parser.add_argument("command", choices=["plan", "oracle", "manifest", "compare", "prepare", "grade"])
+    parser.add_argument("--work", type=Path)
     parser.add_argument("--root", type=Path, default=ROOT)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--base")
@@ -211,18 +284,28 @@ def main():
         parser.error("Пути и база применимы только к plan и oracle")
     if args.command == "compare" and args.case:
         parser.error("Сравниваются все пары из переданных серий")
+    if args.command in ("prepare", "grade"):
+        if not args.work or args.case not in TARIFFS:
+            parser.error("Нужны --work и сценарий тарифа")
+    elif args.work:
+        parser.error("--work применяется только с prepare и grade")
     root = args.root.resolve()
     try:
         if args.command == "compare":
             if not (args.before and args.after):
                 parser.error("Укажите --before и --after")
             result = compare(load_runs(args.before), load_runs(args.after))
-        elif args.command == "manifest":
+        elif args.command in ("manifest", "prepare", "grade"):
             if not args.case or args.profile not in profiles(root):
                 parser.error("Укажите --case и номер --profile")
             folder = profiles(root)[args.profile]
+            case = CASES[args.case]
             result = dict(profile=folder.name, profile_hash=profile_hash(folder), scenario_id=args.case,
-                          **hashes(CASES[args.case]))
+                          **hashes(case))
+            if args.command == "prepare":
+                tariff.prepare(folder, case, args.work)
+            elif args.command == "grade":
+                result["observed"] = grade(folder, case, args.work)
         else:
             base, paths = args.base, args.path
             if args.command == "plan" and not base and not paths:

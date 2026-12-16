@@ -92,8 +92,14 @@ def files(folder, source=False):
     for path in folder.rglob("*"):
         if path.is_symlink():
             raise ValueError(f"{path}: ресурс навыка должен быть локальным файлом")
-        if path.is_file() and not (source and path == folder / "README.md"):
-            result[path.relative_to(folder)] = path.read_bytes()
+        rel = path.relative_to(folder)
+        if source:
+            if rel.as_posix() == "README.md" or "__pycache__" in rel.parts or rel.suffix in (".pyc", ".pyo"):
+                continue
+            if folder.name == "configure-sources" and rel.as_posix() != "SKILL.md" and rel.parts[0] != "references":
+                continue
+        if path.is_file():
+            result[rel] = path.read_bytes()
     return result
 
 

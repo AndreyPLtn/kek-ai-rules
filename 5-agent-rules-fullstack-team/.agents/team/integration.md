@@ -6,6 +6,11 @@ stable comparison point. Freeze that portion during verification or report inter
 recheck affected results. Name an owner for cross-boundary checks and any remaining integration gap.
 Concurrent checks that mutate data or use servers need separate resources or a coordinated schedule.
 
+When both sides rely on the same fixture, derive an expected user outcome independently from
+the agreed contract and compare it with the joined path. If the fixture is wrong, the lead
+identifies dependent clients, services and checks. Notify their owners and the Coordinator,
+then repeat affected component and integration checks after the owner repairs the fixture.
+
 Budget open agent threads across the entire tree, including waiting leads and independent Testers.
 Read the effective client settings; Codex configuration lives in `.codex/config.toml`, and client or
 managed limits may further restrict it. For example, one lead, two implementation helpers and two

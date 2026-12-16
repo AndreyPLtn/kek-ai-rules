@@ -18,6 +18,11 @@ contracts rather than copying architecture. Identify the baseline and current di
 untracked files and pre-existing user changes. List relevant files, completed work, exact checks and
 results, skipped checks with reasons, open issues, and the next executable step.
 
+If evidence proved unreliable, identify the disputed case, owning rule, withdrawn conclusions,
+affected work and next independent check. Keep a reference for investigation. Omit instructions
+for reproducing a workaround from routine handoffs. On resumption verify affected claims before
+reuse even if the files and prior approval are unchanged.
+
 When execution state matters, include external changes with receipt or artifact references, attempts
 with unknown outcomes, and child tasks or processes still running. Note the status checks needed
 before resuming or retrying. Use the project's workflow for action authorization, retries and stopping;

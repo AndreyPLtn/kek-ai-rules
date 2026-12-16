@@ -4,9 +4,11 @@ When creating or changing a skill in `skills-store/`, update the profiles that u
 
 - **Existing skill.** Cross-check the [catalog](../skills-store/README.md) against the profiles' actual
   `skills/<name>/` directories. Compare pending edits before copying. Propagate the changed
-  `SKILL.md` and supporting files to every consuming profile. Apply reference file additions,
-  renames and removals there as well. If the trigger or expected result changes, update the router
-  entries and other instructions that rely on the old behavior.
+  `SKILL.md` and portable resources to every consuming profile. Keep the optional Python validator
+  and its tests in `skills-store/configure-sources/scripts/`. For that skill distribute only
+  `SKILL.md` and `references/`. Keep Python caches out of portable copies.
+  Apply reference file additions, renames and removals there as well. If the trigger or expected
+  result changes, update the router entries and other instructions that rely on the old behavior.
 - **New skill or new consumer.** Choose the profiles whose tasks call for the procedure and record
   them in the catalog. In each selected profile, copy the instructions and resources into
   `skills/<name>/`. Add the trigger and skill link to `.agents/README.md`. Create the relative

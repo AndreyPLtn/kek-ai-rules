@@ -16,6 +16,15 @@ execution/delegation rules live in [execution.md](execution.md); profiles do not
 Profiles may add an Analyst, Designer or specializations; not every task passes through every role.
 Role descriptions assign responsibility, not a separate process, permission boundary or model.
 
+## Choose how to perform a step
+
+Identify the required result and available project commands, authorized client tools and inputs.
+Use a suitable existing operation first. For repetitive or error-prone local work, generate a
+small [temporary check](verification.md#temporary-checks) when an available runtime and libraries
+support it. Do not assume a stack or install tools merely to follow an example.
+When execution is unavailable, inspect the accessible files, exports or supplied text directly.
+Report what you established, what actually ran and which requirements still need execution.
+
 ## Routes and decisions
 
 Analysis/research only → findings or the requested artifact. State sources, assumptions and limits;
@@ -57,7 +66,10 @@ independent Tester. If independent acceptance is required but unavailable, repor
 
 Tester derives expectations from the task and owning contracts, not the author's interpretation or
 test summary. Inspect actual changes and relevant consumers; confirm required checks independently.
-When feasible, give an independent checker the task, diff and tests before the author’s conclusions. Freeze reviewed inputs or recheck changes.
+Where feasible, let the checker derive expected outcomes from the task and contract before seeing
+the author's conclusions or prior verdicts. Supply the actual diff and tests for verification.
+Freeze reviewed inputs or recheck changes. If a check proves unreliable, withdraw the affected
+acceptance even on an unchanged revision. Record the conflict and recheck before restoring it.
 
 Production and Developer-authored test defects return to the responsible Developer, then the same
 Tester. Tester-authored test defects stay with that Tester without weakening expectations. Architectural

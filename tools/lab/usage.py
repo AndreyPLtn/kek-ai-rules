@@ -18,7 +18,7 @@ def summarize(db, root, start, end):
         )
         SELECT depth_group, count(*), count(tokens_used), sum(tokens_used)
         FROM tree JOIN threads USING (id) GROUP BY depth_group
-    """, (str(root.resolve()), int(start.timestamp()), int(end.timestamp())))
+    """, (str(root.resolve()), start.timestamp(), end.timestamp()))
     counts = {group: (n, total if n == known else None) for group, n, known, total in rows}
     main, tokens = counts.get(0, (0, 0))
     children, delegated = counts.get(1, (0, 0))

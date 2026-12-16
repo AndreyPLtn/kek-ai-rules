@@ -34,6 +34,8 @@ Check required auth/validation with authorized identities; no credentials belong
 Compare fixtures with actual provider output and consumer parsing. Check old/new combinations where
 compatibility is promised, and generated clients against their source contract when affected. A passing
 mock-only test or two separate `ACCEPTED` results cannot establish a working joined path.
+If both sides agree with the same faulty example, trace the disputed input to the final outcome
+and check it against the owning rule. Identify every affected result that needs revalidation.
 
 If the contract changes during parallel work, identify invalidated outputs and recheck them against
 the new comparison point. Return production defects to their author through the integration owner;

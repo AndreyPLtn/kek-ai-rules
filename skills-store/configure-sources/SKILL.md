@@ -13,8 +13,9 @@ from integrations implemented by the application.
 1. [Discover](references/discovery.md) available access and confirm the intended scope.
 2. [Configure](references/configuration.md) only the requested bindings. Preserve unrelated
    settings and comments. Keep credentials outside the repository and conversation.
-3. [Verify](references/verification.md) one representative read and a boundary case when
-   authorized and possible. A valid file alone proves no access.
+3. [Verify](references/verification.md) the mapping with available tools or by inspection.
+   Check one representative read and a boundary case when authorized and possible.
+   A valid file alone proves no access.
 
 Report the affected source, mapped authority, supported and actually tested operations,
 remaining gaps and any personal sign-in needed. Never sign in, publish, transition issues,

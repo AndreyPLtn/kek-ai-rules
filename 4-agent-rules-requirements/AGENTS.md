@@ -17,6 +17,8 @@
   Use [cohesion/coupling](.agents/cohesion-coupling.md) for changed module boundaries, proportionally.
 - Verify affected behavior with risk-based checks. Confirm the selected cases ran. Report actual
   results, skipped checks and residual risk. Self-review does not establish independent acceptance.
+  Never bypass a check or tailor behavior to evaluation data just to pass. If a check conflicts
+  with the task or contract, follow [verification guidance](.agents/verification.md).
 - Before delegation or actions involving external effects, retries or cancellation, read
   [execution policy](.agents/execution.md). Role text does not enforce runtime permissions.
 - Keep secrets out of files, logs, model context and handoffs. Share only necessary data within
