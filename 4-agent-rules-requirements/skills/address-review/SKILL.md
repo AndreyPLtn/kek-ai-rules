@@ -1,6 +1,6 @@
 ---
 name: address-review
-description: Assess existing review comments on a patch, branch or commit. Apply supported fixes only when requested. Use review-change for a fresh review.
+description: Assess existing review comments on a patch, branch or commit. Apply supported fixes only when requested. Use review-change for full or incremental diff review and rechecking standalone findings.
 ---
 
 # Address incoming feedback

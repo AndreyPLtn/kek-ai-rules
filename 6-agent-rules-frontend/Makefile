@@ -8,7 +8,7 @@ BUILD_CMD :=
 .PHONY: help dev check test build
 
 help:
-	@printf '%s\n' 'dev             Run DEV_CMD' 'check           Run CHECK_CMD' 'test            Run TEST_CMD' 'build           Run BUILD_CMD' '' 'Set application command variables to documented project commands.' 'Unconfigured application targets fail; help does not run project commands.'
+	@printf '%s\n' 'dev    Run DEV_CMD' 'check  Run CHECK_CMD' 'test   Run TEST_CMD' 'build  Run BUILD_CMD' '' 'Set the command variables in Makefile to documented project commands.' 'You can also pass a command variable on the make command line.' 'Unconfigured targets fail; help does not run project commands.'
 
 dev:
 	$(if $(strip $(DEV_CMD)),$(DEV_CMD),$(error Set DEV_CMD to the project development command in Makefile or on the command line))

@@ -18,6 +18,7 @@ try:
 except ModuleNotFoundError:
     sys.exit("Для проверок коллекции нужен PyYAML. Проверьте окружение Python.")
 
+import recipes
 from catalog import catalog, check_package, check_paths, compare, members, profiles, verify
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -26,10 +27,6 @@ sys.path.insert(0, str(ROOT / "skills-store/configure-sources/scripts"))
 import sources
 
 OUTPUT = Path("0-agent-rules-reference/inventory.generated.md")
-COMMON = ("AGENTS.md", "CLAUDE.md", ".agents/execution.md", ".agents/verification.md",
-          ".agents/verification/cleanup.md", ".agents/verification/conflicts.md",
-          ".agents/cohesion-coupling.md", "dev_doc/composition.md",
-          ".agents/sources.md", ".agents/sources.example.toml")
 KINDS = ("roles", "skills")
 LINK = re.compile(r"(?:\[[^\]\n]*\]\(\s*|^\s*\[[^\]\n]+\]:\s*)(<[^>\n]+>|[^\s)]+)", re.M)
 
@@ -95,6 +92,23 @@ def provider_checks(root):
 def local_checks(p):
     check_paths(p)
     errors = links(p.rglob("*.md"), p)
+    # Follow Markdown links from the profile overview, including intermediates.
+    queue = [p / "AGENTS_README.md"]
+    seen = set()
+    while queue:
+        path = queue.pop()
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        for link in LINK.findall(markup(path)):
+            url = unquote(link.strip("<>")).partition("#")[0].partition("?")[0]
+            if url.endswith(".md") and not re.match(r"\w+:", url):
+                target = (path.parent / url).resolve()
+                if target.is_relative_to(p):
+                    queue.append(target)
+    for doc in (p / "dev_doc").rglob("*.md"):
+        if doc not in seen:
+            errors.append(f"{doc}: нет пути из AGENTS_README.md")
     sources.load(p / ".agents/sources.example.toml")
     if (p / ".agents/sources.toml").exists():
         errors.append(f"{p.name}: активный реестр относится к принимающему проекту")
@@ -105,7 +119,7 @@ def local_checks(p):
                  ".agents/verification.md", ".agents/cohesion-coupling.md", "dev_doc/evals.md",
                  "dev_doc/setup.md", "dev_doc/README.md", "dev_doc/workflow.md",
                  "dev_doc/composition.md", "dev_doc/terms.md", "dev_doc/sources.md", ".agents/sources.md"):
-        if not (p / name).is_file():
+        if not (p / name).is_file() or not (p / name).read_bytes().strip():
             errors.append(f"{p.name}: отсутствует {name}")
     if "@AGENTS.md" not in (p / "CLAUDE.md").read_text().splitlines():
         errors.append(f"{p.name}/CLAUDE.md: отсутствует импорт @AGENTS.md")
@@ -116,6 +130,7 @@ def portable(root):
     errors = []
     with tempfile.TemporaryDirectory(prefix="portable profiles ") as tmp:
         ps = profiles(root)
+        specs = recipes.load(root)
         catalogs = {kind: catalog(root, kind, ps) for kind in KINDS}
         for number, p in ps.items():
             check_paths(p)
@@ -125,7 +140,7 @@ def portable(root):
                 copy = shutil.copytree(p, Path(folder) / "project", symlinks=True)
                 errors.extend(local_checks(copy))
                 for kind, entries in catalogs.items():
-                    errors.extend(f"{p.name}: {error}" for error in compare(root, copy, kind, members(entries, number)))
+                    errors.extend(f"{p.name}: {error}" for error in compare(root, copy, kind, members(entries, number), specs[number]))
     if not errors:
         print(f"Автономные копии проверены — {len(ps)}.")
     return errors
@@ -178,7 +193,6 @@ def render(data):
 def metadata(root):
     errors = []
     ps = profiles(root)
-    reference = ps[2]
     overview = (root / "README.md").read_text()
     listed = re.findall(r"\]\((\d+-agent-rules-[\w-]+)/AGENTS_README\.md\)", overview)
     if sorted(listed) != sorted(p.name for p in ps.values()):
@@ -186,7 +200,7 @@ def metadata(root):
     for n, p in ps.items():
         expected = [len(list((p / "skills").iterdir())), len(list((p / ".agents/roles").glob("*.md")))]
         passport = (p / "AGENTS_README.md").read_text()
-        match = re.search(r"\| Состав \| (\d+) навы\w+, (\d+) рол", passport)
+        match = re.search(r"\| Состав \| (\d+) навы\w*, (\d+) рол", passport)
         if not match or list(map(int, match.groups())) != expected:
             errors.append(f"{p.name}/AGENTS_README.md: проверьте числа навыков и ролей {expected}")
         for line in overview.splitlines():
@@ -194,10 +208,6 @@ def metadata(root):
                 for value, word in re.findall(r"(\d+) (?:общих )?(навы|рол)", line):
                     if int(value) != expected[int(word == "рол")]:
                         errors.append(f"README.md: устаревшие числа у {p.name}")
-        paths = COMMON if n == 1 else (*COMMON, ".agents/workflow.md", "dev_doc/sources.md")
-        for path in paths:
-            if (p / path).read_bytes() != (reference / path).read_bytes():
-                errors.append(f"{p.name}/{path}: расхождение с General")
     return errors
 
 
@@ -225,6 +235,11 @@ def generated(root, action):
 
 
 def run(root, action, as_json=False):
+    if action in ("sync", "audit", "check", "diff", "check-portability"):
+        import reconcile
+        differences = reconcile.run(root, action)
+        if action in ("sync", "audit") or differences:
+            return differences
     if action == "doctor":
         print(f"Python {sys.version.split()[0]}, PyYAML {yaml.__version__}")
         for tool in ("git", "make", "codex", "claude", "freehand"):
@@ -247,10 +262,15 @@ def run(root, action, as_json=False):
         errors = verify(root, KINDS)
         errors.extend(metadata(root))
     if action in ("check", "diff", "check-links"):
+        legacy = root / ".agents/tools/collection/cases.json"
+        if not legacy.is_symlink() or os.readlink(legacy) != "../../../evals-store/cases.json" or not legacy.is_file():
+            errors.append(f"{legacy}: проверьте ссылку на evals-store/cases.json")
         for p in profiles(root).values():
             errors.extend(local_checks(p))
         errors.extend(links(root.glob("*.md"), root))
         errors.extend(provider_checks(root))
+        for folder in ("profiles-store", "rules-store", "docs-store", "evals-store"):
+            errors.extend(links([root / folder / "README.md"], root))
         for folder in (".agents", "0-agent-rules-reference", "roles-store", "skills-store", "integrations-store", "tools"):
             docs = (f for f in (root / folder).rglob("*.md") if f.relative_to(root) != OUTPUT or action == "check-links")
             errors.extend(links(docs, root))
@@ -266,13 +286,13 @@ def main():
     parser = argparse.ArgumentParser(description="Сопровождение коллекции профилей")
     parser.add_argument("command", choices=["check", "check-links", "check-roles", "check-skills",
                         "check-portability", "doctor", "diff", "inventory", "gen-list", "gen-check",
-                        "gen-diff", "gen"])
+                        "gen-diff", "gen", "sync", "audit"])
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
         problems = run(args.root.resolve(), args.command, args.json)
-    except (OSError, ValueError, RuntimeError, KeyError) as exc:
+    except (OSError, ValueError, RuntimeError, KeyError, yaml.YAMLError) as exc:
         sys.exit(f"Проверка прервана — {exc}")
     if problems:
         sys.exit("\n".join(problems))

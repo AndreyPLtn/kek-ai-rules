@@ -1,0 +1,19 @@
+number = 1
+title = "Компактное ядро"
+purpose = "Понятные локальные задачи, один исполнитель по умолчанию."
+difference = "Короткий workflow и три базовые процедуры; архитектурные и execution-обязательства сохранены."
+
+threads = 3
+workflow = "core"
+
+roles = ["architect", "developer", "tester"]
+skills = ["diagnose-bug", "review-change", "task-handoff"]
+rules = []
+docs = []
+
+matrix = ["intro", "contract", "tests", "review", "fallback", "core"]
+evals = [
+  "observation", "core-protocol", "report", "report-guidance", "iteration",
+  "environment", "evidence", "core-sources", "core-trust",
+  "refactoring", "traces", "core-direct", "review",
+]

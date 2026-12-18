@@ -17,7 +17,8 @@ class CollectionTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(prefix="collection copy ")
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        for source in [*catalog.profiles(ROOT).values(), ROOT / "skills-store", ROOT / "roles-store"]:
+        for source in [*catalog.profiles(ROOT).values(), ROOT / "skills-store", ROOT / "roles-store",
+                       ROOT / "profiles-store"]:
             shutil.copytree(source, self.root / source.name, symlinks=True)
         for source in (ROOT / "README.md", ROOT / check.OUTPUT):
             dest = self.root / source.relative_to(ROOT)
@@ -143,14 +144,12 @@ class CollectionTests(unittest.TestCase):
                          "[missing](missing.md)\n```\n[test](example.md)\n```\n")
         self.assertEqual(len(check.local_checks(self.general)), 3)
 
-    def test_stale_metadata_and_shared_file(self):
+    def test_stale_metadata(self):
         self.assertEqual(check.metadata(self.root), [])
         path = self.general / "AGENTS_README.md"
         path.write_text(path.read_text().replace("| Состав |", "| skipped |"))
-        (self.general / ".agents/verification.md").write_text("different")
         problems = "\n".join(check.metadata(self.root))
         self.assertIn("AGENTS_README.md", problems)
-        self.assertIn("verification.md", problems)
 
     def test_catalog_must_list_known_profiles(self):
         path = self.root / "roles-store/README.md"

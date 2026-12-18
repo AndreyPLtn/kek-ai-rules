@@ -1,4 +1,4 @@
-"""Read the human-maintained catalogs and verify their local consumers."""
+"""Validate store metadata and its portable consumers."""
 import os
 import re
 import shutil
@@ -6,6 +6,8 @@ import tomllib
 from pathlib import Path
 
 import yaml
+
+import recipes
 
 
 def loader(name):
@@ -26,34 +28,13 @@ def profiles(root):
 
 
 def catalog(root, kind, ids):
-    folder = root / (kind + "-store")
-    if folder.is_symlink() or (folder / "README.md").is_symlink():
-        raise ValueError(f"{folder}: нужен локальный каталог")
-    entries = {}
-    for line in (folder / "README.md").read_text().splitlines():
-        if not line.startswith("| ["):
-            continue
-        row = re.fullmatch(r"\| \[([a-z0-9]+(?:-[a-z0-9]+)*)\]\(\1/README\.md\) \| .+ \| ([^|]+) \|", line)
-        if not row:
-            raise ValueError(f"{folder}/README.md: неверная строка {line}")
-        name, members = row.groups()
-        numbers = []
-        for field in members.split(" · ")[0].split(","):
-            interval = re.fullmatch(r"(\d+)(?:[–-](\d+))?", field.strip())
-            if not interval:
-                raise ValueError(f"{folder}: проверьте состав {name}")
-            start, end = interval.groups()
-            last = int(end or start)
-            if int(start) > last or last > max(ids):
-                raise ValueError(f"{folder}: неверный диапазон {field}")
-            numbers.extend(range(int(start), last + 1))
-        if name in entries or len(numbers) != len(set(numbers)) or set(numbers) - set(ids):
-            raise ValueError(f"{folder}: повтор или неизвестный профиль у {name}")
-        entries[name] = set(numbers)
-    actual = {p.name for p in folder.iterdir() if p.is_dir() and not p.name.startswith((".", "__"))}
-    if not entries or set(entries) != actual:
-        raise ValueError(f"{folder}: проверьте состав каталога {sorted(set(entries) ^ actual)}")
-    return entries
+    specs = recipes.load(root)
+    if {n: p.name for n, p in ids.items()} != {n: s["output"] for n, s in specs.items()}:
+        raise ValueError("Состав профилей расходится с profiles-store")
+    path = root / (kind + "-store") / "README.md"
+    if recipes.catalog_text(root, kind, specs) != path.read_text():
+        raise ValueError(f"{path}: проверьте состав профилей через make ai-diff")
+    return recipes.membership(specs, kind)
 
 
 def fields(path, name):
@@ -153,7 +134,7 @@ def files(folder, source=False):
     return result
 
 
-def compare(root, profile, kind, names):
+def compare(root, profile, kind, names, spec):
     errors = []
     roles = kind == "roles"
     folders = ({".agents/roles": ".md", ".claude/agents": ".md", ".codex/agents": ".toml"}
@@ -177,9 +158,7 @@ def compare(root, profile, kind, names):
         rows = routes(profile)
         if sorted((name, dest) for _, name, dest in rows) != sorted((s, s) for s in names):
             errors.append(f"{profile.name}/.agents/README.md: маршруты не совпадают с каталогом")
-        common = {name: task for task, name, _ in routes(profiles(root)[2])}
-        if "cross-service-analysis" in names and "research-code" in common:
-            common["research-code"] += " within one project"
+        common = recipes.triggers(root, spec)
         for task, name, _ in rows:
             if name in common and task != common[name]:
                 errors.append(f"{profile.name}/.agents/README.md: проверьте условие {name}")
@@ -224,6 +203,7 @@ def compare(root, profile, kind, names):
 
 def verify(root, kinds):
     installed = profiles(root)
+    specs = recipes.load(root)
     catalogs = {kind: catalog(root, kind, installed) for kind in kinds}
     errors = []
     for number, p in installed.items():
@@ -231,7 +211,7 @@ def verify(root, kinds):
             check_paths(p)
             check_package(p)
             for kind, entries in catalogs.items():
-                errors.extend(compare(root, p, kind, members(entries, number)))
+                errors.extend(compare(root, p, kind, members(entries, number), specs[number]))
         except (OSError, ValueError, RuntimeError) as exc:
             errors.append(f"{p.name}: {exc}")
     return errors

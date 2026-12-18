@@ -8,6 +8,7 @@
 | [Маршруты](../.agents/README.md) | Выбор процедур по задаче |
 | `.agents/workflow.md` | Архитектурные решения, назначенные роли, делегирование и независимая приёмка |
 | `.agents/profile.md` | Специализация этого экспорта |
+| [Frontend и дизайн](frontend.md) | Выбор UI-процедур, проверка интерфейса и производительности |
 | `.agents/execution.md` | Делегирование, effects, повторы, отмена и доказательства |
 | [Проверки](../.agents/verification.md) | Выбор по риску, [сохранение поведения](../.agents/verification/cleanup.md) и [конфликт с контрактом](../.agents/verification/conflicts.md) |
 | `.agents/cohesion-coupling.md` | Решения о границах модулей |

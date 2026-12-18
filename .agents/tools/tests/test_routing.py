@@ -37,6 +37,9 @@ class RoutingTests(unittest.TestCase):
             self.assertNotIn("security-review", json.dumps(plan))
             self.assertEqual(expected["access"], {"review-change"} if n == 1
                              else {"review-change", "security-review"})
+            self.assertEqual(expected["incremental"], {"review-change"})
+            self.assertEqual(expected["recheck"], {"review-change"})
+            self.assertEqual(expected["describe"], set())
             self.assertEqual(expected["paths"], {"review-change"})
             self.assertEqual("messages" in expected, n in (5, 7))
             if n in (5, 7):

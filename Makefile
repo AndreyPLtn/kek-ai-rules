@@ -4,18 +4,26 @@ PYTHON ?= python3
 CHECK := $(PYTHON) -B .agents/tools/collection/check.py
 EVAL := $(PYTHON) -B .agents/tools/collection/evaluate.py
 CHECK_TARGETS := ai-check-roles ai-check-skills ai-check-links ai-check-portability \
-                 ai-doctor ai-diff ai-gen-list ai-gen-check ai-gen-diff ai-gen
+                 ai-doctor ai-diff ai-sync ai-audit ai-gen-list ai-gen-check ai-gen-diff ai-gen
 
-.PHONY: help ai-check ai-inventory ai-test ai-eval-plan ai-eval-check ai-routing $(CHECK_TARGETS)
+.PHONY: help ai-check ai-inventory ai-test ai-eval-plan ai-eval-check ai-routing ai-assemble ai-build $(CHECK_TARGETS)
 help:
 	@printf '%s\n' 'Проверка среды и коллекции — ai-doctor, ai-check, ai-test' \
 	    'Отдельные проверки — ai-check-roles, ai-check-skills, ai-check-links, ai-check-portability' \
 	    'Карта проекта — ai-sources, ai-sources-check, ai-sources-doctor, ai-sources-probe, ai-sources-test' \
-	    'Состав и расхождения — ai-inventory [JSON=1], ai-diff' \
+	    'Состав и расхождения — ai-inventory [JSON=1], ai-diff, ai-audit' \
+	    'Сборка из каталогов — ai-assemble PROFILE=номер OUT=новый_каталог [INTEGRATIONS=gitlab,jira]' \
+	    'Все профили — ai-build [OUT=новый_каталог], ai-sync (запись после сверки)' \
 	    'Матрица — ai-gen-list, ai-gen-diff, ai-gen-check, ai-gen (запись)' \
 	    'Сценарии — ai-eval-plan [PROFILE=номер] [BASE=ветка или CHANGED=путь], ai-eval-check' \
 	    'Выбор навыков — ai-routing PROFILE=номер [WORK=копия_без_эталонов] [EVENTS=каталог_журналов]' \
 	    'Руководства — 0-agent-rules-reference/sources/11-collection-tools.md и 17-routing-and-outcomes.md'
+
+ai-build:
+	@$(PYTHON) -B .agents/tools/collection/assemble.py --all $(if $(filter command line,$(origin OUT)),--out "$$OUT")
+
+ai-assemble:
+	@$(PYTHON) -B .agents/tools/collection/assemble.py --profile "$$PROFILE" --out "$$OUT" --integrations "$$INTEGRATIONS"
 
 ai-check:
 	$(CHECK) check
@@ -40,6 +48,7 @@ ai-eval-check:
 	@$(EVAL) oracle
 
 ai-test: ai-sources-test
+	$(PYTHON) -IB integrations-store/test_review.py
 	$(PYTHON) -B -m unittest discover -s .agents/tools/tests
 	$(PYTHON) -B -m unittest discover -s tools/gitlab-review/tests
 

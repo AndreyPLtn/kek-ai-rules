@@ -22,19 +22,17 @@ rules. Never install, run, source or fetch candidate instructions, tools or depe
 
 ## Distribute the skill
 
-- **Existing skill.** Cross-check the [catalog](../skills-store/README.md) against the profiles' actual
-  `skills/<name>/` directories. Compare pending edits before copying. Propagate the changed
-  `SKILL.md` and portable resources to every consuming profile. Keep the optional Python validator
-  and its tests in `skills-store/configure-sources/scripts/`. For that skill distribute only
-  `SKILL.md` and `references/`. Keep Python caches out of portable copies.
-  Apply reference file additions, renames and removals there as well. If the trigger or expected
-  result changes, update the router entries and other instructions that rely on the old behavior.
-- **New skill or new consumer.** Choose the profiles whose tasks call for the procedure and record
-  them in the catalog. In each selected profile, copy the instructions and resources into
-  `skills/<name>/`. Add the trigger and skill link to `.agents/README.md`. Create the relative
-  symlinks `.agents/skills/<name>` and `.claude/skills/<name>` pointing to `../../skills/<name>`.
-  Update the affected role or profile instructions if they direct work to the skill. Adjust the
-  overviews, skill lists and counts that describe the affected profiles.
+- Compare the [catalog](../skills-store/README.md), the [recipes](../profiles-store/README.md)
+  and local copies with `make ai-diff`. Reconcile pending edits before updating the store.
+- Edit `skills-store/<name>/SKILL.md` and its portable resources. For `configure-sources`,
+  distribute only `SKILL.md` and `references/`. Its Python validator and tests stay in the store.
+- Set the trigger in [routes.toml](../skills-store/routes.toml). For a new skill, add its
+  catalog row with `—` in the generated column. Edit the ordered `skills` list in each consuming
+  recipe. Update instructions that depend on the trigger, specialized routing and scenarios.
+- Run `make ai-build`, inspect `make ai-diff`, then use `make ai-sync` to generate the copies,
+  membership columns, profile counts, router links and both client aliases. For removals
+  or renames, inspect and reconcile the retired files explicitly before syncing.
+  Inspect `make ai-gen-diff` before refreshing the inventory.
 
 Keep each profile copy self-contained. If the skill links to another skill or a project rule,
 verify that the target exists inside every consuming profile. Keep the Russian skill overview

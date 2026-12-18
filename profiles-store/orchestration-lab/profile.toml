@@ -1,0 +1,33 @@
+number = 3
+title = "Лаборатория оркестрации"
+purpose = "Ограниченные исследования и пилоты управления исполнителями."
+difference = "Общий профиль, проект оркестратора и экспериментальная роль Reviewer для отдельного пилота."
+
+threads = 3
+workflow = "standard"
+
+roles = ["architect", "developer", "reviewer", "tester"]
+skills = [
+  "configure-sources", "diagnose-bug", "review-change", "security-review",
+  "address-review", "task-handoff", "research-code", "reuse-first",
+  "maintain-docs",
+]
+rules = []
+docs = ["examples/mapdev-pilot.md", "orchestration-analysis.md"]
+
+matrix = [
+  "intro", "contract", "revoke", "tests",
+  "generator", "review", "dependency", "fallback",
+  "execution",
+]
+evals = [
+  "observation", "protocol", "report", "report-guidance", "iteration",
+  "process", "offline", "bias", "environment",
+  "evidence", "feedback", "recovery", "hints",
+  "sources", "trust", "refactoring", "traces",
+  "reuse", "direct", "review", "review-pilot",
+]
+
+[fragments]
+rows = "lab-rows"
+links = "lab-links"

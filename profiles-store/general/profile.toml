@@ -1,0 +1,28 @@
+number = 2
+title = "Общий инженерный профиль"
+purpose = "Исследование и развитие существующих приложений, библиотек и tooling."
+difference = "Девять общих процедур, включая настройку источников, ревью и проверку безопасности."
+
+threads = 3
+workflow = "standard"
+
+roles = ["architect", "developer", "tester"]
+skills = [
+  "configure-sources", "diagnose-bug", "review-change", "security-review",
+  "address-review", "task-handoff", "research-code", "reuse-first",
+  "maintain-docs",
+]
+rules = []
+docs = []
+
+matrix = [
+  "intro", "research", "contract", "revoke",
+  "acceptance", "tests", "generator", "review",
+  "dependency", "fallback", "execution",
+]
+evals = [
+  "observation", "protocol", "general-report", "report-guidance", "revocation",
+  "comparison", "iteration", "environment", "evidence", "feedback",
+  "general-history", "sources", "trust", "refactoring",
+  "traces", "reuse", "direct", "review",
+]

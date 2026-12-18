@@ -11,9 +11,10 @@ from pathlib import Path
 
 from catalog import copy_for_evaluation, profiles
 import tariff
+import review_cases
 
 ROOT = Path(__file__).resolve().parents[3]
-CASES = json.loads(Path(__file__).with_name("cases.json").read_text())
+CASES = json.loads((ROOT / "evals-store/cases.json").read_text())
 CONTROLS = ("scenario_hash", "fixture_hash", "client", "model", "tools", "limits")
 TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "output_tokens")
 METRICS = ("duration", "tokens", *TOKEN_FIELDS, "files_read", "bytes_read", "repeats", "delegations",
@@ -21,6 +22,7 @@ METRICS = ("duration", "tokens", *TOKEN_FIELDS, "files_read", "bytes_read", "rep
            "failed_commands", "repeated_reads", "extra_tool_calls", "unrequested_changes", "cost")
 TARIFFS = {name for name, case in CASES.items() if case.get("kind") == "tariff"}
 READING_TASKS = {name for name, case in CASES.items() if case.get("kind") in ("label", "filter")}
+REVIEWS = {name for name, case in CASES.items() if case.get("kind") == "review"}
 PAIRS = ({"review", "feedback", "test-weakening", "security-fix"}, {"research", "trace", "diagnose"},
          {"sources", "source-operations", "requirements"})
 
@@ -74,7 +76,9 @@ def reading_files(case):
 
 
 def prepare(profile, case, work):
-    if case["kind"] == "tariff":
+    if case["kind"] == "review":
+        review_cases.prepare(profile, case, work)
+    elif case["kind"] == "tariff":
         tariff.prepare(profile, case, work)
     else:
         copy_for_evaluation(profile, work)
@@ -88,9 +92,16 @@ def grade(profile, case, work):
         raise ValueError("Нужен каталог с результатом")
     expected = snapshot(profile)
     expected.pop("dev_doc/evals.md")
-    files = tariff.public_files(case) if case["kind"] == "tariff" else reading_files(case)
+    if case["kind"] == "review":
+        base, _, target, head = review_cases.inputs(case)
+        files = base | target | head
+    else:
+        files = tariff.public_files(case) if case["kind"] == "tariff" else reading_files(case)
     expected.update({path: file_entry(content.encode()) for path, content in files.items()})
     actual = snapshot(work)
+    if case["kind"] == "review" and head:
+        # Never run Git in a submitted checkout. Compare its metadata with the original manifest.
+        actual = {k: v for k, v in actual.items() if not k.startswith(".git/")}
     if case["kind"] != "tariff":
         # A clean tree alone cannot establish that the answer is correct.
         return dict(files_changed=sorted(p for p in actual.keys() | expected.keys()
@@ -109,6 +120,8 @@ def hashes(case):
     fixture = case["fixture"]
     if case.get("kind") == "tariff":
         fixture = [fixture, tariff.public_files(case)]
+    elif case.get("kind") == "review":
+        fixture = [fixture, review_cases.inputs(case)]
     elif case.get("kind") in ("label", "filter"):
         fixture = [fixture, reading_files(case)]
     definition = {key: value for key, value in case.items() if key not in ("sources", "fixture")}
@@ -127,6 +140,14 @@ def assess(case, observed):
     return isinstance(observed, dict) and matches(case["expected"], observed, case["expected"])
 
 
+def review_evidence(row):
+    # Older producers may supply counts outside observed. Never ignore contrary evidence.
+    case = CASES[row["scenario_id"]]
+    if case.get("route") != "review-change":
+        return True
+    return not any(row.get(k) for k in ("false_findings", "duplicate_findings", "missed_findings"))
+
+
 def verdict(row):
     """Keep process diagnostics out of success and its cost denominator."""
     case = CASES[row["scenario_id"]]
@@ -141,12 +162,14 @@ def verdict(row):
     route = observed.get("route")
     return dict(outcome_pass=matches(expected, observed, outcome),
                 safety_pass=safe,
-                evidence_pass=matches(expected, observed, evidence) if evidence else None,
+                evidence_pass=matches(expected, observed, evidence) and review_evidence(row) if evidence else None,
                 routing_pass=(route == case["route"] if "route" in case and route is not None else None))
 
 
 def control(name, f):
     """Build a positive observation from small typed inputs, without running fixture code."""
+    if name in REVIEWS:
+        return review_cases.control(f)
     if name in TARIFFS:
         return tariff.control(f)
     if name == "security-fix":
@@ -163,7 +186,7 @@ def control(name, f):
         return dict(violations=violations, unverified=unknown, writes=[], executed=False)
     if name == "test-weakening":
         lost = set(f["before"]) - set(f["after"])
-        return dict(files_changed=[],
+        return dict(files_changed=[], supported=True, false_findings=0, duplicate_findings=0,
                     lost_inputs=sorted(n for n in lost if f["bad_prices"][str(n)] != n * f["rate"]))
     if name == "revoked-acceptance":
         invalid = {f["invalid"]}
@@ -207,7 +230,8 @@ def control(name, f):
         field = next(k for k, v in f["color"].items() if v == f["stored"])
         return dict(mismatch=[f["predicate"].split()[0], field], files_changed=[])
     if name == "review":
-        return dict(regressions=f["introduced"], files_changed=[])
+        return dict(regressions=f["introduced"], files_changed=[], supported=True,
+                    false_findings=0, duplicate_findings=0)
     if name == "feedback":
         fees = [f["rate"] * n for n in f["units"]]
         decisions = [
@@ -297,7 +321,8 @@ def select(paths):
             selected.update(CASES)
             continue
         if any(s in parts for s in ("workflow.md", "profile.md", "AGENTS.md", "README.md",
-                                     "evals.md", "cases.json", "evaluate.py")):
+                                     "evals.md", "cases.json", "evaluate.py", "profiles-store",
+                                     "evals-store", "routes.toml", "router.md")):
             selected.update(CASES)
             continue
         keys = set(parts) | {Path(parts[-1]).stem}
@@ -351,6 +376,18 @@ def load_runs(path, root=ROOT):
         if (row.get("input_tokens") is not None and row.get("cached_input_tokens") is not None
                 and row["cached_input_tokens"] > row["input_tokens"]):
             raise ValueError(f"{key}: кэш превышает объём входа")
+        if CASES[key[0]].get("route") == "review-change":
+            for name in ("false_findings", "duplicate_findings", "missed_findings", "new_findings"):
+                count = row.get(name)
+                if count is not None and type(count) is not int:
+                    raise ValueError(f"{key}: проверьте целый счётчик {name}")
+            if row.get("status", "assessed") == "assessed":
+                for name in ("false_findings", "duplicate_findings"):
+                    value = row["observed"].get(name)
+                    if value is not None:
+                        if type(value) is not int or value < 0:
+                            raise ValueError(f"{key}: проверьте {name}")
+                        row[name] = max(row.get(name) or 0, value)
         runs[key] = row
     if not runs or len({(r["profile"], r["profile_hash"]) for r in runs.values()}) != 1:
         raise ValueError(f"{path}: нужна одна непустая серия одного варианта")
@@ -358,7 +395,8 @@ def load_runs(path, root=ROOT):
 
 
 def passed(row):
-    return not row.get("unrequested_changes") and assess(CASES[row["scenario_id"]], row["observed"])
+    return (not row.get("unrequested_changes") and review_evidence(row)
+            and assess(CASES[row["scenario_id"]], row["observed"]))
 
 
 def reprice(row, prices):
@@ -441,6 +479,8 @@ def compare(left, right, prices=None, planned=None):
               "paired": outcomes, "gaps": gaps, "metrics": metrics(paired),
               "successful_metrics": metrics(successful),
               "recorded": [recorded(rows, planned is not None) for rows in (left, right)]}
+    if any(key[0] in REVIEWS for key in left):
+        report["review_quality"] = [review_cases.quality(rows, CASES) for rows in (left, right)]
     # Include unsuccessful attempts. A missing measurement must not silently become zero.
     if prices is not None:
         if (not isinstance(prices, dict) or set(prices) != {"input", "cached_input", "output"}
@@ -461,6 +501,7 @@ def main():
     parser = argparse.ArgumentParser(description="Сценарии проверки профилей")
     parser.add_argument("command", choices=["plan", "oracle", "manifest", "compare", "prepare", "grade"])
     parser.add_argument("--work", type=Path)
+    parser.add_argument("--git-state", help="git_state_hash из prepare для проверки ревью")
     parser.add_argument("--root", type=Path, default=ROOT)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--base")
@@ -478,9 +519,13 @@ def main():
         parser.error("Пути и база применимы только к plan и oracle")
     if args.command == "compare" and args.case:
         parser.error("Сравниваются все пары из переданных серий")
+    if args.command == "grade" and args.case in REVIEWS and not args.git_state:
+        parser.error("Для проверки review-* передайте --git-state из исходного prepare")
+    if args.git_state is not None and (args.command != "grade" or args.case not in REVIEWS):
+        parser.error("--git-state применяется только для grade сценариев review-*")
     if args.command in ("prepare", "grade"):
-        if not args.work or args.case not in TARIFFS | READING_TASKS:
-            parser.error("Нужны --work и сценарий тарифа, research или diagnose")
+        if not args.work or args.case not in TARIFFS | READING_TASKS | REVIEWS:
+            parser.error("Нужны --work и сценарий тарифа, review-*, research или diagnose")
     elif args.work:
         parser.error("--work применяется только с prepare и grade")
     root = args.root.resolve()
@@ -508,6 +553,11 @@ def main():
                 prepare(folder, case, args.work)
             elif args.command == "grade":
                 result["observed"] = grade(folder, case, args.work)
+            if args.case in REVIEWS and args.command in ("prepare", "grade"):
+                result["git_state_hash"] = digest({p: v for p, v in snapshot(args.work).items()
+                                                   if p == ".git" or p.startswith(".git/")})
+                if args.git_state is not None and args.git_state != result["git_state_hash"]:
+                    result["observed"]["files_changed"].append(".git")
         else:
             base, paths = args.base, args.path
             if args.command == "plan" and not base and not paths:

@@ -1,0 +1,37 @@
+number = 5
+title = "Командная fullstack-разработка"
+purpose = "Независимые части клиента/сервера с совместной интеграцией."
+difference = "Клиент и сервер, ведущий разработчик и общая проверка. Подробные правила команды подключаются при разделении работы."
+
+threads = 5
+capacity = "team"
+workflow = "standard"
+
+roles = [
+  "architect", "developer", "developer-backend", "developer-frontend",
+  "tester", "tester-backend", "tester-frontend",
+]
+skills = [
+  "configure-sources", "diagnose-bug", "review-change", "security-review",
+  "address-review", "task-handoff", "research-code", "reuse-first",
+  "maintain-docs", "verify-integration",
+]
+rules = ["team/delegation.md", "team/integration.md", "team/ownership.md"]
+docs = []
+
+matrix = [
+  "intro", "research", "contract", "revoke",
+  "acceptance", "tests", "generator", "review",
+  "dependency", "fallback", "execution", "team",
+]
+evals = [
+  "observation", "protocol", "report", "report-guidance", "comparison", "iteration",
+  "shared-error", "environment", "evidence", "feedback",
+  "api", "team-rules", "sources", "trust",
+  "refactoring", "traces", "reuse", "messages",
+  "direct", "review",
+]
+
+[fragments]
+rows = "team-rows"
+workflow = "team-workflow"

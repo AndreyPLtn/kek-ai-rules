@@ -18,7 +18,7 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 | --- | --- |
 | Set up, replace or troubleshoot project source access or mappings | [configure-sources](skills/configure-sources/SKILL.md) |
 | Diagnose a concrete symptom, even without known reproduction steps | [diagnose-bug](skills/diagnose-bug/SKILL.md) |
-| Fixed-diff read-only review | [review-change](skills/review-change/SKILL.md) |
+| Fixed-diff read-only review, changes since a previous review or verification of a standalone finding unless a specialized route applies | [review-change](skills/review-change/SKILL.md) |
 | Security audit, assessment of a security claim or fix, or a trust boundary change under review | [security-review](skills/security-review/SKILL.md) |
 | Assess or address existing review comments, including a request for draft replies | [address-review](skills/address-review/SKILL.md) |
 | Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |

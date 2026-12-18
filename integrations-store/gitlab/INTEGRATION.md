@@ -20,3 +20,15 @@ Return the draft without publishing it unless publication is separately authoriz
 For setup, verify a known discussion with the expected project and revision. Test another
 project with the same IID offline. Never run a fixer, create worktrees, post, push or
 resolve discussions to test a connection.
+
+For MR review pin the diff version and source and target projects. In a version response
+`base_commit_sha` is the merge base, `start_commit_sha` is the target tip at that version
+and `head_commit_sha` is the source tip. Compare base to head. Reconcile all pages, old
+and new paths and patch availability with that version. A capped count is only a lower bound.
+Check version state and limits. When present, `collapsed` means the omitted diff may be
+requested separately and `too_large` means this API cannot supply it. Missing flags alone
+do not establish completeness. Use matching local objects when available or report the gaps.
+
+For a repeat review keep both version IDs and revision triples. Confirm that paginated reads
+still refer to the selected version. Separate the current MR from older snapshots. A read
+never authorizes posting, closing discussions, approval or merge.

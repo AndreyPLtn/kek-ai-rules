@@ -17,3 +17,9 @@ Only for an authorized review experiment, compare Developer self-check, Develope
 the original task, stable diff and relevant tests without the author's conclusions. Return findings
 to the implementation owner. A Reviewer does not grant acceptance. Keep ordinary reviews on
 `review-change` and route incoming comments to `address-review` without automatic delegation.
+
+For an authorized comparison of review strategies, fix the task, revisions, model, tools and
+total budget across variants. The Coordinator may assign the Reviewer role to independent areas
+or to a separate countercheck of anonymized candidates. Pass only necessary evidence, reconcile
+cross-area interactions and duplicate causes, and record unresolved disagreements and total cost.
+Count all attempts. A missing reviewer leaves that variant incomplete. Keep acceptance separate.

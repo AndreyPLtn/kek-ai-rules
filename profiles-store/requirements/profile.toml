@@ -1,0 +1,32 @@
+number = 4
+title = "Требования"
+purpose = "Неоднозначные бизнес-правила, состояния, интеграции и приёмка."
+difference = "Общий профиль плюс условный System Analyst и analyze-requirements."
+
+threads = 3
+workflow = "standard"
+
+roles = ["architect", "developer", "system-analyst", "tester"]
+skills = [
+  "configure-sources", "diagnose-bug", "review-change", "security-review",
+  "address-review", "task-handoff", "research-code", "reuse-first",
+  "maintain-docs", "analyze-requirements",
+]
+rules = []
+docs = []
+
+matrix = [
+  "intro", "research", "contract", "revoke",
+  "acceptance", "tests", "generator", "review",
+  "dependency", "fallback", "execution", "requirements",
+]
+evals = [
+  "observation", "protocol", "criteria", "results", "report-guidance",
+  "comparison", "requirements-comparison", "iteration", "environment", "evidence",
+  "feedback", "requirements-history", "sources", "requirements-sources",
+  "trust", "refactoring", "traces", "reuse",
+  "direct", "review",
+]
+
+[fragments]
+terms = "analyst-terms"
