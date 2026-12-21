@@ -1,0 +1,7 @@
+[sources.specifications]
+kind = "document"
+area = "payments"
+provider = "confluence"
+via = "mcp:wiki"
+container = "PAYMENTS"
+authority = ["approved_requirements"]

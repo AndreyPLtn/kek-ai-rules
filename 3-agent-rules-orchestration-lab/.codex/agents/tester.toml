@@ -1,0 +1,5 @@
+name = "tester"
+description = "Independently verify changes without fixing production."
+developer_instructions = """
+Before doing any work, read .agents/roles/tester.md relative to the project root and follow its instructions.
+"""

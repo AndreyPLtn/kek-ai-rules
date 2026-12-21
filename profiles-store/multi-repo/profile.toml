@@ -1,0 +1,37 @@
+number = 7
+title = "Multi-repo"
+purpose = "Работа с несколькими репозиториями, которые версионируются и поставляются независимо."
+difference = "Карта репозиториев, проверка фактических версий, исследование цепочки сервисов и интеграция."
+
+threads = 3
+workflow = "standard"
+
+roles = ["architect", "developer", "tester"]
+skills = [
+  "configure-sources", "diagnose-bug", "review-change", "security-review",
+  "address-review", "task-handoff", "cross-service-analysis", "verify-integration",
+  "research-code", "reuse-first", "maintain-docs",
+]
+rules = ["knowledge/architecture.md", "knowledge/glossary.md", "knowledge/repositories.md"]
+docs = ["multi-repo.md"]
+
+matrix = [
+  "intro", "research", "contract", "revoke",
+  "acceptance", "tests", "generator", "review",
+  "dependency", "fallback", "execution",
+]
+evals = [
+  "observation", "protocol", "report", "report-guidance", "comparison", "iteration",
+  "environment", "evidence", "feedback", "api",
+  "repositories", "multi-repo-history", "sources", "trust",
+  "refactoring", "traces", "reuse", "messages",
+  "direct", "review",
+]
+
+[route_suffix]
+research-code = " within one project"
+
+[fragments]
+links = "multi-links"
+guide = "multi-guide"
+setup = "multi-setup"

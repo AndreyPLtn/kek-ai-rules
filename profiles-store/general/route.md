@@ -1,0 +1,1 @@
+- Consult the [General profile](profile.md) when selecting or combining profiles.

@@ -1,0 +1,24 @@
+[sources.requests]
+kind = "issue"
+area = "payments"
+provider = "files"
+via = "local"
+path = "../exports/issues"
+operations = ["read", "search"]
+
+[sources.agent_runs]
+kind = "observability"
+area = "lab"
+provider = "files"
+via = "local"
+path = "../exports/agent-runs"
+operations = ["read", "traces"]
+
+[sources.docs]
+kind = "document"
+area = "payments"
+provider = "files"
+via = "local"
+path = "../docs"
+authority = ["approved_requirements"]
+operations = ["read", "search"]

@@ -1,0 +1,6 @@
+# Optional project-scoped subagents. Parent/client permissions still apply.
+# No model override: inherit the session model. Review trusted-project settings in your Codex client.
+[agents]
+enabled = true
+{{capacity}}max_concurrent_threads_per_session = {{threads}}
+interrupt_message = true

@@ -1,0 +1,34 @@
+number = 6
+title = "Frontend и дизайн"
+purpose = "Создание и развитие веб-интерфейсов, UX/UI и измеренная производительность."
+difference = "Designer, UI-процедуры, дизайн-система, browser-проверки и frontend-performance."
+
+threads = 3
+workflow = "standard"
+
+roles = ["architect", "developer", "tester", "ui-designer"]
+skills = [
+  "configure-sources", "diagnose-bug", "review-change", "security-review",
+  "address-review", "task-handoff", "research-code", "reuse-first",
+  "maintain-docs", "ux-review", "ui-design", "design-system",
+  "verify-ui", "react-composition", "frontend-performance",
+]
+rules = ["frontend.md"]
+docs = ["frontend.md"]
+
+matrix = [
+  "intro", "research", "contract", "revoke",
+  "acceptance", "tests", "generator", "review",
+  "dependency", "fallback", "execution",
+]
+evals = [
+  "observation", "protocol", "report", "report-guidance", "comparison", "iteration",
+  "frontend", "performance", "environment", "evidence",
+  "feedback", "discovery", "sources", "trust",
+  "refactoring", "traces", "reuse", "direct",
+  "frontend-direct", "review",
+]
+
+[fragments]
+rows = "frontend-rows"
+guide = "frontend-guide"

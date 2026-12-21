@@ -1,0 +1,2 @@
+# Shared capacity across the tree, excluding the main thread; not a required agent count.
+# Example: implementation lead + two developers + two testers. Adapt after project setup.
