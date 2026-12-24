@@ -64,6 +64,59 @@ class AssemblyTests(unittest.TestCase):
                 assemble.assemble(ROOT, 1, path, providers)
         self.assertFalse((self.root / "new").exists())
 
+    def test_only_portable_skill_resources_are_exported(self):
+        root = self.collection(copies=False)
+        rel = Path("configure-sources/references/examples/guide.md")
+        guide = root / "skills-store" / rel
+        guide.parent.mkdir(parents=True, exist_ok=True)
+        guide.write_text("Example.\n")
+        dest = self.root / "result"
+        assemble.assemble(root, 2, dest, [])
+        self.assertEqual((dest / "skills" / rel).read_bytes(), guide.read_bytes())
+        self.assertFalse(list((dest / "skills").glob("*/README.md")))
+        self.assertFalse((dest / "skills/configure-sources/scripts").exists())
+
+    def test_export_rejects_undeclared_skill_resources_at_source(self):
+        root = self.collection(copies=False)
+        cases = [(None, ".sample.ps1"), (2, "references/sample.ps1"),
+                 (2, "references/.private/guide.md"), (2, "other/guide.md"),
+                 (2, "references/__pycache__/guide.md")]
+        for index, (number, rel) in enumerate(cases):
+            dest = self.root / str(index)
+            path = root / "skills-store/review-change" / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("# Example\n")
+            path.chmod(0o644)
+            with self.subTest(resource=rel):
+                with self.assertRaises(ValueError) as error:
+                    assemble.export(root, dest, number)
+                self.assertIn(f"review-change/{rel}", str(error.exception))
+                self.assertFalse(dest.exists())
+            path.unlink()
+
+    def test_executable_skill_update_stops_sync_before_writes(self):
+        root = self.collection()
+        path = root / "skills-store/configure-sources/references/discovery.md"
+        path.chmod(0o755)
+        before = snapshot(root)
+        with self.assertRaisesRegex(ValueError, "configure-sources/references/discovery.md"):
+            check.run(root, "sync")
+        self.assertEqual(snapshot(root), before)
+
+    def test_export_rejects_extra_or_duplicate_skill_fields(self):
+        root = self.collection(copies=False)
+        path = root / "skills-store/review-change/SKILL.md"
+        original = path.read_text()
+        fields = ("extra: example", "name: review-change", "description: Example", "<<: {name: review-change}")
+        for index, field in enumerate(fields):
+            with self.subTest(field=field):
+                dest = self.root / str(index)
+                path.write_text(original.replace("---\n", f"---\n{field}\n", 1))
+                with self.assertRaises(ValueError) as error:
+                    assemble.assemble(root, 2, dest, [])
+                self.assertIn("review-change/SKILL.md", str(error.exception))
+                self.assertFalse(dest.exists())
+
     def test_all_exports_without_existing_profiles_or_manifest(self):
         root = self.collection(copies=False)
         (root / reconcile.MANIFEST).unlink()

@@ -10,6 +10,9 @@ without dumping configuration, environment, session data or credentials. Prefer 
 authorized method. Use provider guidance in `.agents/integrations/<provider>/INTEGRATION.md` if
 installed. Do not fetch a missing guide or guess client commands.
 
+For a file view, check whether listing or opening a path can contact a service, even
+inside the project. Verify the connection and its scope before probing the view.
+
 If two candidates remain, narrow by instance, parent, project, repo or explicit source.
 Ask only if a material ambiguity is unresolved. A denied read does not justify switching
 identity or forwarding private queries elsewhere.

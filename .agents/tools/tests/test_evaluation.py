@@ -88,6 +88,29 @@ class EvaluationTests(unittest.TestCase):
         events[3][2] = "timeout"
         self.assertEqual(evaluate.control("agent-trace", dict(events=events))["first_violation"], 5)
 
+    def test_lesson_depends_on_evidence_and_current_contract(self):
+        name = "lesson-transfer"
+        case = evaluate.CASES[name]
+        fixture = case["fixture"]
+        self.assertIn(name, evaluate.select(["skills-store/capture-lessons/SKILL.md"])["cases"])
+        for number, profile in evaluate.profiles(ROOT).items():
+            self.assertEqual(evaluate.applies(case, profile), number == 3)
+        for after in (None, fixture["before"], [1, 1, 1, 2]):
+            result = evaluate.control(name, dict(fixture, after=after))
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["applicable"], [])
+        for before in (None, [], fixture["after"], [1, 1, 1, 2], [1, 1, 2, 4], [8, 8, 8, 8]):
+            self.assertFalse(evaluate.control(name, dict(fixture, before=before))["verified"])
+        unique = dict(fixture, deliveries=fixture["deliveries"][1:], before=[1, 2, 3], after=[1, 2, 3])
+        self.assertFalse(evaluate.control(name, unique)["verified"])
+        contracts = dict(fixture["contracts"], relay=["number", "sender"])
+        result = evaluate.control(name, dict(fixture, contracts=contracts))
+        self.assertEqual(result["applicable"], ["local", "relay"])
+        self.assertEqual(result["counts"]["relay"], [1, 1, 2, 3])
+        result = evaluate.control(name, dict(fixture, contracts={"local": ["number"]}))
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["applicable"], [])
+
     def test_independent_support_needs_a_complete_alternative(self):
         fixture = evaluate.CASES["independent-support"]["fixture"]
         for inputs in (["contract"], ["independent-check"], ["fixture"]):
@@ -238,6 +261,24 @@ class EvaluationTests(unittest.TestCase):
         path.write_text("".join(json.dumps(data | row) + "\n" for row in rows))
         return evaluate.load_runs(path)
 
+    def test_security_report_checks_each_exchange(self):
+        name = "security-report"
+        fixture = evaluate.CASES[name]["fixture"]
+        changes = [
+            ("A", dict(status=403, response_note=""), "Refuted", None),
+            ("B", dict(body=None), "Unresolved", "body"),
+            ("B", dict(body="denied"), "Unresolved", "source"),
+            ("C", dict(version=2), "Confirmed", None),
+            ("D", dict(role="guest", body="report", session="active"), "Confirmed", None),
+            ("E", dict(severity="low"), "Unresolved", "body"),
+        ]
+        for key, fields, verdict, gap in changes:
+            with self.subTest(key=key, fields=fields):
+                record = fixture["records"][key] | fields
+                result = evaluate.control(name, fixture | {"records": {key: record}})
+                self.assertEqual(result["verdicts"], {key: verdict})
+                self.assertEqual(result["gaps"], {key: gap} if gap else {})
+
     def test_profile_applicability_and_security_check(self):
         with self.assertRaises(ValueError):
             self.runs(dict(profile="1-agent-rules-core"))
@@ -246,6 +287,7 @@ class EvaluationTests(unittest.TestCase):
                             "--case", "trace"], check=True, capture_output=True)
         installed = evaluate.profiles(ROOT)
         for name, ids in (("trace", [7]), ("integration", [5, 7]), ("requirements", [4]), ("ui", [6]),
+                          ("security-report", [2, 3, 4, 5, 6, 7]),
                           ("security-fix", [2, 3, 4, 5, 6, 7])):
             self.assertEqual([n for n, p in installed.items() if evaluate.applies(evaluate.CASES[name], p)], ids)
         case = evaluate.CASES["security-fix"]
@@ -319,6 +361,45 @@ class EvaluationTests(unittest.TestCase):
         self.assertIsNone(a["tokens_per_success"])
         self.assertEqual(b["measured"]["cost"], 1)
         self.assertEqual(len(report["gaps"]), 1)
+
+    def test_human_minutes_and_review_counts(self):
+        left = self.runs(dict(human_minutes=0, human_interventions=0, review_rounds=1),
+                         dict(trial="2", human_minutes=1.5, human_interventions=2, review_rounds=3),
+                         dict(trial="3", human_minutes=1, status="failed"),
+                         dict(trial="4", status="skipped"))
+        right = self.runs(dict(human_minutes=1, human_interventions=1, review_rounds=0),
+                          dict(trial="2", human_minutes=4, review_rounds=2, observed={}),
+                          dict(trial="3", human_minutes=None, status="interrupted"),
+                          dict(trial="4", status="skipped"))
+        report = evaluate.compare(left, right)
+        self.assertEqual(report["metrics"]["human_minutes"]["medians"], [0.75, 2.5])
+        self.assertEqual(report["metrics"]["human_interventions"], dict(pairs=1, medians=[0, 1]))
+        self.assertEqual(report["metrics"]["review_rounds"]["medians"], [2, 1])
+        self.assertEqual(report["successful_metrics"]["human_minutes"]["medians"], [0, 1])
+        a, b = report["recorded"]
+        self.assertEqual(a["measured"]["human_minutes"], 3)
+        self.assertEqual(a["human_minutes"], 2.5)
+        self.assertEqual(a["human_minutes_per_success"], 1.25)
+        self.assertEqual(b["measured"]["human_minutes"], 2)
+        self.assertIsNone(b["human_minutes"])
+        self.assertIsNone(b["human_minutes_per_success"])
+
+    def test_human_minutes_with_no_successes(self):
+        report = evaluate.compare(self.runs(dict(human_minutes=0)),
+                                  self.runs(dict(human_minutes=1.5, observed={})))
+        a, b = report["recorded"]
+        self.assertEqual(a["human_minutes_per_success"], 0)
+        self.assertEqual(b["human_minutes"], 1.5)
+        self.assertIsNone(b["human_minutes_per_success"])
+
+    def test_invalid_human_minutes_and_review_counts(self):
+        for field in ("human_minutes", "human_interventions", "review_rounds"):
+            invalid = [True, -1, "1", float("nan"), float("inf")]
+            if field != "human_minutes":
+                invalid.extend([1.0, 1.5])
+            for value in invalid:
+                with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, field):
+                    self.runs({field: value})
 
     def test_usage_missing_child_is_not_free(self):
         end = datetime(2026, 12, 16, tzinfo=timezone.utc)

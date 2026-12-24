@@ -37,6 +37,17 @@ def catalog(root, kind, ids):
     return recipes.membership(specs, kind)
 
 
+def skill_header(path, header):
+    # Inspect the two string pairs before a YAML mapping can merge or overwrite keys.
+    node = yaml.compose(header, Loader=yaml.SafeLoader)
+    if (not isinstance(node, yaml.MappingNode) or node.tag != yaml.SafeLoader.DEFAULT_MAPPING_TAG
+            or len(node.value) != 2
+            or not all(isinstance(item, yaml.ScalarNode) and item.tag == yaml.SafeLoader.DEFAULT_SCALAR_TAG
+                       for pair in node.value for item in pair)):
+        raise ValueError(f"{path}: нужны только строковые поля name и description по одному разу")
+    return {key.value: value.value for key, value in node.value}
+
+
 def fields(path, name):
     if path.is_symlink():
         raise ValueError(f"{path}: нужен локальный файл инструкции")
@@ -44,7 +55,11 @@ def fields(path, name):
     if not lines or lines[0] != "---" or "---" not in lines[1:]:
         raise ValueError(f"{path}: отсутствует заголовок")
     end = lines.index("---", 1)
-    data = yaml.safe_load("\n".join(lines[1:end]))
+    header = "\n".join(lines[1:end])
+    try:
+        data = skill_header(path, header) if path.name == "SKILL.md" else yaml.safe_load(header)
+    except yaml.YAMLError as exc:
+        raise ValueError(f"{path}: неверный YAML в заголовке") from exc
     if (not isinstance(data, dict) or data.get("name") != name
             or not isinstance(data.get("description"), str) or not data["description"].strip()
             or not any(line.strip() for line in lines[end + 1:])):
@@ -124,13 +139,20 @@ def files(folder, source=False):
         if path.is_symlink():
             raise ValueError(f"{path}: ресурс навыка должен быть локальным файлом")
         rel = path.relative_to(folder)
+        if not path.is_file():
+            continue
         if source:
-            if rel.as_posix() == "README.md" or "__pycache__" in rel.parts or rel.suffix in (".pyc", ".pyo"):
+            if rel.as_posix() == "README.md" or rel.suffix in (".pyc", ".pyo"):
                 continue
-            if folder.name == "configure-sources" and rel.as_posix() != "SKILL.md" and rel.parts[0] != "references":
+            if folder.name == "configure-sources" and rel.parts[0] == "scripts" and rel.suffix == ".py":
                 continue
-        if path.is_file():
-            result[rel] = path.read_bytes()
+            reference = (rel.parts[0] == "references" and rel.suffix == ".md" and "__pycache__" not in rel.parts
+                         and not any(part.startswith(".") for part in rel.parts))
+            if rel.as_posix() != "SKILL.md" and not reference:
+                raise ValueError(f"{path}: незаявленный ресурс навыка")
+            if path.stat().st_mode & 0o111:
+                raise ValueError(f"{path}: исполняемый файл навыка")
+        result[rel] = path.read_bytes()
     return result
 
 

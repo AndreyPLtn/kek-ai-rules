@@ -1,7 +1,7 @@
 number = 3
 title = "Лаборатория оркестрации"
 purpose = "Ограниченные исследования и пилоты управления исполнителями."
-difference = "Общий профиль, проект оркестратора и экспериментальная роль Reviewer для отдельного пилота."
+difference = "Общий профиль, проект оркестратора, экспериментальная роль Reviewer и проверка переноса опыта между задачами."
 
 threads = 3
 workflow = "standard"
@@ -10,7 +10,7 @@ roles = ["architect", "developer", "reviewer", "tester"]
 skills = [
   "configure-sources", "diagnose-bug", "review-change", "security-review",
   "address-review", "task-handoff", "research-code", "reuse-first",
-  "maintain-docs",
+  "maintain-docs", "capture-lessons",
 ]
 rules = []
 docs = ["examples/local-pilot.md", "orchestration-analysis.md"]
@@ -22,7 +22,7 @@ matrix = [
 ]
 evals = [
   "observation", "protocol", "report", "report-guidance", "iteration",
-  "process", "offline", "bias", "environment",
+  "process", "offline", "bias", "lessons", "environment", "source-pilot",
   "evidence", "feedback", "recovery", "hints",
   "sources", "trust", "refactoring", "traces",
   "reuse", "direct", "review", "review-pilot",

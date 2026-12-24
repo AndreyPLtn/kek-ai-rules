@@ -1,5 +1,6 @@
 address-review = "Assess or address existing review comments, including a request for draft replies"
 analyze-requirements = "Ambiguity affecting acceptance, or a request to draft or review acceptance criteria for a material requirement"
+capture-lessons = "Requested lessons from a completed change to prevent recurrence on future tasks, beyond a summary or handoff"
 configure-sources = "Set up, replace or troubleshoot project source access or mappings"
 cross-service-analysis = "Trace a request, event or impact across independently versioned repositories"
 design-system = "Shared tokens/themes/variants"

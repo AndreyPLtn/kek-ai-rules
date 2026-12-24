@@ -8,7 +8,7 @@
 | [0 — Reference](0-agent-rules-reference/README.md) | Изучение, сравнение, сопровождение | Справочник и источники, не устанавливаемые инструкции |
 | [1 — Core](1-agent-rules-core/AGENTS_README.md) | Понятные локальные задачи | Короткий workflow, 3 навыка, работа напрямую по умолчанию |
 | [2 — General](2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | 9 общих навыков, базовый профиль для специализаций |
-| [3 — Orchestration Lab](3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | 9 навыков, 4 роли, включая экспериментального Reviewer |
+| [3 — Orchestration Lab](3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | 10 навыков, включая [capture-lessons](skills-store/capture-lessons/README.md), 4 роли с экспериментальным Reviewer |
 | [4 — Requirements](4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | General плюс System Analyst, 10 навыков |
 | [5 — Fullstack Team](5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | 7 ролей, lead/leaf, интеграционные обязанности, 10 навыков |
 | [6 — Frontend](6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, 15 навыков, визуальная и браузерная проверка |

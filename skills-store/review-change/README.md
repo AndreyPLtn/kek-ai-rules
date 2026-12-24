@@ -20,5 +20,7 @@
 [security-review](../security-review/README.md). При изменении границ модулей действуют
 [правила проекта на примере General](../../2-agent-rules-general/.agents/cohesion-coupling.md).
 Предложенные изменения правил ревью оцениваются по доверенной версии.
+Для [внешнего навыка](references/review-dimensions.md#external-skills) агент сверяет издателя
+и весь пакет с проверенной версией. Установка и запуск в ревью не входят.
 
 [Инструкция для агента](SKILL.md)

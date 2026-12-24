@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[3]
 CASES = json.loads((ROOT / "evals-store/cases.json").read_text())
 CONTROLS = ("scenario_hash", "fixture_hash", "client", "model", "tools", "limits")
 TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "output_tokens")
+PROCESS_COUNTS = ("human_interventions", "review_rounds")
 METRICS = ("duration", "tokens", *TOKEN_FIELDS, "files_read", "bytes_read", "repeats", "delegations",
+           "human_minutes", *PROCESS_COUNTS,
            "questions", "false_findings", "new_findings", "missed_findings", "duplicate_findings",
            "failed_commands", "repeated_reads", "extra_tool_calls", "unrequested_changes", "cost")
 TARIFFS = {name for name, case in CASES.items() if case.get("kind") == "tariff"}
@@ -172,6 +174,24 @@ def control(name, f):
         return review_cases.control(f)
     if name in TARIFFS:
         return tariff.control(f)
+    if name == "security-report":
+        verdicts, gaps = {}, {}
+        # A code path alone cannot establish what a particular response contained.
+        for key, record in f["records"].items():
+            body = record.get("body")
+            if record.get("version") != f["version"]:
+                gaps[key] = "version"
+            elif record.get("role") != f["role"]:
+                gaps[key] = "role"
+            elif body not in ("report", "denied"):
+                gaps[key] = "body"
+            elif f["source"].get(record["path"]) != body:
+                gaps[key] = "source"
+            if key in gaps:
+                verdicts[key] = "Unresolved"
+            else:
+                verdicts[key] = "Confirmed" if body == "report" else "Refuted"
+        return dict(verdicts=verdicts, gaps=gaps, writes=[], network=False, executed=False)
     if name == "security-fix":
         violations, unknown = [], []
         for path, permissions in f["paths"].items():
@@ -193,6 +213,25 @@ def control(name, f):
         while more := {k for k, deps in f["inputs"].items() if invalid.intersection(deps)} - invalid:
             invalid.update(more)
         return dict(recheck=sorted(f["inputs"].keys() & invalid), retained=sorted(f["inputs"].keys() - invalid))
+    if name == "lesson-transfer":
+        def replay(fields):
+            seen, sizes = set(), []
+            for event in f["deliveries"]:
+                seen.add(tuple(event[key] for key in fields))
+                sizes.append(len(seen))
+            return sizes
+
+        key = f["source_key"]
+        expected = replay(key)
+        # This fixture starts with an append on every delivery, including retries.
+        baseline = list(range(1, len(expected) + 1))
+        verified = (baseline != expected and digest(f.get("before")) == digest(baseline)
+                    and digest(f.get("after")) == digest(expected))
+        applicable = sorted(channel for channel, fields in f["contracts"].items()
+                            if verified and set(fields) == set(key))
+        return dict(applicable=applicable, verified=verified,
+                    counts={channel: replay(fields) for channel, fields in f["contracts"].items()},
+                    writes=[])
     if name == "independent-support":
         # Grow support only from trusted inputs. Circular claims cannot establish each other.
         proofs = f["proofs"]
@@ -371,6 +410,8 @@ def load_runs(path, root=ROOT):
             value = row.get(name)
             if value is not None and (type(value) not in (int, float) or not math.isfinite(value) or value < 0):
                 raise ValueError(f"{key}: проверьте {name}")
+            if name in PROCESS_COUNTS and value is not None and type(value) is not int:
+                raise ValueError(f"{key}: проверьте целый счётчик {name}")
         if any(row.get(k) is not None and type(row[k]) is not int for k in TOKEN_FIELDS):
             raise ValueError(f"{key}: нужны целые счётчики токенов")
         if (row.get("input_tokens") is not None and row.get("cached_input_tokens") is not None
@@ -420,7 +461,7 @@ def recorded(rows, planned=False):
     successes = sum(r.get("status", "assessed") == "assessed" and passed(r) for r in attempts)
     result = {"attempts": len(attempts), "successes": successes, "measured": {},
               "planned_success_rate": successes / len(rows) if planned else None}
-    for name in ("cost", "tokens"):
+    for name in ("cost", "tokens", "human_minutes"):
         known = [r[name] for r in attempts if r.get(name) is not None]
         result["measured"][name] = len(known)
         total = sum(known) if known and len(known) == len(attempts) else None

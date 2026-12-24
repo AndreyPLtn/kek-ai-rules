@@ -10,6 +10,22 @@ comparison point and stopping condition before a pilot. Use existing client capa
 actual recovery/cancellation behavior before building a custom runtime. The optional
 [local pilot](../dev_doc/examples/local-pilot.md) uses synthetic inputs and a local test double.
 
+## Transfer between tasks
+
+For a requested retrospective on a completed change, use [capture-lessons](../skills/capture-lessons/SKILL.md).
+In a transfer experiment, keep the next task and its contract fixed. Vary only the verified
+recommendation. Check for both recurrence and overgeneralization. Track human effort across
+attempts separately from elapsed time. Ordinary completion requires no retrospective.
+
+## Verification in a local pilot
+
+On a failed staging check, preserve the input, version, expected and actual behavior.
+Follow [conflict handling](verification/conflicts.md). Return a reproduced product defect
+to the Developer, a faulty check to its owner and a missing prerequisite to the environment
+owner. Route unresolved or new requirements to the decision owner. A failure alone cannot
+revise the contract. Recheck affected criteria after a correction. Stop at the pilot limit
+or when no supported next step remains. A pilot grants no deployment permissions.
+
 ## Independent review pilot
 
 Only for an authorized review experiment, compare Developer self-check, Developer with a

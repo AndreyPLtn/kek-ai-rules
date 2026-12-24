@@ -40,6 +40,10 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(expected["incremental"], {"review-change"})
             self.assertEqual(expected["recheck"], {"review-change"})
             self.assertEqual(expected["describe"], set())
+            self.assertEqual("lessons" in expected, n == 3)
+            if n == 3:
+                self.assertEqual(expected["lessons"], {"capture-lessons"})
+                self.assertEqual(expected["fix-summary"], set())
             self.assertEqual(expected["paths"], {"review-change"})
             self.assertEqual("messages" in expected, n in (5, 7))
             if n in (5, 7):

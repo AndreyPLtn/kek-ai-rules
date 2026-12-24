@@ -12,7 +12,7 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 - Read [source selection](sources.md) for external evidence, source choices or conflicting claims.
   Skip registry discovery for self-contained local work.
 - Read the [Lab profile](profile.md) for orchestration research or an authorized experiment.
-  Load the [Reviewer](roles/reviewer.md) only for the independent review pilot.
+  Load the [Reviewer](roles/reviewer.md) only for independent review in an authorized Lab pilot.
 
 | Task | Skill |
 | --- | --- |
@@ -25,6 +25,7 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 | Trace calls, resolve unclear ownership or assess change impact | [research-code](skills/research-code/SKILL.md) |
 | Choose reuse, extension or extraction for shared behavior, or select a dependency or adapter | [reuse-first](skills/reuse-first/SKILL.md) |
 | Audit or change documentation, reconcile affected guidance, or generate requested architecture views | [maintain-docs](skills/maintain-docs/SKILL.md) |
+| Requested lessons from a completed change to prevent recurrence on future tasks, beyond a summary or handoff | [capture-lessons](skills/capture-lessons/SKILL.md) |
 
 Keep checkpoints only when useful and authorized. Reserve [setup](../dev_doc/setup.md) and
 [AGENTS_README](../AGENTS_README.md) for bundle maintenance. Do not read sibling profiles.

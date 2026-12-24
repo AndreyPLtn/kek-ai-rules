@@ -5,7 +5,7 @@
 
 - [1 — core](../1-agent-rules-core/AGENTS_README.md) — навыки 3, роли 3, адаптеры Codex 3
 - [2 — general](../2-agent-rules-general/AGENTS_README.md) — навыки 9, роли 3, адаптеры Codex 3
-- [3 — orchestration-lab](../3-agent-rules-orchestration-lab/AGENTS_README.md) — навыки 9, роли 4, адаптеры Codex 4
+- [3 — orchestration-lab](../3-agent-rules-orchestration-lab/AGENTS_README.md) — навыки 10, роли 4, адаптеры Codex 4
 - [4 — requirements](../4-agent-rules-requirements/AGENTS_README.md) — навыки 10, роли 4, адаптеры Codex 4
 - [5 — fullstack-team](../5-agent-rules-fullstack-team/AGENTS_README.md) — навыки 10, роли 7, адаптеры Codex 7
 - [6 — frontend](../6-agent-rules-frontend/AGENTS_README.md) — навыки 15, роли 4, адаптеры Codex 4
@@ -17,6 +17,7 @@
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | [address-review](../skills-store/address-review/README.md) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [analyze-requirements](../skills-store/analyze-requirements/README.md) | — | — | — | ✓ | — | — | — |
+| [capture-lessons](../skills-store/capture-lessons/README.md) | — | — | ✓ | — | — | — | — |
 | [configure-sources](../skills-store/configure-sources/README.md) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [cross-service-analysis](../skills-store/cross-service-analysis/README.md) | — | — | — | — | — | — | ✓ |
 | [design-system](../skills-store/design-system/README.md) | — | — | — | — | — | ✓ | — |

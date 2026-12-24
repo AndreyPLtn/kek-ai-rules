@@ -18,7 +18,10 @@ values, errors, permissions, pagination, ordering, retries or compatibility. A s
 not establish behavioral agreement. Do not invent missing domain rules.
 
 For HTTP failures, compare the status and public error body with the contract and the client's
-actual handling. For changes to message delivery, routing or handlers, follow
+actual handling. For supplied HTTP captures use only pre-sanitized excerpts. Match the
+request and response to the same operation and effective role. Check for redirects or
+session loss before interpreting the result. Do not replay captured requests.
+For changes to message delivery, routing or handlers, follow
 [message contracts](references/message-contracts.md).
 
 Separate the declared contract, generated snapshot or fixture, actual producer and consumer code,
