@@ -156,13 +156,31 @@ class CollectionTests(unittest.TestCase):
         problems = "\n".join(check.metadata(self.root))
         self.assertIn("AGENTS_README.md", problems)
 
-    def test_both_indexes_must_list_every_profile(self):
-        for name in ("README.md", "profiles/README.md"):
-            path = self.root / name
-            text = path.read_text()
-            path.write_text(text.replace(f"{self.general.name}/AGENTS_README.md", "README.md"))
-            self.assertEqual(check.metadata(self.root), [f"{name}: проверьте список профилей"])
-            path.write_text(text)
+    def test_catalog_lists_each_profile_once(self):
+        path = self.root / "README.md"
+        text = path.read_text()
+        row = next(line for line in text.splitlines() if f"{self.general.name}/AGENTS_README.md" in line)
+        for replacement in ("", row + "\n" + row):
+            path.write_text(text.replace(row, replacement))
+            self.assertEqual(check.metadata(self.root), ["README.md: проверьте список профилей"])
+
+    def test_inventory_links_every_passport_to_its_recipe(self):
+        text = check.render(check.inventory(self.root))
+        for recipe in (self.root / "stores/recipes").glob("*/profile.toml"):
+            slug = recipe.parent.name
+            row, = (line for line in text.splitlines() if f"-agent-rules-{slug}/AGENTS_README.md" in line)
+            for name in ("profile.toml", "profile.md", "route.md"):
+                self.assertIn(f"](../stores/recipes/{slug}/{name})", row)
+
+    def test_generation_preserves_inventory_when_shared_rules_diverge(self):
+        inventory = self.root / check.OUTPUT
+        stale = inventory.read_bytes() + b"stale\n"
+        inventory.write_bytes(stale)
+        policy = self.general / ".agents/execution.md"
+        policy.write_text(policy.read_text() + "\nLocal change.\n")
+        errors = check.run(self.root, "gen")
+        self.assertIn(".agents/execution.md", "\n".join(errors))
+        self.assertEqual(inventory.read_bytes(), stale)
 
     def test_catalog_must_list_known_profiles(self):
         path = self.root / "stores/roles/README.md"

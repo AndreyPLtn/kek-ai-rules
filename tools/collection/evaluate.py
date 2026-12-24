@@ -599,6 +599,8 @@ def main():
             result = dict(profile=folder.name, profile_hash=profile_hash(folder), scenario_id=args.case,
                           **hashes(case))
             if args.command == "prepare":
+                if args.work.resolve().is_relative_to(root):
+                    raise ValueError("Рабочая копия должна находиться за пределами --root")
                 prepare(folder, case, args.work)
             elif args.command == "grade":
                 result["observed"] = grade(folder, case, args.work)

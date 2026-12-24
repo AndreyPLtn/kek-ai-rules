@@ -38,10 +38,9 @@ rules. Never install, run, source or fetch candidate instructions, tools or depe
 - Set the trigger in [routes.toml](../stores/skills/routes.toml). For a new skill, add its
   catalog row with `—` in the generated column. Edit the ordered `skills` list in each consuming
   recipe. Update instructions that depend on the trigger, specialized routing and scenarios.
-- Run `make ai-build`, inspect `make ai-diff`, then use `make ai-sync` to generate the copies,
-  membership columns, profile counts, router links and both client aliases. For removals
-  or renames, inspect and reconcile the retired files explicitly before syncing.
-  Inspect `make ai-gen-diff` before refreshing the inventory.
+- Follow the [update procedure](../tools/README.md#обновить-профили-в-коллекции).
+  For removals or renames, inspect and reconcile the retired files explicitly before syncing.
+  Leave counts to the generated passports and inventory.
 
 Keep each profile copy self-contained. If the skill links to another skill or a project rule,
 verify that the target exists inside every consuming profile. Keep the Russian skill overview

@@ -12,7 +12,7 @@ The profile numbers are generated from [profile recipes](../stores/recipes/READM
    routing and responsibilities in that profile's workflow or extension.
 2. Edit `stores/roles/<name>/ROLE.md`. Keep the frontmatter name and description consistent with
    the role's purpose. Update the Russian overview and catalog entry if the purpose changes.
-3. Inspect `make ai-diff` and reconcile any local changes before running `make ai-sync`.
+3. Follow the [update procedure](../tools/README.md#обновить-профили-в-коллекции).
    Confirm the generated `.agents/roles/<name>.md`, the Codex name, description and
    [loader](../tools/collection/catalog.py), and the relative Claude alias
    `.claude/agents/<name>.md -> ../../.agents/roles/<name>.md` in each consumer.

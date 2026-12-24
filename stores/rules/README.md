@@ -15,5 +15,6 @@
 Для нового обязательного файла дополни список `BASE` в [сборщике](../../tools/collection/assemble.py).
 Для выборочного подключения укажи путь из `extensions/` в `rules` нужных профилей.
 
-В `router.md` подставляются условие из `route.md` профиля и строки из [условий навыков](../skills/routes.toml).
+В `router.md` подставляются условие из `route.md` профиля и [условия навыков](../skills/routes.toml)
+с учётом порядка и уточнений из [рецепта](../recipes/README.md#что-менять-в-profiletoml).
 Ссылки проверяются в готовой поставке. Посмотреть результат можно в [General](../../profiles/2-agent-rules-general/.agents/README.md).

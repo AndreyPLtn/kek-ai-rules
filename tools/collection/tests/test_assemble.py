@@ -198,6 +198,7 @@ class AssemblyTests(unittest.TestCase):
 
     def test_readme_columns_follow_recipe_without_overwriting_descriptions(self):
         root = self.collection()
+        shutil.copyfile(ROOT / "README.md", root / "README.md")
         path = root / "stores/recipes/general/profile.toml"
         path.write_text(path.read_text().replace('"maintain-docs",', '"maintain-docs", "verify-integration",'))
         index = root / "stores/skills/README.md"
@@ -207,7 +208,11 @@ class AssemblyTests(unittest.TestCase):
         self.assertIn("Проверить общий", index.read_text())
         self.assertIn("| 2, 5, 7 |", index.read_text())
         self.assertFalse(check.run(root, "check-skills"))
-        self.assertTrue((catalog.profiles(root)[2] / ".agents/skills/verify-integration").is_symlink())
+        general = catalog.profiles(root)[2]
+        self.assertTrue((general / ".agents/skills/verify-integration").is_symlink())
+        self.assertFalse(check.metadata(root))
+        count = len(recipes.load(root)[2]["skills"])
+        self.assertIn(f"{general.name}/AGENTS_README.md) | {count} |", check.render(check.inventory(root)))
 
     def test_previous_layout_preserves_conflicts_and_migrates_on_sync(self):
         root = self.collection()

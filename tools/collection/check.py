@@ -171,10 +171,16 @@ def inventory(root):
 def render(data):
     lines = ["<!-- make ai-gen -->", "# Состав переносимых профилей", "",
              "Проверка из корня коллекции — `make ai-gen-check`. Полный состав адаптеров и ресурсов "
-             "доступен через `make -s ai-inventory JSON=1`.", ""]
+             "доступен через `make -s ai-inventory JSON=1`.", "",
+             "| Паспорт | Навыки | Роли | Адаптеры Codex | Рецепт | Специализация | Условие подключения |",
+             "| --- | ---: | ---: | ---: | --- | --- | --- |"]
     for number, row in data.items():
-        lines.append(f"- [{number} — {row['profile'].split('-rules-')[1]}](../{layout.PROFILES}/{row['profile']}/AGENTS_README.md)"
-                     f" — навыки {len(row['skills'])}, роли {len(row['roles'])}, адаптеры Codex {len(row['adapters'])}")
+        slug = row["profile"].removeprefix(f"{number}-agent-rules-")
+        passport = f"../{layout.PROFILES}/{row['profile']}/AGENTS_README.md"
+        recipe = f"../{layout.STORES}/recipes/{slug}"
+        lines.append(f"| [{number} — {slug}]({passport}) | {len(row['skills'])} | {len(row['roles'])} "
+                     f"| {len(row['adapters'])} | [TOML]({recipe}/profile.toml) "
+                     f"| [profile.md]({recipe}/profile.md) | [route.md]({recipe}/route.md) |")
     for kind, title in (("skills", "Навыки"), ("roles", "Роли")):
         lines.extend(["", f"## {title}", "", "| Источник | " + " | ".join(data) + " |",
                       "| --- |" + " :---: |" * len(data)])
@@ -192,24 +198,16 @@ def render(data):
 def metadata(root):
     errors = []
     ps = profiles(root)
-    overview = (root / "README.md").read_text()
-    index = layout.PROFILES / "README.md"
-    for path, prefix, text in (("README.md", f"{layout.PROFILES}/", overview),
-                               (index, "", (root / index).read_text())):
-        listed = re.findall(rf"\]\({prefix}(\d+-agent-rules-[\w-]+)/AGENTS_README\.md\)", text)
-        if sorted(listed) != sorted(p.name for p in ps.values()):
-            errors.append(f"{path}: проверьте список профилей")
+    overview = markup(root / "README.md")
+    listed = re.findall(rf"\]\({layout.PROFILES}/(\d+-agent-rules-[\w-]+)/AGENTS_README\.md\)", overview)
+    if sorted(listed) != sorted(p.name for p in ps.values()):
+        errors.append("README.md: проверьте список профилей")
     for p in ps.values():
         expected = [len(list((p / "skills").iterdir())), len(list((p / ".agents/roles").glob("*.md")))]
         passport = (p / "AGENTS_README.md").read_text()
         match = re.search(r"\| Состав \| (\d+) навы\w*, (\d+) рол", passport)
         if not match or list(map(int, match.groups())) != expected:
             errors.append(f"{p.name}/AGENTS_README.md: проверьте числа навыков и ролей {expected}")
-        for line in overview.splitlines():
-            if f"]({layout.PROFILES}/{p.name}/AGENTS_README.md)" in line:
-                for value, word in re.findall(r"(\d+) (?:общих )?(навы|рол)", line):
-                    if int(value) != expected[int(word == "рол")]:
-                        errors.append(f"README.md: устаревшие числа у {p.name}")
     return errors
 
 
@@ -237,7 +235,7 @@ def generated(root, action):
 
 
 def run(root, action, as_json=False):
-    if action in ("sync", "audit", "check", "diff", "check-portability"):
+    if action in ("sync", "audit", "check", "diff", "check-portability", "gen"):
         import reconcile
         differences = reconcile.run(root, action)
         if action in ("sync", "audit") or differences:

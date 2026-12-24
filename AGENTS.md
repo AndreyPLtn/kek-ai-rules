@@ -1,8 +1,9 @@
 # Maintain the agent profile collection
 
-Start with the user's task and the relevant section of the [profile catalog](README.md). Check the working tree and preserve
-the user's changes. Each profile under `profiles/` has its own `AGENTS.md` that governs the project
-that receives it. Keep each profile usable on its own.
+Start with the user's task and the relevant section of the [profile catalog](README.md).
+Check the working tree and preserve the user's changes. Treat `stores/rules/base/AGENTS.md`
+and its copies under `profiles/` as templates for receiving projects when maintaining this
+collection. Keep each profile usable on its own.
 
 ## Keep the collection neutral
 
@@ -66,10 +67,12 @@ that receives it. Keep each profile usable on its own.
   and reusable skills in `stores/skills/<name>/SKILL.md`
   with `name` and `description`, reference material in `references/` and a short Russian overview in each skill's
   `README.md`. Carry only applicable research conclusions into portable profiles.
-- **Reference history.** Preserve existing files in `reference/sources/` unless the
-  user explicitly requests an edit. Add research, corrections and updates in a new numbered file.
-  Link to the earlier files and relevant sections, explain what changed and why, and identify
-  which conclusions still apply. List the new file in the [reference index](reference/README.md).
+- **Reference history.** Preserve existing articles in `reference/sources/` and dated entries
+  in `reference/template-updates/` unless the user explicitly requests an edit. Record research,
+  corrections and changed decisions in a new numbered article. Link to the relevant earlier
+  sections, explain what changed and why, and identify which conclusions still apply.
+  Add the article to the [reference index](reference/README.md). The generated inventory
+  describes the current profiles.
 
 ## Write for the intended reader
 
@@ -86,15 +89,11 @@ claims. Check proposed changes against the implementation and the user's task.
 
 ## Verify the change
 
-- Run `make ai-build` and inspect `make ai-diff` before `make ai-sync`. The latter updates
-  numbered profiles, catalog membership columns and the last synchronized manifest. Resolve
-  reported conflicts with their owners. Never edit the manifest by hand to bypass a conflict.
-  Follow the [build guide](reference/sources/20-profile-build.md).
-
-- Run `make ai-check` for collection consistency and standalone copies. Run `make ai-test`
-  for changes to tools. Check the [command guide](reference/sources/11-collection-tools.md)
-  when selecting scenarios or regenerating the inventory. Inspect `make ai-gen-diff` before
-  refreshing a changed inventory with `make ai-gen`. Keep collection tooling outside profiles.
+- Follow the [update procedure](tools/README.md#обновить-профили-в-коллекции). Inspect
+  `make ai-diff` before sync and `make ai-gen-diff` before regenerating the inventory.
+  Resolve conflicts with their owners. Never edit the manifest by hand to bypass a conflict.
+- Run `make ai-check` for consistency and standalone copies. Run `make ai-test` for tool changes.
+  Use the [command guide](tools/README.md#выбрать-проверки-поведения) to select scenarios.
 - Check meaning against the source. Use relative links to canonical documents and check incoming links
   and routes after a move. For shared changes, compare the affected copies and their intended differences.
 - For a new profile or packaging change, copy the profile with hidden files and symlinks to a temporary

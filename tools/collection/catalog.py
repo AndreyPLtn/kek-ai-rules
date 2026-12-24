@@ -98,10 +98,11 @@ def check_paths(root):
 def copy_for_evaluation(profile, work):
     """Keep local evaluation criteria outside the participant's workspace."""
     check_paths(profile)
-    # A full collection has profiles/ above the packages. An external export may be flat.
-    base = profile.parent
-    boundary = base.parent if base.name == paths.PROFILES.name else base
-    if work.resolve().is_relative_to(boundary.resolve()):
+    # A flat export may have any name. Only a collection has a sibling recipe manifest.
+    base = profile.parent.resolve()
+    boundary = base.parent if (base.parent / paths.MANIFEST).is_file() else base
+    target = work.resolve()
+    if target.is_relative_to(paths.ROOT) or target.is_relative_to(boundary):
         raise ValueError("Выберите новый каталог вне коллекции")
 
     def exclude(folder, _names):

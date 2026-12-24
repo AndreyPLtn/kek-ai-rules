@@ -1,6 +1,6 @@
 # Исходники профилей
 
-Для установки выбери [готовый профиль](../profiles/README.md). Для изменения его состава
+Для установки [выбери профиль](../README.md#выбор-профиля). Для изменения его состава
 открой [рецепт](recipes/README.md) в `recipes/<имя>/profile.toml`. Он задаёт порядок
 навыков, список ролей, вариант процесса и дополнения к правилам и документации.
 Например, [рецепт General](recipes/general/profile.toml) определяет состав
@@ -14,7 +14,7 @@
 | --- | --- |
 | `AGENTS.md`, `CLAUDE.md`, `Makefile` | Одноимённые файлы в [rules/base/](rules/base/) |
 | `.agents/profile.md` | `profile.md` в папке [рецепта](recipes/README.md) |
-| `.agents/README.md` | [Шаблон навигации](rules/router.md), `route.md` рецепта и [условия выбора навыков](skills/routes.toml) |
+| `.agents/README.md` | [Шаблон навигации](rules/router.md), `route.md` рецепта и [общие условия навыков](skills/routes.toml). Порядок задаёт `skills` в `profile.toml`, уточнения для одного профиля — [`route_suffix`](recipes/multi-repo/profile.toml) |
 | `.agents/workflow.md` | [Короткий](rules/workflows/core.md) или [обычный](rules/workflows/standard.md) процесс по полю `workflow` |
 | Другие правила в `.agents/` | [Общие правила](rules/README.md) из `rules/base/` и выбранные в рецепте дополнения из `rules/extensions/` |
 | `.agents/roles/<роль>.md`, адаптеры в `.claude/agents/` и `.codex/agents/` | [Роли](roles/README.md) в `roles/<роль>/ROLE.md` |
@@ -27,11 +27,5 @@
 
 ## Проверка и синхронизация
 
-Из корня коллекции запусти `make ai-audit` перед правкой. После изменения исходника
-выполни `make ai-build` и проверь `make ai-diff` у всех затронутых профилей.
-Если отличия ожидаемы, выполни `make ai-sync`. При конфликте сохрани местные изменения
-и следуй [порядку сверки](../reference/sources/20-profile-build.md#если-синхронизация-остановилась).
-
-Проверь матрицу через `make ai-gen-diff`, при необходимости обнови её командой `make ai-gen`.
-Заверши проверку командой `make ai-check`. Для изменений [инструментов](../tools/README.md)
-дополнительно запусти `make ai-test`.
+Перед правкой сверь локальные изменения, затем следуй
+[порядку обновления профилей](../tools/README.md#обновить-профили-в-коллекции).

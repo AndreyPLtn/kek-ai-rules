@@ -1,20 +1,13 @@
 # Состав профилей
 
-[Схема сборки](../../README.md#целевая-архитектура) · [Все команды и защита правок](../../reference/sources/20-profile-build.md) · [Создание профиля](../../.agents/create-profile.md)
+[Схема сборки](../../README.md#целевая-архитектура) · [Обновление профилей](../../tools/README.md#обновить-профили-в-коллекции) · [Создание профиля](../../.agents/create-profile.md)
 
 В каждой папке `profile.toml` задаёт состав, `profile.md` описывает специализацию агента,
 а `route.md` объясняет, когда её читать. Имя результата образуется из номера и имени папки.
 Списки явные. Добавление навыка в General не меняет другие профили само по себе.
 
-| Профиль | Состав | Специализация | Условие подключения |
-| --- | --- | --- | --- |
-| 1 · Core | [TOML](core/profile.toml) | [Короткий процесс](core/profile.md) | [При настройке](core/route.md) |
-| 2 · General | [TOML](general/profile.toml) | [Общая инженерная работа](general/profile.md) | [При выборе профиля](general/route.md) |
-| 3 · Orchestration Lab | [TOML](orchestration-lab/profile.toml) | [Исследование оркестрации](orchestration-lab/profile.md) | [Для эксперимента](orchestration-lab/route.md) |
-| 4 · Requirements | [TOML](requirements/profile.toml) | [Требования](requirements/profile.md) | [При неоднозначности](requirements/route.md) |
-| 5 · Fullstack Team | [TOML](fullstack-team/profile.toml) | [Работа команды](fullstack-team/profile.md) | [При разделении работы](fullstack-team/route.md) |
-| 6 · Frontend | [TOML](frontend/profile.toml) | [Интерфейс](frontend/profile.md) | [Для UI](frontend/route.md) |
-| 7 · Multi-repo | [TOML](multi-repo/profile.toml) | [Независимые репозитории](multi-repo/profile.md) | [При переходе границ](multi-repo/route.md) |
+В [матрице состава](../../reference/inventory.generated.md) у каждого профиля есть ссылки
+на паспорт, рецепт, специализацию и условие её подключения.
 
 ## Что менять в profile.toml
 
@@ -32,7 +25,6 @@
 Для примера сравни [состав Frontend](frontend/profile.toml) с [его паспортом](../../profiles/6-agent-rules-frontend/AGENTS_README.md).
 Пути в Markdown специализаций рассчитаны на собранные файлы внутри проекта.
 
-После правки проверь `make ai-build` и `make ai-diff`. Команда `make ai-sync` обновит поставки,
-колонки профилей в каталогах ролей и навыков и [снимок последней синхронизации](manifest.json).
-Снимок помогает обнаружить локальную правку перед заменой. Он содержит SHA-256 обычных файлов,
-цели ссылок и значения генерируемых колонок. Редактировать снимок вручную опасно.
+[Снимок последней синхронизации](manifest.json) помогает обнаружить локальную правку перед заменой.
+Он содержит SHA-256 обычных файлов, цели ссылок и значения генерируемых колонок.
+Редактировать снимок вручную опасно.

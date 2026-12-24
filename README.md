@@ -5,22 +5,24 @@
 
 | Раздел | Когда открывать |
 | --- | --- |
-| [profiles/](profiles/README.md) | Выбрать готовый профиль и перенести его в проект |
+| [profiles/](profiles/README.md) | Перенести профиль в проект или совместить специализации |
 | [stores/](stores/README.md) | Найти исходник файла, изменить правила или состав профиля |
 | [tools/](tools/README.md) | Собрать, проверить и синхронизировать профили |
-| [reference/](reference/README.md) | Сравнить состав, изучить решения и историю обновлений |
+| [reference/](reference/README.md) | Сравнить состав, проследить изменения решений и причины пересмотра |
 
 ## Выбор профиля
 
 | Профиль | Когда выбрать | Отличие |
 | --- | --- | --- |
-| [1 — Core](profiles/1-agent-rules-core/AGENTS_README.md) | Понятные локальные задачи | Короткий workflow, 3 навыка, работа напрямую по умолчанию |
-| [2 — General](profiles/2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | 9 общих навыков, базовый профиль для специализаций |
-| [3 — Orchestration Lab](profiles/3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | 10 навыков, включая [capture-lessons](stores/skills/capture-lessons/README.md), 4 роли с экспериментальным Reviewer |
-| [4 — Requirements](profiles/4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | General плюс System Analyst, 10 навыков |
-| [5 — Fullstack Team](profiles/5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | 7 ролей, lead/leaf, интеграционные обязанности, 10 навыков |
-| [6 — Frontend](profiles/6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, 15 навыков, визуальная и браузерная проверка |
-| [7 — Multi-repo](profiles/7-agent-rules-multi-repo/AGENTS_README.md) | Несколько самостоятельных репозиториев и релизов | 11 навыков, 3 роли, карта сервисов и проверка совместимости версий |
+| [1 — Core](profiles/1-agent-rules-core/AGENTS_README.md) | Понятные локальные задачи | Короткий процесс работы и базовые проверки |
+| [2 — General](profiles/2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | Базовый профиль для специализаций |
+| [3 — Orchestration Lab](profiles/3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | Экспериментальная роль Reviewer и [перенос опыта между задачами](stores/skills/capture-lessons/README.md) |
+| [4 — Requirements](profiles/4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | System Analyst уточняет требования и критерии приёмки |
+| [5 — Fullstack Team](profiles/5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | Ведущий разработчик, разделение работы и общая проверка интеграции |
+| [6 — Frontend](profiles/6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, визуальная проверка и проверка в браузере |
+| [7 — Multi-repo](profiles/7-agent-rules-multi-repo/AGENTS_README.md) | Несколько самостоятельных репозиториев и релизов | Карта сервисов и проверка совместимости версий |
+
+Сравни роли и навыки профилей в [матрице состава](reference/inventory.generated.md).
 
 ## Перенос
 
@@ -48,17 +50,9 @@ flowchart LR
 
 ## Сборка из каталогов
 
-Для экспорта General с двумя подключениями выполни в корне коллекции следующие команды.
-Нужны Make, Python 3.11+, PyYAML и поддержка символьных ссылок.
-
-```sh
-EXPORT=$(mktemp -d)
-make ai-assemble PROFILE=2 OUT="$EXPORT/project" INTEGRATIONS=gitlab,jira
-```
-
-Без `INTEGRATIONS` инструкции провайдеров пропускаются. Для всех профилей используй
-`make ai-build OUT="$EXPORT/all"`. Укажи новый путь вне коллекции. Изменения, сделанные
-только в `profiles/`, в экспорт не попадут. Проверь их через `make ai-diff`.
+Для комплекта с выбранными подключениями или полной сборки
+[собери копию вне репозитория](tools/README.md#собрать-копию-вне-репозитория).
+Изменения только в `profiles/` в экспорт не попадут.
 
 ## Подключение источников
 
@@ -66,24 +60,10 @@ make ai-assemble PROFILE=2 OUT="$EXPORT/project" INTEGRATIONS=gitlab,jira
 требования, код и обсуждения. Выбери [инструкции провайдеров](stores/integrations/README.md).
 Учётные данные хранятся вне коллекции.
 
-## Быстрая проверка
-
-```sh
-make ai-doctor
-make ai-check
-make ai-test
-```
-
-[Руководство по инструментам](tools/README.md) описывает отдельные проверки, экспорт и оценку.
-Состав всех профилей можно сравнить в [матрице](reference/inventory.generated.md).
-
 ## Сопровождение коллекции
 
-1. Выполни `make ai-audit` и проверь локальные изменения. Внеси правку в [исходники](stores/README.md).
-2. Запусти `make ai-build` и проверь `make ai-diff`. При ожидаемых отличиях код выхода ненулевой.
-3. Выполни `make ai-sync`. При конфликте следуй [порядку сверки](reference/sources/20-profile-build.md#если-синхронизация-остановилась).
-4. Посмотри `make ai-gen-diff`. Если матрица изменилась, запусти `make ai-gen`.
-   Заверши проверками `make ai-check` и `make ai-test`.
+[Проверь состояние коллекции](tools/README.md#проверить-состояние) или
+[обнови профили из исходников](tools/README.md#обновить-профили-в-коллекции).
 
 [AGENTS.md](AGENTS.md) задаёт правила работы с коллекцией. В `.agents/` находятся процедуры
 [создания профиля](.agents/create-profile.md), [обновления роли](.agents/update-roles.md) и

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/collection"))
 sys.path.insert(0, str(ROOT / "tools/lab"))
 import evaluate
+import paths
 import usage
 
 
@@ -38,14 +39,38 @@ class EvaluationTests(unittest.TestCase):
 
     def test_external_export_and_collection_have_the_same_profile_identity(self):
         source = evaluate.profiles(ROOT)[2]
-        export = self.root / "all"
-        shutil.copytree(source, export / source.name, symlinks=True)
-        profile = evaluate.profiles(export)[2]
-        self.assertEqual(evaluate.profile_hash(source), evaluate.profile_hash(profile))
-        with self.assertRaises(ValueError):
-            evaluate.prepare(profile, evaluate.CASES["research"], export / "work")
-        evaluate.prepare(profile, evaluate.CASES["research"], self.root / "work")
-        self.assertFalse((self.root / "work/dev_doc/evals.md").exists())
+        for name in ("all", "profiles"):
+            with self.subTest(export=name):
+                export = self.root / name
+                work = self.root / ("work-" + name)
+                shutil.copytree(source, export / source.name, symlinks=True)
+                profile = evaluate.profiles(export)[2]
+                self.assertEqual(evaluate.profile_hash(source), evaluate.profile_hash(profile))
+                with self.assertRaises(ValueError):
+                    evaluate.prepare(profile, evaluate.CASES["research"], export / "work")
+                evaluate.prepare(profile, evaluate.CASES["research"], work)
+                self.assertTrue((work / "TASK.md").is_file())
+                self.assertFalse((work / "dev_doc/evals.md").exists())
+
+    def test_prepare_protects_the_selected_archive_and_collection(self):
+        source = evaluate.profiles(ROOT)[2]
+        packages = self.root / "profiles"
+        shutil.copytree(source, packages / source.name, symlinks=True)
+        # A partial archive can contain just profiles/. A full collection can also be
+        # selected via its package directory.
+        for root, message in ((self.root, "за пределами --root"), (packages, "вне коллекции")):
+            if root == packages:
+                manifest = self.root / paths.MANIFEST
+                manifest.parent.mkdir(parents=True)
+                manifest.write_text("{}")
+            with self.subTest(root=root):
+                work = self.root / ("work-" + root.name)
+                result = subprocess.run([sys.executable, "-B", evaluate.__file__, "prepare", "--profile", "2",
+                                         "--case", "research", "--root", root, "--work", work],
+                                        capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertFalse(work.exists())
 
     def test_changed_routes(self):
         select = evaluate.select
