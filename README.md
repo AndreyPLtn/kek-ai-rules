@@ -58,6 +58,8 @@ flowchart LR
 
 [Карта проекта](profiles/2-agent-rules-general/dev_doc/sources.md) описывает, где искать задачи,
 требования, код и обсуждения. Выбери [инструкции провайдеров](stores/integrations/README.md).
+Для выбора между прямым чтением, файловым доступом и обработкой нескольких ответов
+см. [Code Mode, MCP и MCPFS](reference/sources/25-code-mode.md).
 Учётные данные хранятся вне коллекции.
 
 ## Сопровождение коллекции

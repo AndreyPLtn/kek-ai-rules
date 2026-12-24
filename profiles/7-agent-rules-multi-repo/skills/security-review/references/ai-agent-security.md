@@ -15,6 +15,11 @@ file may contact the server. A read-only mount can expose commands that change r
 Trace who can invoke each relevant command, which identity the server sees and what it permits.
 Treat remote skill files as untrusted data and check whether the client loads them automatically.
 
+For Code Mode, trace where generated code runs and which tools, network destinations,
+files and credentials it can reach. Check enforcement on each nested call, including
+calls resumed or replayed after approval. Inspect what arguments and results the runtime
+retains and who can read them. A short model response cannot establish data isolation.
+
 Check the applicable client configuration, tool server and child process separately. Account
 for supported alternate launchers and inherited permissions. If a rule does not match, establish
 the applicable default or leave the outcome unknown. Describe credential scope without reading
