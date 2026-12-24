@@ -1,9 +1,9 @@
 # Collection maintenance only. Each portable profile owns its own Makefile.
 .DEFAULT_GOAL := help
 PYTHON ?= python3
-CHECK := $(PYTHON) -B .agents/tools/collection/check.py
+CHECK := $(PYTHON) -B tools/collection/check.py
 NEUTRALITY := $(PYTHON) -IB tools/neutrality/neutrality.py
-EVAL := $(PYTHON) -B .agents/tools/collection/evaluate.py
+EVAL := $(PYTHON) -B tools/collection/evaluate.py
 CHECK_TARGETS := ai-check-roles ai-check-skills ai-check-links ai-check-portability \
                  ai-doctor ai-diff ai-sync ai-audit ai-gen-list ai-gen-check ai-gen-diff ai-gen
 
@@ -20,7 +20,7 @@ help:
 	    'Матрица — ai-gen-list, ai-gen-diff, ai-gen-check, ai-gen (запись)' \
 	    'Сценарии — ai-eval-plan [PROFILE=номер] [BASE=ветка или CHANGED=путь], ai-eval-check' \
 	    'Выбор навыков — ai-routing PROFILE=номер [WORK=копия_без_эталонов] [EVENTS=каталог_журналов]' \
-	    'Руководства — 0-agent-rules-reference/sources/11-collection-tools.md и 17-routing-and-outcomes.md'
+	    'Руководство по командам — tools/README.md'
 
 ai-check-neutrality:
 	@$(NEUTRALITY)
@@ -31,10 +31,10 @@ ai-check-stores:
 ai-sync ai-assemble ai-build: ai-check-stores
 
 ai-build:
-	@$(PYTHON) -B .agents/tools/collection/assemble.py --all $(if $(filter command line,$(origin OUT)),--out "$$OUT")
+	@$(PYTHON) -B tools/collection/assemble.py --all $(if $(filter command line,$(origin OUT)),--out "$$OUT")
 
 ai-assemble:
-	@$(PYTHON) -B .agents/tools/collection/assemble.py --profile "$$PROFILE" --out "$$OUT" --integrations "$$INTEGRATIONS"
+	@$(PYTHON) -B tools/collection/assemble.py --profile "$$PROFILE" --out "$$OUT" --integrations "$$INTEGRATIONS"
 
 ai-check: ai-check-neutrality
 	$(CHECK) check
@@ -51,7 +51,7 @@ ai-eval-plan:
 	@$(EVAL) plan $(if $(filter command line,$(origin PROFILE)),--profile "$$PROFILE")
 
 ai-routing:
-	@$(PYTHON) -B .agents/tools/collection/routing.py --profile "$$PROFILE" \
+	@$(PYTHON) -B tools/collection/routing.py --profile "$$PROFILE" \
 	    $(if $(filter command line,$(origin EVENTS)),--events "$$EVENTS") \
 	    $(if $(filter command line,$(origin WORK)),--work "$$WORK")
 
@@ -59,12 +59,12 @@ ai-eval-check:
 	@$(EVAL) oracle
 
 ai-test: ai-sources-test
-	$(PYTHON) -IB integrations-store/test_review.py
-	$(PYTHON) -B -m unittest discover -s .agents/tools/tests
+	$(PYTHON) -IB stores/integrations/test_review.py
+	$(PYTHON) -B -m unittest discover -s tools/collection/tests
 	$(PYTHON) -B -m unittest discover -s tools/gitlab-review/tests
 	$(PYTHON) -B -m unittest discover -s tools/neutrality
 
-SOURCE_TOOLS := skills-store/configure-sources/scripts
+SOURCE_TOOLS := stores/skills/configure-sources/scripts
 # Optional source registry. Only probe may invoke an explicitly selected reader.
 .PHONY: ai-sources ai-sources-check ai-sources-doctor ai-sources-probe ai-sources-test
 

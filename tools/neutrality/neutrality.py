@@ -77,10 +77,15 @@ def scan(root, terms=(), *, stores_only=False):
     def report_error(error):
         raise error
 
+    if stores_only:
+        stores = root / "stores"
+        if stores.is_symlink() or not stores.is_dir() or not any(stores.iterdir()):
+            raise ValueError("Для проверки исходников нужен непустой локальный каталог stores/")
+
     for folder, dirs, files in os.walk(root, onerror=report_error):
         base = Path(folder)
         if base == root and stores_only:
-            dirs[:] = [d for d in dirs if d.endswith("-store")]
+            dirs[:] = [stores.name]
             files = []
         dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__"))
         for name in sorted(dirs + files):

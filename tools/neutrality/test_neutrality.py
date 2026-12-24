@@ -41,11 +41,25 @@ class NeutralityTests(unittest.TestCase):
         self.assertEqual(len(errors), 4)
         self.assertIn(".config/note.md:2", "\n".join(errors))
         self.assertNotIn("fictional", str(errors).casefold())
+        (self.root / "stores/recipes").mkdir(parents=True)
         self.assertEqual(list(scan(self.root, terms, stores_only=True)), [])
 
+    def test_missing_empty_or_linked_stores_cannot_pass(self):
+        stores = self.root / "stores"
+        with self.assertRaises(ValueError):
+            list(scan(self.root, stores_only=True))
+        stores.mkdir()
+        with self.assertRaises(ValueError):
+            list(scan(self.root, stores_only=True))
+        stores.rename(self.root / "other")
+        (self.root / "other/docs").mkdir()
+        stores.symlink_to("other", target_is_directory=True)
+        with self.assertRaises(ValueError):
+            list(scan(self.root, stores_only=True))
+
     def test_unknown_content_and_store_checks(self):
-        store = self.root / "docs-store"
-        store.mkdir()
+        store = self.root / "stores/docs/templates"
+        store.mkdir(parents=True)
         (store / "guide.md").write_text("```\n" + "EXAMPLE" + "-123\n```")
         (store / "data.bin").write_bytes(b"\x00\xff")
         (self.root / "README.md").write_text("EXAMPLE" + "-123")

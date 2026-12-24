@@ -1,8 +1,8 @@
 # Maintain the agent profile collection
 
 Start with the user's task and the relevant section of the [profile catalog](README.md). Check the working tree and preserve
-the user's changes. Each profile's `AGENTS.md` governs the project that receives it. Keep each profile
-usable on its own.
+the user's changes. Each profile under `profiles/` has its own `AGENTS.md` that governs the project
+that receives it. Keep each profile usable on its own.
 
 ## Keep the collection neutral
 
@@ -25,20 +25,20 @@ usable on its own.
   with paths, assumptions and material disagreements. Edit only when asked.
 - **One profile.** Read its `AGENTS_README.md`, `.agents/README.md` and the file that owns the rule.
   Respect a single-profile scope. Report relevant differences in other copies.
-- **Shared rule or packaging.** Start with the [store map](README.md#целевая-архитектура)
-  and [profile recipes](profiles-store/README.md). Run `make ai-audit` and inspect pending
+- **Shared rule or packaging.** Start with the [store map](stores/README.md)
+  and [profile recipes](stores/recipes/README.md). Run `make ai-audit` and inspect pending
   changes before editing the owning store. Keep Core's shorter workflow and conditional routes.
   Generated numbered profiles must stay standalone. Reconcile local changes before syncing.
 - **New profile.** Follow the [creation procedure and directory layout](.agents/create-profile.md).
-- **Role or its consumers.** Start with the [role catalog](roles-store/README.md) and follow the
+- **Role or its consumers.** Start with the [role catalog](stores/roles/README.md) and follow the
   [role update procedure](.agents/update-roles.md) when changing a role, its adapters or its profile membership.
 - **Skill or its consumers.** When adding or changing a skill or its profile membership, follow the
-  [skill catalog](skills-store/README.md) and the [skill update procedure](.agents/update-skills.md).
+  [skill catalog](stores/skills/README.md) and the [skill update procedure](.agents/update-skills.md).
   Check external candidates [before importing or activating them](.agents/update-skills.md#before-importing-or-updating-an-external-skill).
-- **Project sources.** Use the [source guide](0-agent-rules-reference/sources/12-project-sources.md)
-  and [integration catalog](integrations-store/README.md). Keep provider notes standalone.
+- **Project sources.** Use the [source guide](reference/sources/12-project-sources.md)
+  and [integration catalog](stores/integrations/README.md). Keep provider notes standalone.
   Keep the schema and tests in the configure-sources skill, shared selection rules in
-  [rules-store](rules-store/base/sources.md) and live bindings in receiving projects only.
+  [stores/rules](stores/rules/base/sources.md) and live bindings in receiving projects only.
 
 ## Place each rule with its owner
 
@@ -54,20 +54,22 @@ usable on its own.
 - **Inside a portable profile.** Put project-wide obligations in its `AGENTS.md`, shared workflow
   in `.agents/workflow.md`, specialization in `.agents/profile.md` and triggers in `.agents/README.md`.
   Keep local role files in `.agents/roles/` and align client adapters using the
-  [setup guide](2-agent-rules-general/dev_doc/setup.md).
+  [setup guide](profiles/2-agent-rules-general/dev_doc/setup.md).
   Put human-facing guides and evaluations in `dev_doc/` and keep `AGENTS_README.md` consistent.
-- **Collection sources.** Edit the selected `profiles-store/<slug>/profile.toml` for membership,
+- **Collection tools.** Keep build, sync and verification code in [tools/collection/](tools/README.md)
+  and its tests in `tools/collection/tests/`. Maintain shared layout paths in `tools/collection/paths.py`.
+- **Collection sources.** Edit the selected `stores/recipes/<slug>/profile.toml` for membership,
   `profile.md` for specialization and `route.md` for its trigger. Maintain shared rules in
-  [rules-store](rules-store/README.md), guides in [docs-store](docs-store/README.md), scenarios
-  and observations in [evals-store](evals-store/README.md). Maintain role instructions in
-  `roles-store/<name>/ROLE.md`, skill triggers in [routes.toml](skills-store/routes.toml)
-  and reusable skills in `skills-store/<name>/SKILL.md`
+  [stores/rules](stores/rules/README.md), guides in [stores/docs](stores/docs/README.md), scenarios
+  and observations in [stores/evals](stores/evals/README.md). Maintain role instructions in
+  `stores/roles/<name>/ROLE.md`, skill triggers in [routes.toml](stores/skills/routes.toml)
+  and reusable skills in `stores/skills/<name>/SKILL.md`
   with `name` and `description`, reference material in `references/` and a short Russian overview in each skill's
   `README.md`. Carry only applicable research conclusions into portable profiles.
-- **Reference history.** Preserve existing files in `0-agent-rules-reference/sources/` unless the
+- **Reference history.** Preserve existing files in `reference/sources/` unless the
   user explicitly requests an edit. Add research, corrections and updates in a new numbered file.
   Link to the earlier files and relevant sections, explain what changed and why, and identify
-  which conclusions still apply. List the new file in the [reference index](0-agent-rules-reference/README.md).
+  which conclusions still apply. List the new file in the [reference index](reference/README.md).
 
 ## Write for the intended reader
 
@@ -87,10 +89,10 @@ claims. Check proposed changes against the implementation and the user's task.
 - Run `make ai-build` and inspect `make ai-diff` before `make ai-sync`. The latter updates
   numbered profiles, catalog membership columns and the last synchronized manifest. Resolve
   reported conflicts with their owners. Never edit the manifest by hand to bypass a conflict.
-  Follow the [build guide](0-agent-rules-reference/sources/20-profile-build.md).
+  Follow the [build guide](reference/sources/20-profile-build.md).
 
 - Run `make ai-check` for collection consistency and standalone copies. Run `make ai-test`
-  for changes to tools. Check the [command guide](0-agent-rules-reference/sources/11-collection-tools.md)
+  for changes to tools. Check the [command guide](reference/sources/11-collection-tools.md)
   when selecting scenarios or regenerating the inventory. Inspect `make ai-gen-diff` before
   refreshing a changed inventory with `make ai-gen`. Keep collection tooling outside profiles.
 - Check meaning against the source. Use relative links to canonical documents and check incoming links
@@ -99,7 +101,7 @@ claims. Check proposed changes against the implementation and the user's task.
   directory. Verify that router links, roles, skills and adapters resolve within the copy.
 - For behavior changes, run or extend a scenario in the profile's `dev_doc/evals.md`. For routing
   changes, also check a similar task that should skip the route. Report structural checks, portability,
-  actual client discovery and observed behavior separately. [Evaluation method](0-agent-rules-reference/sources/07-evaluation-and-compatibility.md)
+  actual client discovery and observed behavior separately. [Evaluation method](reference/sources/07-evaluation-and-compatibility.md)
 - For a portable template update, write a dated entry covering affected profiles, behavior changes
-  and actual checks. Link it at the top of the [update log](0-agent-rules-reference/template-updates/README.md).
+  and actual checks. Link it at the top of the [update log](reference/template-updates/README.md).
   If scope is restricted to a profile directory, report the skipped log entry.

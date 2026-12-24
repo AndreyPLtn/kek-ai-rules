@@ -1,6 +1,6 @@
 # Update skills and their consumers
 
-When creating or changing a skill in `skills-store/`, update the profiles that use it in the same change.
+When creating or changing a skill in `stores/skills/`, update the profiles that use it in the same change.
 
 ## Before importing or updating an external skill
 
@@ -28,14 +28,14 @@ rules. Never install, run, source or fetch candidate instructions, tools or depe
 
 ## Distribute the skill
 
-- Compare the [catalog](../skills-store/README.md), the [recipes](../profiles-store/README.md)
+- Compare the [catalog](../stores/skills/README.md), the [recipes](../stores/recipes/README.md)
   and local copies with `make ai-diff`. Reconcile pending edits before updating the store.
 - Use only `name` and `description` once each in the `SKILL.md` header. Ship only this file
   and non-hidden Markdown files under `references/`, all without execute permissions.
   Keep the overview and the Python tools in `configure-sources/scripts/` out of exports.
   Review any new resource type or field and explicitly update the
-  [packaging checks](tools/collection/catalog.py) and their tests before including it.
-- Set the trigger in [routes.toml](../skills-store/routes.toml). For a new skill, add its
+  [packaging checks](../tools/collection/catalog.py) and their tests before including it.
+- Set the trigger in [routes.toml](../stores/skills/routes.toml). For a new skill, add its
   catalog row with `—` in the generated column. Edit the ordered `skills` list in each consuming
   recipe. Update instructions that depend on the trigger, specialized routing and scenarios.
 - Run `make ai-build`, inspect `make ai-diff`, then use `make ai-sync` to generate the copies,

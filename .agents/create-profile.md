@@ -3,17 +3,18 @@
 1. Define when to choose the profile. Give a representative task and describe how the agent should
    handle it differently from the closest existing profile. Use General as the base for a new
    specialization unless another portable profile already provides the intended workflow.
-2. Create `profiles-store/<slug>/profile.toml`, `profile.md` and `route.md` from the closest
-   [recipe](../profiles-store/README.md). Pick an unused positive number, then select the ordered
+2. Create `stores/recipes/<slug>/profile.toml`, `profile.md` and `route.md` from the closest
+   [recipe](../stores/recipes/README.md). Pick an unused positive number, then select the ordered
    skills, roles, workflow, settings, documentation and evaluation blocks explicitly. For combinations
-   follow the [composition guide](../2-agent-rules-general/dev_doc/composition.md).
-3. Put reusable policies in [rules-store](../rules-store/README.md), human-facing material in
-   [docs-store](../docs-store/README.md) and checks in [evals-store](../evals-store/README.md).
+   follow the [composition guide](../profiles/2-agent-rules-general/dev_doc/composition.md).
+3. Put reusable policies in [stores/rules](../stores/rules/README.md), human-facing material in
+   [stores/docs](../stores/docs/README.md) and checks in [stores/evals](../stores/evals/README.md).
    Include navigation to every guide. Keep historical results with the profile that produced them.
    Follow the [role](update-roles.md) and [skill](update-skills.md) update procedures.
-4. Add the new profile to the [profile catalog](../README.md). Run `make ai-build` and inspect
-   `make ai-diff` before `make ai-sync`. The latter creates the numbered directory, adapters,
-   membership columns and manifest. Inspect `make ai-gen-diff` before updating the inventory.
+4. Link the new profile from the [root catalog](../README.md) and the [profile index](../profiles/README.md).
+   Run `make ai-build` and inspect `make ai-diff` before `make ai-sync`. The latter creates the
+   numbered directory under `profiles/`, adapters, membership columns and manifest.
+   Inspect `make ai-gen-diff` before updating the inventory.
 5. Exercise a representative task and a similar task that should stay on the base workflow.
    [Verify the change](../AGENTS.md#verify-the-change) in an isolated copy with the following
    layout and log the actual results.
