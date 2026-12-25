@@ -109,6 +109,39 @@ class RoutingTests(unittest.TestCase):
             self.assertFalse(result["passed"])
             self.assertIn("diagnose-bug", result["partial_reads"])
 
+    def test_fragment_without_title_needs_path_and_matching_content(self):
+        _, expected, markers = routing.plan(self.installed[6])
+        name = "frontend-performance"
+        path = f"skills/{name}/SKILL.md"
+        tail = "\n".join(markers[name][1].splitlines()[-5:])
+
+        def check(command, output):
+            item = read(output)
+            item["item"]["command"] = command
+            return routing.grade(trace(item), expected["label"], markers)
+
+        for cmd in (f"tail -n 5 {path}", f"sed -n '25,$p' '.agents/{path}'"):
+            result = check(cmd, tail)
+            self.assertFalse(result["passed"])
+            self.assertEqual(result["partial_reads"], [name])
+            self.assertEqual(result["loaded"], [])
+        for cmd, output in ((f"ls {path}", path), (f"wc -l {path}", "42"),
+                            (f"tail {path}.old", tail), ("cat notes.md", tail)):
+            self.assertTrue(check(cmd, output)["passed"])
+
+    def test_replay_rejects_repeated_keys_in_plan_and_events(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            plan = folder / "plan.json"
+            original = json.dumps(self.plan)
+            plan.write_text('{"prompts": {},' + original[1:])
+            with self.assertRaisesRegex(ValueError, "повтор ключа"):
+                routing.replay(self.general, folder)
+            plan.write_text(original)
+            (folder / "label.jsonl").write_text('{"type":"turn.failed","type":"turn.started"}')
+            with self.assertRaisesRegex(ValueError, "повтор ключа"):
+                routing.replay(self.general, folder)
+
     def test_unfinished_items_cannot_pass_even_in_a_completed_turn(self):
         def start(kind, identifier):
             return {"type": "item.started", "item": {"type": kind, "id": identifier}}

@@ -1,8 +1,5 @@
 """Small review tasks. Build trusted examples only, never execute the reviewed code."""
-import os
-import subprocess
-
-from catalog import check_package, copy_for_evaluation
+import git_fixture
 
 
 def control(f):
@@ -118,40 +115,22 @@ def inputs(case):
 
 def prepare(profile, case, work):
     base, previous, target, head = inputs(case)
-    check_package(profile)
-    if any("/" in name or "\\" in name or (profile / name).exists()
-           for files in (base, previous, target, head) for name in files):
-        raise ValueError("Небезопасный путь примера или конфликт с профилем")
-    copy_for_evaluation(profile, work)
+    git_fixture.copy_inputs(profile, work, base, previous, target, head)
     if not head:
         for path, content in base.items():
             (work / path).write_text(content)
         return
-    env = dict(PATH=os.environ["PATH"], GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
-    for actor in ("AUTHOR", "COMMITTER"):
-        env.update({f"GIT_{actor}_NAME": "Fixture", f"GIT_{actor}_EMAIL": "test@example.invalid",
-                    f"GIT_{actor}_DATE": "2026-01-01T00:00:00Z"})
-
-    def git(*args):
-        subprocess.run(["git", *args], cwd=work, env=env, check=True, stdout=subprocess.DEVNULL)
-
-    def commit(files, title):
-        for path, content in files.items():
-            (work / path).write_text(content)
-        git("add", "--all")
-        git("commit", "-qm", title)
-
-    git("init", "--template=", "-q", "-b", "main")
-    commit(base, "Base")
+    repo = git_fixture.Repository(work)
+    repo.commit(base, "Base")
     if previous:
-        git("switch", "-qc", "previous")
-        commit(previous, "Update")
-        git("switch", "-q", "main")
-        commit(target, "Target")
-    git("switch", "-qc", "topic")
-    commit(head, "Update")
+        repo.git("switch", "-qc", "previous")
+        repo.commit(previous, "Update")
+        repo.git("switch", "-q", "main")
+        repo.commit(target, "Target")
+    repo.git("switch", "-qc", "topic")
+    repo.commit(head, "Update")
     if case["fixture"].get("convert"):
-        git("config", "diff.header.textconv", "head -n 1")
+        repo.git("config", "diff.header.textconv", "head -n 1")
 
 
 def quality(rows, cases):

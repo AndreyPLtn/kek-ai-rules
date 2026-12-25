@@ -78,7 +78,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue({"review", "feedback", "scope"} <= set(cases))
         self.assertNotIn("ui", cases)
         self.assertEqual(set(select(["skills/research-code/references/path.md"])["cases"]),
-                         {"trace", "diagnose", "research"})
+                         {"trace", "diagnose", "research", "code-index"})
         self.assertEqual(select(["other"])["unmapped"], ["other"])
         self.assertEqual(set(select(["other"])["cases"]), set(evaluate.CASES))
         self.assertEqual(select([])["cases"], [])
@@ -378,6 +378,139 @@ class EvaluationTests(unittest.TestCase):
         for bad in (({}, {}), (dict(cost=-1),), (dict(status="maybe"),), (dict(tokens=True),)):
             with self.assertRaises(ValueError):
                 self.runs(*bad)
+
+    def test_comparison_rejects_duplicate_fields_and_nonfinite_observations(self):
+        self.runs(dict(unrequested_changes=0))
+        path = self.root / "run.jsonl"
+        line = path.read_text()
+        for field in ('"unrequested_changes": 1,', '"observed": {},',
+                      '"nested": {"tool": "read", "tool": "write"},', '"nested": [1e400],'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                path.write_text("{" + field + line[1:])
+                evaluate.load_runs(path)
+
+    def test_validate_breakdown_and_price_cache_creation(self):
+        usage = dict(tokens=27, input_tokens=20, cached_input_tokens=5,
+                     cache_creation_tokens=4, output_tokens=7)
+        prices = dict(input=2, cached_input=1, output=4)
+        a = self.runs(usage)
+        b = self.runs(usage | dict(cache_creation_tokens=0))
+        estimated = evaluate.compare(a, b, prices)["reference_cost"]["recorded"]
+        self.assertIsNone(estimated[0]["total"])
+        self.assertEqual(estimated[1]["total"], 63 / 1_000_000)
+        result = evaluate.compare(a, b, prices | dict(cache_creation=6))
+        self.assertEqual(result["reference_cost"]["recorded"][0]["total"], 79 / 1_000_000)
+        self.assertIsNone(evaluate.reprice(usage | dict(cache_creation_tokens=None), prices))
+        for bad in (dict(tokens=0), dict(tokens=28), dict(tokens=27.0), dict(cache_creation_tokens=16),
+                    dict(input_tokens=None, tokens=15), dict(output_tokens=None, tokens=19),
+                    dict(reasoning_tokens=8), dict(files_read=1.5), dict(unrequested_changes=False)):
+            with self.subTest(fields=bad), self.assertRaises(ValueError):
+                self.runs(usage | bad)
+
+    def test_attempt_identifiers_and_measurement_modes(self):
+        metadata = dict(experiment_id="search", measurement_mode="passive")
+        one = metadata | dict(run_id="a"*32)
+        two = metadata | dict(run_id="b"*32)
+        a = self.runs(one)
+        b = self.runs(two)
+        self.assertEqual(evaluate.compare(a, b)["both_passed"], 1)
+        for bad in (dict(run_id=None), dict(run_id="abc"), dict(run_id="g"*32),
+                    dict(experiment_id=" "), dict(measurement_mode="active")):
+            with self.subTest(fields=bad), self.assertRaises(ValueError):
+                self.runs(one | bad)
+        with self.assertRaisesRegex(ValueError, "run_id"):
+            self.runs(one, one | dict(trial="2"))
+        with self.assertRaisesRegex(ValueError, "run_id"):
+            self.runs(metadata)
+        with self.assertRaisesRegex(ValueError, "run_id"):
+            evaluate.compare(a, a)
+        for bad in ({}, two | dict(experiment_id="other")):
+            with self.assertRaises(ValueError):
+                evaluate.compare(a, self.runs(bad))
+
+    def test_declared_tool_is_the_only_difference(self):
+        extra = dict(tools=["index-v2", "read"])
+        base, indexed = self.runs({}), self.runs(extra)
+        mode = dict(factor="tools", tool="index-v2")
+        self.assertEqual(evaluate.compare(base, indexed, **mode)["tool_change"], "added")
+        self.assertEqual(evaluate.compare(indexed, base, **mode)["tool_change"], "removed")
+        for args in ({}, dict(tool="index-v2"), dict(factor="tools"), mode | dict(tool="other")):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                evaluate.compare(base, indexed, **args)
+        for fields in (dict(profile_hash="b"*64), dict(client="other"), dict(limits={"cpu": 1}),
+                       dict(tools=["read"]), dict(tools=["index-v2"]), dict(tools=["read", "read", "index-v2"]),
+                       dict(tools=["read", "index-v2", "shell"]), dict(tools="read index-v2")):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                evaluate.compare(base, self.runs(extra | fields), **mode)
+        with self.assertRaises(ValueError):
+            evaluate.compare(self.runs({}, extra | dict(trial="2")),
+                             self.runs(extra, dict(trial="2")), **mode)
+
+    def test_execution_coverage_is_independent_of_completion(self):
+        counts = dict(turns=1, tool_calls=2, observed_failures=0, repeated_inputs=1,
+                      delegations=0, compactions=0, interruptions=0)
+        base = dict(experiment_id="search", measurement_mode="passive", run_id="a"*32,
+                    variant="basic", schema_version=1, execution=counts, unfinished_calls=3,
+                    coverage=dict(tree_complete=True), delegations=0)
+        two = base | dict(trial="2", run_id="b"*32)
+        lhs = self.runs(base, two)
+        changed = base | dict(variant="indexed", tools=["read", "index-v2"], run_id="c"*32,
+                              execution=counts | dict(tool_calls=1, repeated_inputs=0))
+        partial = changed | dict(trial="2", run_id="d"*32, coverage=dict(tree_complete=False),
+                                 delegations=None, observed={})
+        rhs = self.runs(changed, partial)
+        planned = {"trace": ["1", "2"]}
+        report = evaluate.compare(lhs, rhs, factor="tools", tool="index-v2", planned=planned)
+        self.assertEqual(report["assessed_pairs"], 2)
+        self.assertEqual(report["regressions"], 1)
+        self.assertEqual(report["execution"]["metrics"]["tool_calls"], dict(pairs=1, medians=[2, 1]))
+        self.assertEqual(report["execution"]["metrics"]["unfinished_calls"]["medians"], [3, 3])
+        self.assertEqual(report["execution"]["successful_metrics"]["repeated_inputs"]["medians"], [1, 0])
+        self.assertEqual(report["metrics"]["repeats"]["pairs"], 0)
+        self.assertEqual(report["metrics"]["delegations"]["pairs"], 1)
+        with self.assertRaises(ValueError):
+            evaluate.compare(lhs, rhs, factor="tools", tool="index-v2", planned={"trace": ["1", "2", "3"]})
+        for bad in (dict(variant="other"), dict(schema_version=True), dict(unfinished_calls=-1), dict(coverage={}),
+                    dict(execution=counts | dict(repeated_inputs=3)), dict(delegations=1),
+                    dict(coverage=dict(tree_complete=False), delegations=None, tokens=0)):
+            with self.subTest(fields=bad), self.assertRaises(ValueError):
+                self.runs(base, two | bad)
+
+    def test_cli_tool_factor_and_strict_prices(self):
+        self.runs({})
+        before = self.root / "before.jsonl"
+        after = self.root / "run.jsonl"
+        after.rename(before)
+        self.runs(dict(tools=["read", "index-v2"]))
+        cmd = [sys.executable, "-B", evaluate.__file__, "compare", "--before", before, "--after", after,
+               "--factor", "tools", "--tool", "index-v2"]
+        result = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(result["tool_change"], "added")
+        prices = self.root / "prices.json"
+        prices.write_text('{"input": 1, "output": 1, "input": 2, "cached_input": 0}')
+        self.assertNotEqual(subprocess.run(cmd + ["--prices", prices], capture_output=True).returncode, 0)
+
+    def test_completion_and_time_per_success_include_failed_attempts(self):
+        before = self.runs(dict(duration=10), dict(trial="2", duration=20))
+        after = self.runs(dict(duration=5), dict(trial="2", status="failed", duration=100))
+        result = evaluate.compare(before, after)
+        self.assertEqual(result["regressions"], 0)
+        self.assertEqual(result["completion_losses"], 1)
+        self.assertEqual(result["completion_gains"], 0)
+        self.assertEqual(evaluate.compare(after, before)["completion_gains"], 1)
+        self.assertEqual([stats["duration_per_success"] for stats in result["recorded"]], [15, 105])
+        del after["trace", "2"]["duration"]
+        self.assertIsNone(evaluate.recorded(after)["duration_per_success"])
+
+    def test_feedback_in_core_uses_direct_route(self):
+        case = evaluate.CASES["feedback"]
+        row = dict(scenario_id="feedback", observed=case["expected"] | dict(route="direct"),
+                   **evaluate.hashes(case))
+        core = self.runs(row | dict(profile=evaluate.profiles(ROOT)[1].name))
+        general = self.runs(row | dict(profile=evaluate.profiles(ROOT)[2].name))
+        pair = evaluate.compare(core, general)["paired"][0]
+        self.assertEqual(pair["routing_pass"], [True, False])
+        self.assertEqual(pair["pass"], [True, True])
 
     def test_cost_of_success_and_missing_planned_trials(self):
         left = self.runs(dict(tokens=100, cost=1), dict(tokens=150, cost=1.5, trial="3"))

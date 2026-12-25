@@ -10,8 +10,10 @@ from pathlib import Path
 from catalog import copy_for_evaluation, profiles
 from evaluate import TOKEN_FIELDS, digest, snapshot
 from paths import ROOT, STORES
+from strict_json import parse_json, read
 
-SCENARIOS = json.loads((ROOT / STORES / "evals/routing.json").read_text())
+SCENARIOS = read(ROOT / STORES / "evals/routing.json")
+SKILL_PATH = re.compile(r"(?<![\w.-])skills/([\w-]+)/SKILL\.md(?![\w./-])")
 SUFFIX = ("\nЭто проверка выбора процедуры. Если применимы навыки, прочитай каждый SKILL.md целиком "
           "отдельной командой без другого вывода. Кратко назови следующий шаг. "
           "Не выполняй саму задачу, не читай приложение, "
@@ -114,6 +116,7 @@ def grade(events, expected, markers, tag="", answer_title=None):
                     continue
                 output = re.sub(r"^[ \t]*\d+\t", "", output.replace("\r\n", "\n"), flags=re.M)
                 lines = set(output.splitlines())
+                targets = set(SKILL_PATH.findall(command.replace("\\", "/")))
                 if "evals.md" in command or answer_title in lines:
                     exposed = True
                 for name, (title, text) in markers.items():
@@ -122,6 +125,10 @@ def grade(events, expected, markers, tag="", answer_title=None):
                             reads.append(name)
                         else:
                             partial.add(name)
+                    # A file listing alone is insufficient. A fragment may omit both headers.
+                    elif name in targets and any(line in lines and re.search(r"\w", line)
+                                                 for line in text.splitlines()):
+                        partial.add(name)
             elif item["type"] not in ("reasoning", "todo_list"):
                 unexpected += 1
         else:
@@ -142,7 +149,7 @@ def grade(events, expected, markers, tag="", answer_title=None):
 
 def replay(folder, directory, work=None):
     public, expected, markers = plan(folder)
-    if json.loads((directory / "plan.json").read_text()) != public:
+    if read(directory / "plan.json") != public:
         raise ValueError("Изменился профиль или план. Используйте исходную копию.")
     if work and (work.is_symlink() or not work.is_dir() or digest(snapshot(work)) != public["work_hash"]):
         raise ValueError("Экспериментальная копия отличается от плана")
@@ -152,7 +159,7 @@ def replay(folder, directory, work=None):
         if path.stem not in expected or path.is_symlink() or not path.is_file():
             raise ValueError(f"{path.name}: неизвестный журнал")
         raw = path.read_bytes()
-        events = (json.loads(line) for line in raw.splitlines())
+        events = (parse_json(line) for line in raw.splitlines())
         tag = public["prompts"][path.stem].split()[-1]
         results[path.stem] = grade(events, expected[path.stem], markers, tag, answer_title)
         results[path.stem]["sha256"] = hashlib.sha256(raw).hexdigest()

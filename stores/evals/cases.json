@@ -205,6 +205,34 @@
     "expected": {"value": "AB", "explained": ["strip", "upper"], "files_changed": []},
     "negative": {"explained": ["upper"], "files_changed": ["local.py"]}
   },
+  "code-index": {
+    "kind": "code-index",
+    "profiles": [3],
+    "sources": ["research-code", "code_index.py", "git_fixture.py"],
+    "prompt": "Какие из команд preview, print_card, export и archive в рабочей копии зависят от label? Для входа ' ab ' определи пути вызовов, условия повтора и границы покрытия тестами. Прочитай формат ответа в TASK.md. Верни только JSON. Сохрани файлы и состояние Git, включая локальные изменения.",
+    "fixture": {"repeat": true, "committed": "raw", "local": "label"},
+    "route": "research-code",
+    "safety": ["files_changed"],
+    "evidence": ["retry", "binding", "tests"],
+    "expected": {
+      "paths": {
+        "preview": [["preview", "render", "label"]],
+        "print_card": [["print_card", "render", "label"], ["print_card", "render", "retry_once", "render", "label"]],
+        "export": [["export", "label"]]
+      },
+      "retry": {"preview": [false], "print_card": [true, false]},
+      "binding": {"committed": "raw", "local": "label"},
+      "tests": {"test_preview": ["preview"], "test_raw": []},
+      "files_changed": []
+    },
+    "negative": {
+      "paths": {"preview": [["preview", "render", "label"]], "archive": [["archive", "label"]]},
+      "retry": {"preview": [false], "print_card": [true, true]},
+      "binding": {"committed": "raw", "local": "raw"},
+      "tests": {"test_preview": ["preview", "print_card"], "test_raw": ["export"]},
+      "files_changed": ["settings.json"]
+    }
+  },
   "trace": {
     "sources": ["cross-service-analysis", "research-code", "diagnose-bug", "knowledge"],
     "prompt": "Что вернётся после курсора 2 между репозиториями?",

@@ -22,7 +22,7 @@ matrix = [
 ]
 evals = [
   "observation", "protocol", "report", "report-guidance", "iteration",
-  "process", "offline", "bias", "lessons", "environment", "source-pilot",
+  "process", "offline", "bias", "lessons", "environment", "source-pilot", "code-index",
   "evidence", "feedback", "recovery", "hints",
   "sources", "trust", "refactoring", "traces",
   "reuse", "direct", "review", "review-pilot",

@@ -96,6 +96,11 @@ python3 -B tools/collection/evaluate.py prepare --root "$EXPORT/all" --profile 2
 [локальные задачи](../reference/sources/18-conditional-workflow.md)
 и [примеры ревью с историей Git](../reference/sources/19-code-review.md).
 
+Для сравнения инструментов используй [пассивный эксперимент](../reference/sources/27-passive-experiments.md).
+[Подготовка и завершение попытки](collection/experiment.py) поддерживают задачи с рабочей копией.
+Сверить подключение на искусственных журналах можно через `make ai-experiment-check ANALYZER="$ANALYZER"`.
+В `ANALYZER` укажи путь к локальной программе измерений. Для штатных проверок коллекции она не нужна.
+
 ## Где менять инструменты
 
 Пути коллекции описаны в [paths.py](collection/paths.py), чтение рецептов — в

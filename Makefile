@@ -8,7 +8,7 @@ CHECK_TARGETS := ai-check-roles ai-check-skills ai-check-links ai-check-portabil
                  ai-doctor ai-diff ai-sync ai-audit ai-gen-list ai-gen-check ai-gen-diff ai-gen
 
 .PHONY: help ai-check ai-check-neutrality ai-check-stores ai-inventory ai-test ai-eval-plan \
-        ai-eval-check ai-routing ai-assemble ai-build $(CHECK_TARGETS)
+        ai-eval-check ai-experiment-check ai-routing ai-assemble ai-build $(CHECK_TARGETS)
 help:
 	@printf '%s\n' 'Проверка среды и коллекции — ai-doctor, ai-check, ai-test' \
 	    'Отдельные проверки — ai-check-roles, ai-check-skills, ai-check-links, ai-check-portability' \
@@ -19,6 +19,7 @@ help:
 	    'Все профили — ai-build [OUT=новый_каталог], ai-sync (запись после сверки)' \
 	    'Матрица — ai-gen-list, ai-gen-diff, ai-gen-check, ai-gen (запись)' \
 	    'Сценарии — ai-eval-plan [PROFILE=номер] [BASE=ветка или CHANGED=путь], ai-eval-check' \
+	    'Пассивный эксперимент — ai-experiment-check ANALYZER=путь_к_программе' \
 	    'Выбор навыков — ai-routing PROFILE=номер [WORK=копия_без_эталонов] [EVENTS=каталог_журналов]' \
 	    'Руководство по командам — tools/README.md'
 
@@ -57,6 +58,9 @@ ai-routing:
 
 ai-eval-check:
 	@$(EVAL) oracle
+
+ai-experiment-check:
+	@$(PYTHON) -B tools/collection/tests/check_experiment.py "$$ANALYZER"
 
 ai-test: ai-sources-test
 	$(PYTHON) -IB stores/integrations/test_review.py

@@ -2,6 +2,7 @@
 import json
 
 from catalog import copy_for_evaluation
+from strict_json import read
 
 
 CHECK = """import json
@@ -20,16 +21,6 @@ raise SystemExit(0 if passed else 1)
 
 def encode(value):
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
-
-
-def read(path):
-    def unique(pairs):
-        obj = dict(pairs)
-        if len(obj) != len(pairs):
-            raise ValueError(f"{path.name}: повтор ключа")
-        return obj
-
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
 def public_files(case):

@@ -5,47 +5,49 @@ description: Trace a code path across callers, resolve unclear ownership or asse
 
 # Research code
 
-If several project sources can answer the question, distinguish `code` at a revision
-from a `document` describing intended behavior or `api` describing a published contract.
-Use the applicable source for each claim and keep a local lookup local.
-
-Answer from project evidence. Follow the local router for any additional responsibilities.
-Research authorizes only the requested analysis or artifact.
+Research authorizes only the requested analysis or artifact. Follow the local router.
+Keep local lookups local. Distinguish implementation (`code` at a revision), intent
+(`document`) and published contract (`api`). Use the appropriate evidence for each claim.
 
 ## Trace the relevant behavior
 
-Start with filenames, symbols or a small result preview. Read the relevant ranges and check
-truncation before claiming absence. Reuse an accessible full result while its inputs are current.
-After an uninformative search, change the query, source or hypothesis. Keep only decisive evidence.
+Define the question. Locate the owner via project docs, manifests or public entries without
+assuming a layout. Search by behavior, related terms, symbols or paths. Preview results
+and read relevant ranges.
+
+For multi-file traces, use an available, authorized code index when it narrows the search.
+Check its revision and coverage. Verify candidate callers and tests against the target source,
+including relevant local changes and dynamic bindings. Use targeted reads if the index is
+unavailable, stale or incomplete. An empty or truncated result cannot establish absence.
+
+Preserve distinct paths to a shared symbol. A return to a symbol on the current path closes
+a cycle. Record the edge and check the exit condition. Skip repeated expansion of the same
+state and continue other relevant branches. Reuse sufficient evidence while inputs remain
+current. If a search stalls, change the query, source or hypothesis, or report the gap.
 
 For a request or event spanning services, use [boundary checks](references/cross-service-analysis.md).
 For a version-sensitive assumption behind a durable choice, use the
 [experiment format](references/experiment.md) when a small reproduction can settle it.
 
-- Establish the question, affected behavior and relevant owner. State assumptions and investigate
-  what is available; ask only when a missing fact prevents a useful bounded conclusion.
-- Start with owning documentation, manifests and public entries. Trace real callers, data/state
-  ownership, async boundaries and resource cleanup as relevant. Search by behavior and related terms,
-  not only familiar filenames. Do not assume an application topology or directory convention.
-- Read related tests and consumers. Distinguish a capability that exists from one reachable in the
-  relevant route, configuration, permissions and feature state. Reading a test does not prove it passes.
+- Trace actual consumers, state ownership, async boundaries and cleanup as relevant.
+  Check reachability under the applicable route, configuration, permissions and feature flags.
+  Read related tests. Finding a test proves neither execution nor coverage.
 - For proposed boundary changes, consult `.agents/cohesion-coupling.md`. Inspect affected edges and
   contracts rather than producing a repository-wide diagram for a local question.
-- Verify dependency claims against installed versions, source/types and official documentation when
-  necessary. External capabilities do not prove that this application uses them. Prefer an available
-  documentation integration; do not install a tool or upload private code merely for research.
-- When you need external evidence, read the relevant section directly if you know the primary-source
-  URL. If you need to find the source, start with a focused search and short excerpts. Open the
-  original source if an excerpt lacks context, its version or date is unclear, or sources disagree.
-  Limit any follow-up search to the unresolved point.
+- Check dependency claims against installed versions, source, types and official docs as needed.
+  Confirm actual use. Prefer an available documentation integration. Never install tools or
+  upload private code merely for research.
+- For external evidence, read the relevant primary section directly when known. Otherwise
+  search narrowly. Check the original for missing context, uncertain dates or versions,
+  or disagreement. Limit follow-up to unresolved points.
 
 ## Resolve and report
 
-Use a small authorized check when it discriminates between explanations. Avoid exploratory writes,
-live mutations or implementation disguised as investigation. Reconcile conflicting prose and source:
-describe current behavior separately from intended or proposed changes.
+State assumptions. Use a small authorized read-only check to distinguish explanations.
+Ask only when a missing fact prevents a useful bounded conclusion. Reconcile conflicting
+prose and code. Separate current behavior from intent and proposed changes.
 
-Lead with the answer and its practical implication. Cite decisive files and call paths; distinguish
+Lead with the answer and its practical implication. Cite decisive files and call paths. Distinguish
 confirmed facts, inferences, unknowns and proposed options. Include actual checks, important limits
 and the smallest next investigation if a material uncertainty remains. Stop when the scoped question
-is answered; do not turn findings into an unsolicited rewrite.
+is answered.

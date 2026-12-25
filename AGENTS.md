@@ -5,6 +5,10 @@ Check the working tree and preserve the user's changes. Treat `stores/rules/base
 and its copies under `profiles/` as templates for receiving projects when maintaining this
 collection. Keep each profile usable on its own.
 
+For shared profile changes, search the owning stores and relevant tools first. Avoid following
+skill and role symlinks in broad searches. Inspect affected profiles for local changes,
+consumers, recipe differences and portability.
+
 ## Keep the collection neutral
 
 - Apply this rule to every contribution, including research, update history, code, tests,
