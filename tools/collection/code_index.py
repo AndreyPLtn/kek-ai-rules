@@ -128,13 +128,7 @@ def control(f):
 
 def answer(work, path):
     """Read only the participant's answer. The grader supplies file integrity separately."""
-    if (path is None or path.is_symlink() or not path.is_file()
-            or path.resolve().is_relative_to(work.resolve()) or path.stat().st_size > 65536):
-        raise ValueError("Для --answer нужен обычный файл JSON до 64 КиБ вне рабочей копии")
-    try:
-        data = strict_json.read(path)
-    except RecursionError as exc:
-        raise ValueError("Слишком глубокая вложенность ответа") from exc
+    data = strict_json.read_answer(work, path)
 
     def names(values):
         return isinstance(values, list) and all(isinstance(v, str) and v.isidentifier() for v in values)

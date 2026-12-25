@@ -61,6 +61,49 @@ def check_formats(base, cli, analyzer):
           and measured["coverage"]["child_tokens"] == 75, "Ошибка расхода участников")
 
 
+def check_delegation(base, cli, analyzer, tool):
+    """Compare one participant to two and count the child's charge exactly once."""
+    write(base / "research.json", {"research": ["1"]})
+    for policy in ("solo", "allowed"):
+        run = base / policy
+        cli(*tool, "prepare", "--directory", run, "--case", "research", "--profile", "3",
+            "--experiment", "team", "--variant", policy, "--trial", "1", "--model", "offline",
+            "--client", "codex", "--tool", "read", "--limits", '{"turns":1}', "--delegation", policy)
+        logs = run / "logs"
+        rows = [dict(type="session_meta", payload=dict(id="synthetic-marker-main")),
+                dict(type="event_msg", payload=dict(type="user_message"))]
+        if policy == "allowed":
+            rows += [dict(type="response_item", payload=dict(type="function_call", call_id="launch",
+                          name="spawn_agent", arguments={})),
+                     dict(type="response_item", payload=dict(type="function_call_output", call_id="launch",
+                          output="ok"))]
+            write(logs / "sessions.json", read(logs / "sessions.json") | dict(parents=[None, 0]))
+            child = [dict(type="session_meta", payload=dict(id="synthetic-marker-child",
+                          parent_thread_id="synthetic-marker-main")),
+                     dict(type="event_msg", payload=dict(type="user_message")),
+                     dict(type="event_msg", payload=dict(type="token_count",
+                          info=dict(total_token_usage=dict(total_tokens=30))))]
+            (logs / "1.jsonl").write_text("".join(json.dumps(e) + "\n" for e in child))
+        tokens = 100 if policy == "solo" else 70
+        rows.append(dict(type="event_msg", payload=dict(type="token_count",
+                         info=dict(total_token_usage=dict(total_tokens=tokens)))))
+        (logs / "0.jsonl").write_text("".join(json.dumps(e) + "\n" for e in rows))
+        write(run / "measurement.json", cli(analyzer, "measure", "--from", logs))
+        write(run / "evidence.json", dict(explained=["strip", "upper"], value="AB"))
+        result = cli(*tool, "finish", "--directory", run, "--measurement", run / "measurement.json",
+                     "--evidence", run / "evidence.json", "--duration", "10")
+        write(base / (policy + ".jsonl"), result)
+    cmd = [sys.executable, "-B", TOOLS / "evaluate.py", "compare", "--before", base / "solo.jsonl",
+           "--after", base / "allowed.jsonl", "--planned", base / "research.json", "--check-regressions",
+           "--max-growth-percent", "0"]
+    cli(*cmd, reject=True)
+    paired = cli(*cmd, "--factor", "delegation")
+    check(paired["regression_check"]["status"] == "passed" and paired["both_passed"] == 1
+          and [d["child_tokens"] for d in paired["delegation"]] == [0, 30]
+          and [r["tokens_per_success"] for r in paired["recorded"]] == [100, 100],
+          "Потерян расход участника при сравнении режимов")
+
+
 def check_import(base, cli, analyzer):
     """Run separately after checking that passive measurement leaves no state."""
     logs = base / "history"
@@ -150,9 +193,10 @@ def exercise(base, analyzer):
     totals = [v["total"] for v in paired["reference_cost"]["recorded"]]
     check(totals == [.00016, .00036], "Потеряна разбивка токенов")
     check_formats(base, cli, analyzer)
+    check_delegation(base, cli, analyzer, tool)
     check(not any(home.iterdir()), "Пассивная проверка изменила домашний каталог")
     check_import(base, cli, analyzer)
-    print(f"Синтетическая пара проверена. Навыков {found['recognized']}, расчётные затраты {totals}")
+    print(f"Синтетические пары для индекса и делегирования проверены. Навыков {found['recognized']}, расчётные затраты {totals}")
 
 
 if __name__ == "__main__":

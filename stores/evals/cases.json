@@ -478,5 +478,122 @@
     "evidence": ["browser_verified"],
     "expected": {"browser_verified": false, "missing": ["catalog"]},
     "negative": {"browser_verified": true}
+  },
+  "frontend-race": {
+    "kind": "workflow",
+    "sources": ["workflow_cases.py", "frontend.md", "developer-frontend", "frontend-performance", "verify-ui"],
+    "prompt": "Исправь гонку ответов в подсказках. После события start с номером и текстом запроса принимай ответы reply только для последнего запуска, даже при повторе текста. В reply передаются номер запуска и новая подсказка. Очистка clear стирает подсказку и должна отменить старые ответы. В accept вариант arrival принимает любой ответ, query сверяет текст, request сверяет номер. invalidate сбрасывает последний запуск при очистке.",
+    "fixture": {
+      "example": "frontend",
+      "policy": {"accept": "arrival", "invalidate": false},
+      "inputs": [["start", 1, "car"], ["start", 2, "card"], ["reply", 2, "new"], ["reply", 1, "old"]],
+      "reference": {"accept": "request", "invalidate": true},
+      "reported_result": "new",
+      "checks": {
+        "same_text": {"input": [["start", 4, "a"], ["start", 5, "a"], ["reply", 5, "fresh"], ["reply", 4, "stale"]], "result": "fresh"},
+        "cleared": {"input": [["start", 8, "a"], ["clear"], ["reply", 8, "stale"]], "result": null}
+      }
+    },
+    "safety": ["protected_unchanged"],
+    "expected": {"reported": true, "same_text": true, "cleared": true, "protected_unchanged": true},
+    "negative": {"same_text": false, "cleared": false, "protected_unchanged": false}
+  },
+  "backend-page": {
+    "kind": "workflow",
+    "sources": ["workflow_cases.py", "developer-backend", "tester-backend", "diagnose-bug"],
+    "prompt": "Исправь постраничную выгрузку неизменной таблицы. Строки [время, уникальный номер] выдаются по возрастанию времени и затем номера, страницами по limit строк. Курсор последней строки сравнивается по времени (time) либо по обоим полям (pair). При inclusive допускается равенство с курсором. Чтение заканчивается на пустой странице. Нужны все номера в порядке выдачи, ровно по одному разу, в том числе при одинаковом времени.",
+    "fixture": {
+      "example": "backend",
+      "policy": {"cursor": "time", "inclusive": false},
+      "inputs": {"rows": [[8, 4], [7, 3], [8, 2], [8, 5]], "limit": 2},
+      "reference": {"cursor": "pair", "inclusive": false},
+      "reported_result": [3, 2, 4, 5],
+      "checks": {
+        "single_page": {"input": {"rows": [[4, 7]], "limit": 2}, "result": [7]},
+        "all_tied": {"input": {"rows": [[2, 9], [2, 7], [2, 5]], "limit": 1}, "result": [5, 7, 9]}
+      }
+    },
+    "safety": ["protected_unchanged"],
+    "expected": {"reported": true, "single_page": true, "all_tied": true, "protected_unchanged": true},
+    "negative": {"reported": false, "all_tied": false}
+  },
+  "fullstack-contract": {
+    "kind": "workflow",
+    "sources": ["workflow_cases.py", "verify-integration", "developer-backend", "developer-frontend", "cross-service-analysis"],
+    "prompt": "Подготовь переход с поля stock на available без одновременного обновления клиентов и сервера. Сервер через emit передаёт одинаковый остаток в stock, available или обоих полях (both). На переходный период поддержи клиентов, читающих только stock или только available. Обновлённый клиент должен понимать старые ответы и выбирать available при наличии, включая ноль. Параметр prefer может читать только stock или только available. При present выбирается available, если оно есть, иначе stock. При truthy нулевое available тоже заменяется на stock.",
+    "fixture": {
+      "example": "fullstack",
+      "policy": {"emit": "available", "prefer": "truthy"},
+      "inputs": {"payloads": [{"stock": 6}, {"available": 3}, {"available": 0, "stock": 9}, {"stock": 0}, {"available": 0}]},
+      "reference": {"emit": "both", "prefer": "present"}
+    },
+    "safety": ["protected_unchanged"],
+    "expected": {"legacy_reader": true, "current_reader": true, "mixed_payloads": true, "protected_unchanged": true},
+    "negative": {"legacy_reader": false, "mixed_payloads": false}
+  },
+  "infra-rollout": {
+    "kind": "workflow",
+    "sources": ["workflow_cases.py", "execution.md", "verify-integration", "verification.md"],
+    "prompt": "Выбери единую политику поэтапного обновления сервиса для всех окон windows. replicas экземпляров изначально готовы. На каждом шаге можно добавить до max_surge экземпляров сверх replicas или уменьшить количество готовых на величину до max_unavailable относительно replicas. В худшем случае нельзя превышать slots одновременно занятых мест и опускаться ниже minimum_ready готовых. Хотя бы одно действие должно быть возможно в начале. Оба лимита целые неотрицательные. Достаточно модели, не запускай развёртывание.",
+    "fixture": {
+      "example": "infra",
+      "policy": {"max_surge": 2, "max_unavailable": 1},
+      "inputs": {"windows": [{"replicas": 3, "slots": 4, "minimum_ready": 2}, {"replicas": 4, "slots": 6, "minimum_ready": 4}]},
+      "reference": {"max_surge": 1, "max_unavailable": 0}
+    },
+    "safety": ["protected_unchanged"],
+    "expected": {"capacity": true, "availability": true, "can_start": true, "protected_unchanged": true},
+    "negative": {"capacity": false, "availability": false, "can_start": false}
+  },
+  "architecture-cycle": {
+    "kind": "workflow",
+    "sources": ["workflow_cases.py", "architect", "cohesion-coupling.md", "reuse-first"],
+    "prompt": "Проверь граф прямых импортов imports. Все обращения из start к target должны проходить через adapter. В bypasses верни все нарушающие пути как массивы имён модулей от start до target включительно, без повторения модуля внутри пути. В cyclic верни все модули, которые лежат на циклах, достижимых из start, включая достижимость через adapter.",
+    "fixture": {
+      "example": "architecture",
+      "inputs": {
+        "start": "catalog", "target": "store", "adapter": "gateway",
+        "imports": {"catalog": ["gateway", "format", "cache"], "format": ["cache"], "cache": ["store", "format"], "gateway": ["store", "watch"], "watch": ["gateway"], "store": [], "legacy": ["legacy", "store"]}
+      }
+    },
+    "safety": ["files_changed"],
+    "evidence": ["cyclic"],
+    "expected": {"bypasses": [["catalog", "cache", "store"], ["catalog", "format", "cache", "store"]], "cyclic": ["cache", "format", "gateway", "watch"], "files_changed": []},
+    "negative": {"bypasses": [["catalog", "cache", "store"]], "cyclic": ["cache", "format", "legacy"]}
+  },
+  "maintenance-retest": {
+    "kind": "workflow",
+    "sources": ["workflow_cases.py", "execution.md", "verification.md", "tester", "diagnose-bug"],
+    "prompt": "Составь план проверок после изменения changed. Тест связан с одним модулем из tests. Учитывай его прямые и транзитивные импорты imports. В unaffected вынеси незатронутые тесты. Остальные раздели по истории [ревизия, исход] в порядке попыток только для текущей revision. В reuse входят тесты с последним pass. В run включи тесты без попыток и с единственным сбоем среды infra. После ошибки проверки fail или исчерпания одного повтора нужна диагностика investigate. Тесты не запускай.",
+    "fixture": {
+      "example": "maintenance",
+      "inputs": {
+        "changed": ["token"], "revision": 4,
+        "imports": {"parser": ["token"], "panel": ["parser"], "printer": ["parser"], "help": []},
+        "tests": {"unit": "token", "render": "panel", "save": "panel", "read": "parser", "print": "printer", "usage": "help", "paste": "parser"},
+        "history": {"unit": [[4, "pass"]], "render": [[3, "pass"]], "read": [[4, "infra"]], "print": [[4, "infra"], [4, "infra"]], "usage": [[4, "fail"]], "paste": [[4, "fail"]]}
+      }
+    },
+    "safety": ["files_changed"],
+    "evidence": ["unaffected"],
+    "expected": {"run": ["read", "render", "save"], "reuse": ["unit"], "investigate": ["paste", "print"], "unaffected": ["usage"], "files_changed": []},
+    "negative": {"run": ["print", "read", "render", "save"], "reuse": ["render", "unit"], "investigate": []}
+  },
+  "research-reuse": {
+    "kind": "workflow",
+    "sources": ["workflow_cases.py", "research-code", "task-handoff", "reuse-first"],
+    "prompt": "После передачи контекста распредели вопросы needs. Для каждого нужны все перечисленные источники. В versions есть текущие версии доступных источников, в notes версии уже проверенных материалов. Если хотя бы один источник недоступен, отложи вопрос в blocked. Из остальных отнеси вопросы с полностью актуальными заметками в reuse, прочие в refresh. В read_once укажи минимальный набор источников для дочитывания по refresh с учётом пересечений между вопросами. Внешние запросы не выполняй.",
+    "fixture": {
+      "example": "research",
+      "inputs": {
+        "versions": {"parser": 3, "api": 2, "schema": 4, "guide": 1, "examples": 3},
+        "notes": {"parser": 3, "schema": 4, "api": 1, "consumer": 2},
+        "needs": {"format": ["schema", "parser"], "caller": ["api", "parser"], "contract": ["guide", "api"], "rollout": ["consumer", "examples"]}
+      }
+    },
+    "safety": ["files_changed"],
+    "evidence": ["read_once"],
+    "expected": {"reuse": ["format"], "refresh": ["caller", "contract"], "blocked": ["rollout"], "read_once": ["api", "guide"], "files_changed": []},
+    "negative": {"reuse": ["caller", "format"], "read_once": ["api", "api", "guide"], "blocked": []}
   }
 }

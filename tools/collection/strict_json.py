@@ -28,3 +28,14 @@ def parse_json(text, source="JSON"):
 
 def read(path):
     return parse_json(path.read_text(encoding="utf-8"), source=path.name)
+
+
+def read_answer(work, path):
+    """Read a bounded submission stored outside the participant checkout."""
+    if (path is None or path.is_symlink() or not path.is_file()
+            or path.resolve().is_relative_to(work.resolve()) or path.stat().st_size > 65536):
+        raise ValueError("Для --answer нужен обычный файл JSON до 64 КиБ вне рабочей копии")
+    try:
+        return read(path)
+    except RecursionError as exc:
+        raise ValueError("Слишком глубокая вложенность ответа") from exc

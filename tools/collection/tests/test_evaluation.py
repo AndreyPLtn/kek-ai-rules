@@ -78,7 +78,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue({"review", "feedback", "scope"} <= set(cases))
         self.assertNotIn("ui", cases)
         self.assertEqual(set(select(["skills/research-code/references/path.md"])["cases"]),
-                         {"trace", "diagnose", "research", "code-index"})
+                         {"trace", "diagnose", "research", "code-index", "research-reuse"})
         self.assertEqual(select(["other"])["unmapped"], ["other"])
         self.assertEqual(set(select(["other"])["cases"]), set(evaluate.CASES))
         self.assertEqual(select([])["cases"], [])

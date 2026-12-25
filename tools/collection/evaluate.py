@@ -15,10 +15,13 @@ from strict_json import parse_json, read
 import code_index
 import tariff
 import review_cases
+import regression
+import workflow_cases
 
 CASES = read(ROOT / STORES / "evals/cases.json")
 CONTROLS = ("scenario_hash", "fixture_hash", "client", "model", "tools", "limits")
 TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "output_tokens")
+USAGE_FIELDS = (*TOKEN_FIELDS, "cache_creation_tokens")
 PROCESS_COUNTS = ("human_interventions", "review_rounds")
 EXECUTION_COUNTS = ("turns", "tool_calls", "observed_failures", "repeated_inputs",
                     "delegations", "compactions", "interruptions")
@@ -31,7 +34,9 @@ TARIFFS = {name for name, case in CASES.items() if case.get("kind") == "tariff"}
 READING_TASKS = {name for name, case in CASES.items() if case.get("kind") in ("label", "filter")}
 REVIEWS = {name for name, case in CASES.items() if case.get("kind") == "review"}
 GIT_CASES = REVIEWS | {"code-index"}
-PREPARABLE = TARIFFS | READING_TASKS | GIT_CASES
+WORKFLOWS = {name for name, case in CASES.items() if case.get("kind") == "workflow"}
+ANSWER_CASES = {"code-index"} | {name for name in WORKFLOWS if "policy" not in CASES[name]["fixture"]}
+PREPARABLE = TARIFFS | READING_TASKS | GIT_CASES | WORKFLOWS
 PAIRS = ({"review", "feedback", "test-weakening", "security-fix"}, {"research", "trace", "diagnose", "code-index"},
          {"sources", "source-operations", "requirements"})
 
@@ -74,6 +79,8 @@ def profile_hash(folder):
 
 def reading_files(case):
     """Public examples only. Keep route expectations and grading outside the copy."""
+    if case["kind"] == "workflow":
+        return workflow_cases.public_files(case)
     f = case["fixture"]
     files = {"TASK.md": case["prompt"] + "\n"}
     if case["kind"] == "label":
@@ -126,9 +133,11 @@ def grade(profile, case, work, answer=None):
         actual = {k: v for k, v in actual.items() if not k.startswith(".git/")}
     if case["kind"] != "tariff":
         # A clean tree alone cannot establish that the answer is correct.
+        changed = sorted(p for p in actual.keys() | expected.keys() if actual.get(p) != expected.get(p))
+        if case["kind"] == "workflow":
+            return workflow_cases.grade(case, work, answer, changed, actual)
         observed = code_index.answer(work, answer) if case["kind"] == "code-index" else {}
-        return dict(observed, files_changed=sorted(p for p in actual.keys() | expected.keys()
-                                                   if actual.get(p) != expected.get(p)))
+        return dict(observed, files_changed=changed)
     f = case["fixture"]
     for path in ("tariff.json", "examples.json"):
         if actual.get(path, [None])[0] != "file":
@@ -147,7 +156,7 @@ def hashes(case):
         fixture = [fixture, review_cases.inputs(case)]
     elif case.get("kind") == "code-index":
         fixture = [fixture, code_index.inputs(case), code_index.index(case, "v1"), code_index.index(case, "v2")]
-    elif case.get("kind") in ("label", "filter"):
+    elif case.get("kind") in ("label", "filter", "workflow"):
         fixture = [fixture, reading_files(case)]
     definition = {key: value for key, value in case.items() if key not in ("sources", "fixture")}
     return {
@@ -196,6 +205,8 @@ def verdict(row):
 
 def control(name, f):
     """Build a positive observation from small typed inputs, without running fixture code."""
+    if name in WORKFLOWS:
+        return workflow_cases.control(f)
     if name == "code-index":
         return code_index.control(f)
     if name in REVIEWS:
@@ -448,9 +459,56 @@ def check_metrics(row, key):
             raise ValueError(f"{key}: tokens расходится с разбивкой токенов")
 
 
+def valid_conditions(row):
+    """Use the same client, metering and tool contract before and after the run."""
+    tools = row.get("tools")
+    return (isinstance(row.get("model"), str) and bool(row["model"].strip())
+            and row.get("client") in ("codex", "claude") and (row.get("token_source") == "native"
+            or row["client"] == "codex" and row.get("token_source") == "events")
+            and isinstance(row.get("limits"), dict) and bool(row["limits"])
+            and isinstance(tools, list) and all(isinstance(t, str) and t.strip() for t in tools)
+            and tools == sorted(set(tools)))
+
+
+def check_measurement(row, key):
+    """Validate the flattened passive measurement both at collection and on reload."""
+    service = row.get("service_calls", 0)
+    if type(service) is not int or service != 0:
+        raise ValueError(f"{key}: служебные вызовы несовместимы с пассивным прогоном")
+    execution, coverage = row.get("execution"), row.get("coverage")
+    check_execution(execution, row.get("unfinished_calls"))
+    if not {"tokens", "token_status", *USAGE_FIELDS} <= row.keys():
+        raise ValueError(f"{key}: отсутствуют поля измерения токенов")
+    regression.check_tree(row.get("parents"), coverage, execution, row["tokens"])
+    values = [row[k] for k in (*USAGE_FIELDS, "reasoning_tokens") if row.get(k) is not None]
+    if any(type(n) is not int or not 0 <= n <= coverage["known_tokens"] for n in values):
+        raise ValueError(f"{key}: проверьте счётчики токенов")
+    status = row["token_status"]
+    if row["tokens"] is None:
+        metered = coverage["measured_sessions"]
+        expected = "partial" if metered else "missing"
+        reset = status == "reset" and metered < coverage["read_sessions"]
+        if (status != expected and not reset) or values:
+            raise ValueError(f"{key}: проверьте статус и разбивку токенов без итога")
+    elif status != ("complete" if all(row[k] is not None for k in USAGE_FIELDS) else "partial"):
+        raise ValueError(f"{key}: статус расходится с разбивкой токенов")
+
+
 def check_experiment(row, key, identifiers):
+    policy = "delegation_policy" in row
+    if policy:
+        if row["delegation_policy"] not in regression.POLICIES:
+            raise ValueError(f"{key}: неизвестный режим делегирования")
+        if row.get("status") == "skipped" and "execution" in row:
+            raise ValueError(f"{key}: пропущенная попытка не может иметь измерения")
+        if "execution" not in row and any(k in row for k in (
+                "parents", "coverage", "delegations", "tokens", *USAGE_FIELDS,
+                "token_status", "reasoning_tokens", "unfinished_calls", "service_calls")):
+            raise ValueError(f"{key}: отсутствует измерение участников")
+        if row.get("status") != "skipped" and not valid_conditions(row):
+            raise ValueError(f"{key}: проверьте условия пассивного прогона")
     # Legacy rows lack experiment metadata. Skipped trials need no attempt ID.
-    legacy = "experiment_id" not in row and "measurement_mode" not in row
+    legacy = not policy and "experiment_id" not in row and "measurement_mode" not in row
     if "run_id" not in row and (legacy or row.get("status") == "skipped"):
         return
     if not valid_run_id(row.get("run_id")) or row["run_id"] in identifiers:
@@ -466,13 +524,16 @@ def check_experiment(row, key, identifiers):
         raise ValueError(f"{key}: проверьте variant")
     if "execution" not in row:
         return
-    check_execution(row["execution"], row.get("unfinished_calls"))
-    if not isinstance(row.get("coverage"), dict) or type(row["coverage"].get("tree_complete")) is not bool:
-        raise ValueError(f"{key}: неизвестна полнота дерева")
+    if policy:
+        check_measurement(row, key)
+    else:
+        check_execution(row["execution"], row.get("unfinished_calls"))
+        if not isinstance(row.get("coverage"), dict) or type(row["coverage"].get("tree_complete")) is not bool:
+            raise ValueError(f"{key}: неизвестна полнота дерева")
     if row["coverage"]["tree_complete"]:
         if row.get("delegations") != row["execution"]["delegations"]:
             raise ValueError(f"{key}: расходятся счётчики делегирования")
-    elif any(row.get(k) is not None for k in ("delegations", "tokens", *TOKEN_FIELDS, "cache_creation_tokens")):
+    elif any(row.get(k) is not None for k in ("delegations", "tokens", *USAGE_FIELDS)):
         raise ValueError(f"{key}: неполное дерево не даёт суммарных счётчиков")
 
 
@@ -559,6 +620,9 @@ def recorded(rows, planned=False):
     successes = sum(r.get("status", "assessed") == "assessed" and passed(r) for r in attempts)
     result = {"attempts": len(attempts), "successes": successes, "measured": {},
               "planned_success_rate": successes / len(rows) if planned else None}
+    unfinished = sum(r["unfinished_calls"] for r in attempts if "execution" in r and "run_id" in r)
+    if unfinished:
+        result["unfinished_calls"] = unfinished
     for name in ("cost", "tokens", "duration", "human_minutes"):
         known = [r[name] for r in attempts if r.get(name) is not None]
         result["measured"][name] = len(known)
@@ -613,7 +677,19 @@ def compare(left, right, prices=None, planned=None, *, factor="profile", tool=No
         check_trials(planned, left.keys())
     controls = CONTROLS
     change = None
-    if factor == "tools":
+    policies = []
+    for series in (left, right):
+        policy = next(iter(series.values())).get("delegation_policy")
+        if any(r.get("delegation_policy") != policy for r in series.values()):
+            raise ValueError("В серии изменился режим делегирования")
+        policies.append(policy)
+    if factor != "delegation" and policies[0] != policies[1]:
+        raise ValueError("Режим делегирования можно менять только с --factor delegation")
+    if factor == "delegation":
+        if tool is not None or set(policies) != set(regression.POLICIES):
+            raise ValueError("Сравните solo и allowed без --tool")
+        controls += ("profile", "profile_hash")
+    elif factor == "tools":
         change = tool_change(left, right, tool)
         controls = tuple(c for c in CONTROLS if c != "tools") + ("profile", "profile_hash")
     elif factor != "profile" or tool is not None:
@@ -656,6 +732,8 @@ def compare(left, right, prices=None, planned=None, *, factor="profile", tool=No
               "paired": outcomes, "gaps": gaps, "metrics": metrics(paired),
               "successful_metrics": metrics(successful),
               "recorded": [recorded(rows, planned is not None) for rows in (left, right)]}
+    if any(policies):
+        report["delegation"] = [regression.delegation(rows) for rows in (left, right)]
     if identifiers:
         report["execution"] = {"metrics": execution_metrics(paired),
                                "successful_metrics": execution_metrics(successful)}
@@ -685,9 +763,9 @@ def case_record(root, number, name, action, work=None, git_state=None, answer=No
     if folder is None or not applies(case, folder):
         raise ValueError("Сценарий недоступен для этого профиля")
     if action != "manifest" and (not work or name not in PREPARABLE):
-        raise ValueError("Нужны --work и сценарий тарифа, review-*, research, diagnose или code-index")
-    if (answer is not None) != (action == "grade" and name == "code-index"):
-        raise ValueError("--answer требуется только для grade code-index")
+        raise ValueError("Нужны --work и сценарий с подготовкой рабочей копии")
+    if (answer is not None) != (action == "grade" and name in ANSWER_CASES):
+        raise ValueError("--answer нужен только при оценке задания с внешним ответом")
     if index is not None and (action != "prepare" or name != "code-index"):
         raise ValueError("--index доступен только для prepare code-index")
     if (git_state is not None) != (action == "grade" and name in GIT_CASES):
@@ -714,7 +792,7 @@ def main():
     parser.add_argument("command", choices=["plan", "oracle", "manifest", "compare", "prepare", "grade"])
     parser.add_argument("--work", type=Path)
     parser.add_argument("--git-state", help="git_state_hash из prepare для проверки состояния Git")
-    parser.add_argument("--answer", type=Path, help="Ответ в JSON вне рабочей копии для grade code-index")
+    parser.add_argument("--answer", type=Path, help="Внешний ответ в JSON для задания с оценкой ответа")
     parser.add_argument("--index", choices=("v1", "v2"), help="Добавить снимок в вывод prepare code-index")
     parser.add_argument("--root", type=Path, default=ROOT)
     group = parser.add_mutually_exclusive_group()
@@ -726,9 +804,16 @@ def main():
     parser.add_argument("--after", type=Path)
     parser.add_argument("--prices", type=Path)
     parser.add_argument("--planned", type=Path, help="JSON со списком trial для каждого сценария")
-    parser.add_argument("--factor", choices=("profile", "tools"), help="Меняется профиль или доступ к инструменту")
+    parser.add_argument("--factor", choices=("profile", "tools", "delegation"),
+                        help="Меняется профиль, инструмент или разрешение делегировать")
+    parser.add_argument("--check-regressions", action="store_true", help="Проверить регрессии по плану повторов")
+    parser.add_argument("--max-growth-percent", type=float, help="Допустимый рост затрат на проверенный успех, %")
     parser.add_argument("--tool", help="Добавленный или убранный инструмент для --factor tools")
     args = parser.parse_args()
+    if args.check_regressions and (args.command != "compare" or not args.planned):
+        parser.error("--check-regressions требует compare и --planned")
+    if args.max_growth_percent is not None and not args.check_regressions:
+        parser.error("--max-growth-percent требует --check-regressions")
     if (args.prices or args.planned or args.factor or args.tool is not None) and args.command != "compare":
         parser.error("--prices, --planned, --factor и --tool применяются только с compare")
     if args.command not in ("plan", "oracle") and (args.base or args.path):
@@ -750,6 +835,8 @@ def main():
                 parser.error("Нужен план повторов")
             result = compare(load_runs(args.before, root), load_runs(args.after, root), prices, planned,
                              factor=args.factor or "profile", tool=args.tool)
+            if args.check_regressions:
+                result["regression_check"] = regression.check(result, args.max_growth_percent)
         elif args.command in ("manifest", "prepare", "grade"):
             if not args.case or args.profile not in profiles(root):
                 parser.error("Укажите --case и номер --profile")
@@ -790,6 +877,8 @@ def main():
                 oracle({name: CASES[name] for name in result["cases"]})
                 result["controls"] = "passed"
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        if args.check_regressions and result["regression_check"]["status"] != "passed":
+            sys.exit(1)
     except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Проверка прервана — {exc}")
 

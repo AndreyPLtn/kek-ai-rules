@@ -8,6 +8,7 @@ import tomllib
 from pathlib import Path
 
 import evaluate
+import regression
 from paths import ROOT, STORES
 from strict_json import parse_json, read
 
@@ -58,6 +59,8 @@ def prepare(args):
     row.update(schema_version=1, experiment_id=args.experiment, run_id=secrets.token_hex(16),
                trial=args.trial, variant=args.variant, client=args.client, model=args.model,
                tools=sorted(tools), limits=limits, measurement_mode="passive", token_source=args.format)
+    if getattr(args, "delegation", None) is not None:
+        row["delegation_policy"] = args.delegation
     write_new(folder / "run.json", row)
     logs = folder / "logs"
     logs.mkdir(mode=0o700)
@@ -80,42 +83,15 @@ def measurement(row, data):
             and evaluate.valid_run_id(data["run_id"]) and data["run_id"] == row["run_id"]
             and data["client"] == row["client"] and data["measurement_mode"] == row["measurement_mode"] == "passive"
             and data["format"] == row["token_source"] and data["format"] in ("native", "events"))
-    coverage, usage, execution = data["coverage"], data["usage"], data["execution"]
-    evaluate.check_execution(execution, data["unfinished_calls"])
-    require(type(data["service_calls"]) is int and data["service_calls"] >= 0)
-    if data["service_calls"]:
-        raise ValueError("Служебные вызовы обратной связи несовместимы с пассивным прогоном")
-    require(isinstance(coverage, dict) and set(coverage) == {
-        "sessions", "read_sessions", "measured_sessions", "tree_complete", "known_tokens",
-        "main_tokens", "child_tokens"})
-    numeric = ("sessions", "read_sessions", "measured_sessions", "known_tokens")
-    require(all(type(coverage[k]) is int and coverage[k] >= 0 for k in numeric))
-    n, read_count, metered = (coverage[k] for k in ("sessions", "read_sessions", "measured_sessions"))
-    complete = coverage["tree_complete"]
-    require(type(complete) is bool and 0 <= metered <= read_count <= n and 1 <= n <= 1024)
-    parents = data["parents"]
-    require(isinstance(parents, list) and len(parents) == n and parents[0] is None
-            and all(type(parent) is int and 0 <= parent < i for i, parent in enumerate(parents[1:], 1)))
-    require(not complete or read_count == n and execution["delegations"] == n - 1)
-    total, main, children = data["total_tokens"], coverage["main_tokens"], coverage["child_tokens"]
-    pieces = {"input_tokens", "cached_input_tokens", "cache_creation_tokens", "output_tokens"}
-    require(isinstance(usage, dict) and pieces | {"status"} <= usage.keys() <= pieces | {"status", "reasoning_tokens"})
-    for value in [total, main, children, *(v for k, v in usage.items() if k != "status")]:
-        require(value is None or type(value) is int and 0 <= value <= coverage["known_tokens"])
-    require((metered > 0 or coverage["known_tokens"] == 0 and main is None) and (metered != n or main is not None))
-    if total is None:
-        require(children is None and (not complete or metered < n))
-        require(usage["status"] in ("reset", "partial" if metered else "missing"))
-        require(all(v is None for k, v in usage.items() if k != "status"))
-    else:
-        require(complete and metered == n and children is not None and total == main + children == coverage["known_tokens"])
-        require(n != 1 or children == 0)
-        require(usage["status"] == ("complete" if all(usage[k] is not None for k in pieces) else "partial"))
+    usage = data["usage"]
+    fields = {"status", *evaluate.USAGE_FIELDS}
+    require(isinstance(usage, dict) and fields <= usage.keys() <= fields | {"reasoning_tokens"})
     metrics = {k: v for k, v in usage.items() if k != "status"}
-    metrics.update(parents=parents, tokens=total, token_status=usage["status"], coverage=coverage, execution=execution,
-                   unfinished_calls=data["unfinished_calls"])
-    if complete:
-        metrics["delegations"] = execution["delegations"]
+    metrics.update(parents=data["parents"], tokens=data["total_tokens"], token_status=usage["status"],
+                   coverage=data["coverage"], execution=data["execution"], unfinished_calls=data["unfinished_calls"])
+    evaluate.check_measurement(metrics | {"service_calls": data["service_calls"]}, row["run_id"])
+    if metrics["coverage"]["tree_complete"]:
+        metrics["delegations"] = metrics["execution"]["delegations"]
     evaluate.check_metrics(metrics, row["run_id"])
     return metrics
 
@@ -125,15 +101,15 @@ def check_manifest(row):
     keys = {"schema_version", "experiment_id", "run_id", "variant", "trial", "profile", "profile_hash",
             "scenario_id", "scenario_hash", "fixture_hash", "model", "client", "limits", "tools",
             "measurement_mode", "token_source"}
+    if "delegation_policy" in row:
+        keys.add("delegation_policy")
+        require(row["delegation_policy"] in regression.POLICIES)
     if row["scenario_id"] in evaluate.GIT_CASES:
         keys.add("git_state_hash")
     require(row.keys() == keys and type(row["schema_version"]) is int and row["schema_version"] == 1)
     require(evaluate.valid_run_id(row["run_id"]) and row["measurement_mode"] == "passive")
-    require(row["client"] in ("codex", "claude") and (row["token_source"] == "native"
-            or row["client"] == "codex" and row["token_source"] == "events"))
-    require(isinstance(row["limits"], dict) and row["limits"] and isinstance(row["tools"], list))
+    require(evaluate.valid_conditions(row))
     require(all(isinstance(row[k], str) and row[k].strip() for k in keys - {"tools", "limits", "schema_version"}))
-    require(all(isinstance(s, str) and s.strip() for s in row["tools"]) and row["tools"] == sorted(set(row["tools"])))
 
 
 def finish(args):
@@ -164,7 +140,7 @@ def finish(args):
             raise ValueError("План участников изменился. Повторите измерение")
         row.update(stats)
     if args.status == "assessed":
-        answer = folder / "answer.json" if name == "code-index" else None
+        answer = folder / "answer.json" if name in evaluate.ANSWER_CASES else None
         check = evaluate.case_record(root, number, name, "grade", folder / "work",
                                      row.get("git_state_hash"), answer)
         observed = check["observed"]
@@ -206,6 +182,8 @@ def main():
     start.add_argument("--client", choices=("codex", "claude"), required=True)
     start.add_argument("--format", choices=("native", "events"), default="native")
     start.add_argument("--tool", action="append", default=[])
+    start.add_argument("--delegation", choices=regression.POLICIES,
+                       help="Условие запуска. Доступ в самом клиенте настраивает организатор")
     start.add_argument("--index", choices=("v1", "v2"))
     source = end.add_mutually_exclusive_group(required=True)
     source.add_argument("--measurement", type=Path)
