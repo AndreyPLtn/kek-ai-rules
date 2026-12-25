@@ -8,7 +8,8 @@ CHECK_TARGETS := ai-check-roles ai-check-skills ai-check-links ai-check-portabil
                  ai-doctor ai-diff ai-sync ai-audit ai-gen-list ai-gen-check ai-gen-diff ai-gen
 
 .PHONY: help ai-check ai-check-neutrality ai-check-stores ai-inventory ai-test ai-eval-plan \
-        ai-eval-check ai-experiment-check ai-regression-check ai-routing ai-assemble ai-build $(CHECK_TARGETS)
+        ai-eval-check ai-experiment-check ai-diagnosis ai-diagnosis-check ai-regression-check \
+        ai-routing ai-assemble ai-build $(CHECK_TARGETS)
 help:
 	@printf '%s\n' 'Проверка среды и коллекции — ai-doctor, ai-check, ai-test' \
 	    'Отдельные проверки — ai-check-roles, ai-check-skills, ai-check-links, ai-check-portability' \
@@ -20,6 +21,8 @@ help:
 	    'Матрица — ai-gen-list, ai-gen-diff, ai-gen-check, ai-gen (запись)' \
 	    'Сценарии — ai-eval-plan [PROFILE=номер] [BASE=ветка или CHANGED=путь], ai-eval-check' \
 	    'Пассивный эксперимент — ai-experiment-check ANALYZER=путь_к_программе' \
+	    'Диагностика — ai-diagnosis RUNS=... [SIGNALS=...] [REVIEWS=...] [PLANNED=...] [MARKDOWN=1]' \
+	    'Проверка диагностики — ai-diagnosis-check ANALYZER=путь_к_программе [OUT=новый_каталог]' \
 	    'Проверка регрессий — ai-regression-check BEFORE=... AFTER=... PLANNED=... FACTOR=delegation' \
 	    'Выбор навыков — ai-routing PROFILE=номер [WORK=копия_без_эталонов] [EVENTS=каталог_журналов]' \
 	    'Руководство по командам — tools/README.md'
@@ -62,6 +65,15 @@ ai-eval-check:
 
 ai-experiment-check:
 	@$(PYTHON) -B tools/collection/tests/check_experiment.py "$$ANALYZER"
+
+ai-diagnosis-check:
+	@$(PYTHON) -B tools/collection/tests/check_diagnosis.py "$$ANALYZER" \
+	    $(if $(filter command line,$(origin OUT)),--output "$$OUT")
+
+ai-diagnosis:
+	@$(PYTHON) -B tools/collection/diagnosis.py --runs "$$RUNS" \
+	    $(if $(SIGNALS),--signals "$$SIGNALS") $(if $(REVIEWS),--reviews "$$REVIEWS") \
+	    $(if $(PLANNED),--planned "$$PLANNED") $(if $(filter 1,$(MARKDOWN)),--markdown)
 
 ai-regression-check:
 	@$(EVAL) compare --before "$$BEFORE" --after "$$AFTER" --planned "$$PLANNED" --check-regressions \

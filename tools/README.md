@@ -106,6 +106,25 @@ python3 -B tools/collection/evaluate.py prepare --root "$EXPORT/all" --profile 2
 Используй разные рабочие копии для каждой попытки. Храни план, ответы,
 оценки и журналы за пределами коллекции.
 
+### Разобрать причину ошибки
+
+Для [диагностики](../reference/sources/29-failure-analysis.md) нужен локальный измеритель
+с командами `diagnose` и `measure`. Попробуй на восьми учебных попытках в новом каталоге.
+
+```sh
+DEMO=$(mktemp -d)
+make ai-diagnosis-check ANALYZER="$ANALYZER" OUT="$DEMO/pilot"
+make ai-diagnosis RUNS="$DEMO/pilot/runs.jsonl" SIGNALS="$DEMO/pilot/signals.jsonl" \
+    REVIEWS="$DEMO/pilot/reviews.jsonl" MARKDOWN=1
+```
+
+Для собственных попыток сохрани вывод `diagnose --from "$RUN/logs"` вне `logs`
+и передай его в `experiment.py finish --diagnosis`. Собери ответы `finish` в `RUNS`.
+В `SIGNALS` передай один ответ `diagnose` или JSONL с одной записью на попытку.
+Без `SIGNALS` останутся результаты проверки и признаки в артефактах.
+Без `REVIEWS` причины останутся открытыми. По умолчанию выдаётся JSON.
+Для полной серии Lab укажи `PLANNED=stores/evals/diagnosis.json`.
+
 ### Проверить регрессии на сохранённых результатах
 
 [Подготовь пары](../reference/sources/28-delegation-experiments.md) с одним изменением

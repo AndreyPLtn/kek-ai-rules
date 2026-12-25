@@ -7,6 +7,7 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+import detectors
 import evaluate
 import regression
 from paths import ROOT, STORES
@@ -131,9 +132,15 @@ def finish(args):
     elif index.exists() or index.is_symlink():
         raise ValueError("Снимок не указан в условиях прогона")
     row["status"] = args.status
-    if args.measurement:
-        data = read(args.measurement)
+    diagnosis = getattr(args, "diagnosis", None)
+    if args.measurement or diagnosis:
+        source = read(args.measurement or diagnosis)
+        if diagnosis:
+            require(isinstance(source, dict) and "measurement" in source)
+        data = source["measurement"] if diagnosis else source
         stats = measurement(row, data)
+        if diagnosis:
+            detectors.signals(source)
         plan = read(folder / "logs/sessions.json")
         expected = {key: data[key] for key in ("schema_version", "run_id", "client", "format", "parents")}
         if evaluate.digest(plan) != evaluate.digest(expected):
@@ -187,6 +194,7 @@ def main():
     start.add_argument("--index", choices=("v1", "v2"))
     source = end.add_mutually_exclusive_group(required=True)
     source.add_argument("--measurement", type=Path)
+    source.add_argument("--diagnosis", type=Path, help="Взять только измерение из результата diagnose")
     source.add_argument("--unmeasured", action="store_true", help="Нет данных о расходе")
     end.add_argument("--status", choices=("assessed", "blocked", "failed", "interrupted"), default="assessed")
     end.add_argument("--evidence", type=Path)

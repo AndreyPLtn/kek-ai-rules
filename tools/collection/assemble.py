@@ -197,7 +197,7 @@ def build_all(root, specs, dest):
     for spec in specs.values():
         render(root, spec, dest / spec["output"], used=used)
     auxiliary = {"rules": set(), "docs": set(), "recipes": {paths.MANIFEST.name},
-                 "evals": {"cases.json", "routing.json"}}
+                 "evals": {"cases.json", "routing.json", "diagnosis.json"}}
     for kind, allowed in auxiliary.items():
         store = paths.store(root, kind)
         extras = {path for path in store.rglob("*") if path.is_file() and path not in used
