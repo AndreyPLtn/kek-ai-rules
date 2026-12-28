@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Create or evolve shared design tokens, themes and component variants across actual consumers. Use for shared visual contracts; skip local styling that does not change the system.
+description: Identify shared design patterns across existing screens or evolve tokens, themes and component variants across consumers. Skip local styling that does not change the system.
 ---
 
 # Evolve a design system
@@ -9,6 +9,10 @@ Follow `.agents/frontend.md` and the active role's edit ownership. Begin with ex
 actual needs. This skill does not mandate a new component library, token generator or documentation app.
 
 ## Find the canonical owners
+
+When asked to infer shared rules from existing screens or map inconsistent implementations before
+migration, use [existing UI analysis](references/existing-ui-analysis.md). For analysis only,
+report the evidence, exceptions and candidates without changing components or tokens.
 
 Inspect design guidance, token definitions, theme providers, resets/global styles, component APIs,
 assets and public consumers as relevant. Discover the project's ownership and generation conventions;

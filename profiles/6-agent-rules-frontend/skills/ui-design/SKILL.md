@@ -1,9 +1,14 @@
 ---
 name: ui-design
-description: Create or substantially refine web interface composition, visual hierarchy, typography and emphasis. Use for new screens and visual redesigns; preserve existing direction for local corrections.
+description: Design new web screens, refine visual hierarchy or establish a reference before porting a UI. Preserve accepted decisions during migration. Skip local corrections and verification-only requests.
 ---
 
-# Design a web interface
+# Design or reproduce a web interface
+
+Before porting a screen or documenting what a working UI must preserve, use
+[live reference](references/live-reference.md). For interaction or animation fidelity, use
+[motion and interactions](references/motion-and-interactions.md). A reference-only request
+ends with observations, acceptance criteria and gaps.
 
 When an external `design` reference is relevant, match the file, frame or component,
 state and revision. Use `document` or `issue` for accepted behavior. A static preview

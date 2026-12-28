@@ -14,6 +14,10 @@ Continue through authorized implementation without an extra approval gate; do no
 choices. A local copy/color/spacing correction → Developer → targeted verification. It does not need
 an Architect, a complete UX audit, an external mockup or a Designer handoff.
 
+For a port that preserves an accepted interface, use `ui-design` to establish the reference
+before changing the screen. Developer retains the accepted choices. Use `verify-ui` to compare
+the result. Start there directly when asked only to check a completed port.
+
 For shared themes/components, identify changed roles, states and actual consumers with `design-system`.
 Architect participates only when software obligations materially change.
 

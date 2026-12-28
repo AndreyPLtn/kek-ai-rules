@@ -1,6 +1,6 @@
 ---
 name: verify-ui
-description: Verify rendered web UI and interactions after appearance or behavior changes, including local visual fixes. Scope checks to affected scenarios, states, themes and consumers; do not initiate a redesign.
+description: Verify rendered web UI and interactions after changes, compare a port with its reference or check a local visual fix. Scope checks to affected scenarios, states, themes and consumers.
 ---
 
 # Verify a web interface
@@ -12,7 +12,8 @@ requirements, including actual contrast for color changes. Report the scenario, 
 If a browser is unavailable, state what remains unverified.
 
 For wider UI changes follow `.agents/frontend.md`. Check behavior independently of the author's
-report. Return production defects to the implementation owner.
+report. Return production defects to the implementation owner. Verification alone does not
+authorize edits or a redesign.
 
 ## Establish scope and environment
 
@@ -48,10 +49,9 @@ do not require a full Cartesian product for every edit.
 
 ## Compare and report
 
-For reference fidelity or visual regressions, compare against an appropriate reviewed baseline or
-accepted design. Control viewport, browser/platform, fonts, data, time and animations as relevant.
-Saving a screenshot is not an automated comparison. Do not refresh a baseline solely to hide an
-unexplained difference; review intended changes and keep expectations tied to the task.
+For a port, requested reference match or visual regression, use
+[visual comparison](references/visual-comparison.md). Replay affected interactions independently
+of the image comparison. A local correction alone needs only the targeted check above.
 
 Report the checked route/scenario, relevant state, theme, width/browser, actual commands and artifacts,
 findings, skipped checks and remaining risk. An issue needs a concrete expected/actual difference and

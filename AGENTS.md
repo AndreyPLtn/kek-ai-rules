@@ -108,3 +108,11 @@ claims. Check proposed changes against the implementation and the user's task.
 - For a portable template update, write a dated entry covering affected profiles, behavior changes
   and actual checks. Link it at the top of the [update log](reference/template-updates/README.md).
   If scope is restricted to a profile directory, report the skipped log entry.
+- In research articles under `reference/sources/` that describe an agent workflow, include
+  a compact `mermaid` flowchart of the process studied. Check each path against the source
+  material and distinguish proposed adaptations from the original process.
+- When an update changes how an agent works, include a compact `mermaid` flowchart of the
+  workflow adopted by the profile in the dated entry under `reference/template-updates/`.
+  Check each path against the owning instructions. Report actual checks separately.
+- In both diagrams, use Russian labels for the trigger, actions, decisions, repeat checks
+  and outcomes as applicable.
