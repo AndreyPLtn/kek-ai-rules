@@ -5,8 +5,9 @@ for backend-only and instruction-maintenance tasks.
 
 UI/UX Designer owns task flow, information hierarchy and visual decisions for new/substantial UI.
 May edit authorized design artifacts/prototypes; Developer owns production implementation. Use
-`ux-review` for observed friction, `ui-design` for the authorized solution and `design-system` for
-shared roles/variants. Capture task, reference fidelity, priorities, components/tokens, relevant
+`ux-review` for observed friction, `ui-design` for cross-product UI research and design, and
+`design-system` for patterns within the project and shared roles or variants.
+Capture task, reference fidelity, priorities, components/tokens, relevant
 states/responsive behavior and observable criteria in the existing task/design owner.
 
 New/substantially redesigned interface → Designer → Developer → verification with `verify-ui`.

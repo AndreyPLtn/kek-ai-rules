@@ -1,9 +1,14 @@
 ---
 name: ui-design
-description: Design new web screens, refine visual hierarchy or establish a reference before porting a UI. Preserve accepted decisions during migration. Skip local corrections and verification-only requests.
+description: Research and compare UI patterns across products, recommend an interaction, design or redesign web screens, or establish a reference before a port. Skip local corrections and verification-only requests.
 ---
 
-# Design or reproduce a web interface
+# Research, design or reproduce a web interface
+
+Use [comparative research](references/comparative-research.md) when asked how other products
+solve a UI task, even without a design request. During design, use it only if outside evidence
+could resolve a consequential open choice. For research alone, report the findings and stop.
+Keep accepted choices during implementation and migration.
 
 Before porting a screen or documenting what a working UI must preserve, use
 [live reference](references/live-reference.md). For interaction or animation fidelity, use
@@ -28,8 +33,8 @@ approach from the product and audience evidence; label assumptions instead of in
 Capture only consequential decisions: focal information/action, supporting hierarchy, layout, component
 choices, token roles, responsive transformations, interaction/content states and verification criteria.
 Use the existing task note or design owner; do not require a separate document for every screen.
-Proceed under existing authorization. Compare alternatives or ask for a decision only when an
-unresolved choice materially changes the product or exceeds delegated authority.
+Proceed under existing authorization. Compare alternatives on request or for a consequential
+open choice. Ask for a decision only when such a choice exceeds delegated authority.
 
 ## Shape and implement the authorized solution
 

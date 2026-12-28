@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Identify shared design patterns across existing screens or evolve tokens, themes and component variants across consumers. Skip local styling that does not change the system.
+description: Identify shared design patterns across the project's screens or evolve tokens, themes and component variants across consumers. Skip local styling that does not change the system.
 ---
 
 # Evolve a design system

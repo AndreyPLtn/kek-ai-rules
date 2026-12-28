@@ -15,8 +15,10 @@ preserve. Reuse an adequate reviewed reference. Skip this procedure for a local 
 
 ## Collect repeatable evidence
 
-1. Before editing, identify the starting state, data, theme, browser, viewport and zoom. Check
-   representative narrow and wide layouts and both sides of any affected layout transition.
+1. Before editing, record the starting state, data, theme, browser, viewport and zoom. Include
+   platform, fonts, device pixel ratio, scroll position and time when they affect the comparison.
+   Distinguish a resized window, emulation and a physical device. Check representative narrow
+   and wide layouts and both sides of any affected layout transition.
    Record what moves, wraps, collapses or becomes scrollable and which actions remain reachable.
 2. Locate the main regions, reading order, component boundaries and overlays. Capture the overall
    layout and relevant details after fonts and content settle. Check for missing lazy content.

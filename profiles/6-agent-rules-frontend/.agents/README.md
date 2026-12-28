@@ -27,8 +27,8 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 | Choose reuse, extension or extraction for shared behavior, or select a dependency or adapter | [reuse-first](skills/reuse-first/SKILL.md) |
 | Audit or change documentation, reconcile affected guidance, or generate requested architecture views | [maintain-docs](skills/maintain-docs/SKILL.md) |
 | Usability, flow or density audit | [ux-review](skills/ux-review/SKILL.md) |
-| New or redesigned UI, or establish what to preserve before porting a screen | [ui-design](skills/ui-design/SKILL.md) |
-| Identify shared design patterns across screens or change tokens, themes or variants | [design-system](skills/design-system/SKILL.md) |
+| Compare how other products solve a UI task, design or redesign a screen, or record what a port must preserve | [ui-design](skills/ui-design/SKILL.md) |
+| Identify shared patterns across the project's screens or change tokens, themes or variants | [design-system](skills/design-system/SKILL.md) |
 | Check UI rendering and interaction after changes, including ports and local fixes | [verify-ui](skills/verify-ui/SKILL.md) |
 | Complex reusable React API, only in React projects | [react-composition](skills/react-composition/SKILL.md) |
 | Specific web performance complaint, observed performance regression or requested performance audit | [frontend-performance](skills/frontend-performance/SKILL.md) |
