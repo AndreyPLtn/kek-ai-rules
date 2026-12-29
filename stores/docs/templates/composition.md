@@ -13,9 +13,9 @@
 4. Согласуй, кто отвечает за общие требования, контракты, токены дизайна, генерируемые файлы,
    версии зависимостей и тестовые данные.
 
-При добавлении Frontend к Fullstack Team понадобятся `.agents/frontend.md` и `dev_doc/frontend.md`.
+При добавлении Frontend к Fullstack Team понадобятся `.agents/frontend.md` и `docs/frontend.md`.
 В обратном направлении перенеси правила из `.agents/team/` и добавь ссылки на них в
-`dev_doc/workflow.md`. Для Multi-repo перенеси `.agents/knowledge/` вместе с `dev_doc/multi-repo.md`.
+`docs/workflow.md`. Для Multi-repo перенеси `.agents/knowledge/` вместе с `docs/multi-repo.md`.
 В этом сочетании используй `research-code` в одном проекте, а `cross-service-analysis` для анализа
 связей между репозиториями с независимыми версиями.
 

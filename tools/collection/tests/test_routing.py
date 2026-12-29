@@ -100,7 +100,7 @@ class RoutingTests(unittest.TestCase):
             self.assertFalse(check(mixed)["passed"])
         self.assertFalse(check(good[1:])["passed"])
         for change in (dict(command=None), dict(command=" "), dict(exit_code=False),
-                       dict(command="cat dev_doc/evals.md"), dict(aggregated_output=None)):
+                       dict(command="cat docs/evals.md"), dict(aggregated_output=None)):
             item = read(skill)
             item["item"].update(change)
             self.assertFalse(check(trace(item))["passed"])
@@ -175,11 +175,11 @@ class RoutingTests(unittest.TestCase):
             folder = Path(tmp)
             work = folder / "work"
             routing.copy_for_evaluation(self.general, work)
-            self.assertFalse((work / "dev_doc/evals.md").exists())
+            self.assertFalse((work / "docs/evals.md").exists())
             self.assertTrue((work / ".agents/skills/diagnose-bug").is_symlink())
             (folder / "plan.json").write_text(json.dumps(self.plan))
             self.assertTrue(routing.replay(self.general, folder, work)["work_checked"])
-            (work / "dev_doc/evals.md").write_text("answer key")
+            (work / "docs/evals.md").write_text("answer key")
             with self.assertRaises(ValueError):
                 routing.replay(self.general, folder, work)
 
@@ -205,7 +205,7 @@ class RoutingTests(unittest.TestCase):
             self.assertFalse(routing.replay(self.general, folder)["passed"])
             tests.write_text(original.replace(self.plan["prompts"]["tests"].split()[-1], "wrong"))
             self.assertFalse(routing.replay(self.general, folder)["passed"])
-            leaked = trace(read((self.general / "dev_doc/evals.md").read_text()), thread="tests",
+            leaked = trace(read((self.general / "docs/evals.md").read_text()), thread="tests",
                            tag=self.plan["prompts"]["tests"].split()[-1])
             tests.write_text("\n".join(map(json.dumps, leaked)))
             self.assertTrue(routing.replay(self.general, folder)["cases"]["tests"]["exposed_evals"])

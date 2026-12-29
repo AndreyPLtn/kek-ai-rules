@@ -13,7 +13,10 @@ skills = [
   "maintain-docs", "capture-lessons",
 ]
 rules = []
-docs = ["examples/local-pilot.md", "orchestration-analysis.md"]
+docs = [
+  "orchestration/README.md", "orchestration/analysis.md",
+  "orchestration/counters.md", "orchestration/examples/local-pilot.md",
+]
 
 matrix = [
   "intro", "contract", "revoke", "tests",
@@ -30,4 +33,3 @@ evals = [
 
 [fragments]
 rows = "lab-rows"
-links = "lab-links"

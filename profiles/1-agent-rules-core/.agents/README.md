@@ -20,5 +20,6 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 | Fixed-diff read-only review, changes since a previous review or verification of a standalone finding unless a specialized route applies | [review-change](skills/review-change/SKILL.md) |
 | Continuation or handoff | [task-handoff](skills/task-handoff/SKILL.md) |
 
-Keep checkpoints only when useful and authorized. Reserve [setup](../dev_doc/setup.md) and
-[AGENTS_README](../AGENTS_README.md) for bundle maintenance. Do not read sibling profiles.
+Keep checkpoints only when useful and authorized. Consult the [README](../README.md)
+as needed. Read [profile setup](../docs/setup.md) when installing or maintaining the profile.
+Do not read sibling profiles.

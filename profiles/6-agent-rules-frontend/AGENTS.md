@@ -12,6 +12,9 @@
   when available. Edit sources, preserve unrelated work and keep local writes and formatters scoped.
   Preserve staged and unstaged hunks separately. Never restage a partially staged file wholesale.
   Check both diffs after an authorized index change.
+- When writing documentation, follow local conventions. Otherwise keep the overview and quick
+  start in `README.md` and link guides from `docs/README.md`. For a topic with several pages,
+  use a short `docs/<domain>/README.md` linking to the details. Check links after moves.
 - Prefer the smallest coherent solution. Justify new abstractions or dependencies by real needs.
   Check [cohesion and coupling](.agents/cohesion-coupling.md) when module boundaries change.
 - Verify affected behavior by risk. Confirm selected cases ran. Report results, skips and risk.

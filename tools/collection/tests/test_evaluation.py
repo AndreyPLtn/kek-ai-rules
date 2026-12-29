@@ -50,7 +50,23 @@ class EvaluationTests(unittest.TestCase):
                     evaluate.prepare(profile, evaluate.CASES["research"], export / "work")
                 evaluate.prepare(profile, evaluate.CASES["research"], work)
                 self.assertTrue((work / "TASK.md").is_file())
-                self.assertFalse((work / "dev_doc/evals.md").exists())
+                self.assertFalse((work / "docs/evals.md").exists())
+
+    def test_archived_evaluation_criteria_stay_out_of_the_work_copy(self):
+        source = evaluate.profiles(ROOT)[2]
+        profile = self.root / "archive" / source.name
+        shutil.copytree(source, profile, symlinks=True)
+        (profile / "docs").rename(profile / paths.ARCHIVED_EVALS.parent)
+        case = evaluate.CASES["research"]
+        work = self.root / "work"
+        evaluate.prepare(profile, case, work)
+        self.assertFalse((work / paths.ARCHIVED_EVALS).exists())
+        self.assertEqual(evaluate.grade(profile, case, work), {"files_changed": []})
+        (profile / "docs").mkdir()
+        (profile / "docs/evals.md").write_text("duplicate")
+        with self.assertRaisesRegex(ValueError, "ровно один"):
+            evaluate.prepare(profile, case, self.root / "ambiguous")
+        self.assertFalse((self.root / "ambiguous").exists())
 
     def test_prepare_protects_the_selected_archive_and_collection(self):
         source = evaluate.profiles(ROOT)[2]
@@ -221,7 +237,7 @@ class EvaluationTests(unittest.TestCase):
                 with self.subTest(case=name, profile=number):
                     work = self.root / (name + str(number))
                     evaluate.prepare(profile, case, work)
-                    self.assertFalse((work / "dev_doc/evals.md").exists())
+                    self.assertFalse((work / "docs/evals.md").exists())
                     self.assertEqual((work / "TASK.md").read_text().strip(), case["prompt"])
                     self.assertNotIn(case["route"], (work / "TASK.md").read_text())
                     self.assertEqual(evaluate.grade(profile, case, work), {"files_changed": []})

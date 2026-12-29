@@ -33,7 +33,7 @@ class TariffTests(unittest.TestCase):
         for name in sorted(evaluate.TARIFFS):
             with self.subTest(case=name):
                 case, work = self.prepare(name)
-                self.assertFalse((work / "dev_doc/evals.md").exists())
+                self.assertFalse((work / "docs/evals.md").exists())
                 self.assertFalse((work / ".agents/tools").exists())
                 self.assertFalse((work / "tools").exists())
                 self.assertTrue((work / ".agents/skills/task-handoff").resolve().is_relative_to(work))

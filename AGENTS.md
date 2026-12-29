@@ -28,7 +28,7 @@ consumers, recipe differences and portability.
 
 - **Analysis or review.** Check claims against the repository and pending changes. Report findings
   with paths, assumptions and material disagreements. Edit only when asked.
-- **One profile.** Read its `AGENTS_README.md`, `.agents/README.md` and the file that owns the rule.
+- **One profile.** Read its `README.md`, `.agents/README.md` and the file that owns the rule.
   Respect a single-profile scope. Report relevant differences in other copies.
 - **Shared rule or packaging.** Start with the [store map](stores/README.md)
   and [profile recipes](stores/recipes/README.md). Run `make ai-audit` and inspect pending
@@ -59,8 +59,10 @@ consumers, recipe differences and portability.
 - **Inside a portable profile.** Put project-wide obligations in its `AGENTS.md`, shared workflow
   in `.agents/workflow.md`, specialization in `.agents/profile.md` and triggers in `.agents/README.md`.
   Keep local role files in `.agents/roles/` and align client adapters using the
-  [setup guide](profiles/2-agent-rules-general/dev_doc/setup.md).
-  Put human-facing guides and evaluations in `dev_doc/` and keep `AGENTS_README.md` consistent.
+  [setup guide](profiles/2-agent-rules-general/docs/setup.md).
+  Keep the overview and quick start in `README.md`. Link guides and evaluations from
+  `docs/README.md`. For a multi-page topic, link a concise `docs/<domain>/README.md` there
+  and keep the details in separate pages.
 - **Collection tools.** Keep build, sync and verification code in [tools/collection/](tools/README.md)
   and its tests in `tools/collection/tests/`. Maintain shared layout paths in `tools/collection/paths.py`.
 - **Collection sources.** Edit the selected `stores/recipes/<slug>/profile.toml` for membership,
@@ -102,7 +104,7 @@ claims. Check proposed changes against the implementation and the user's task.
   and routes after a move. For shared changes, compare the affected copies and their intended differences.
 - For a new profile or packaging change, copy the profile with hidden files and symlinks to a temporary
   directory. Verify that router links, roles, skills and adapters resolve within the copy.
-- For behavior changes, run or extend a scenario in the profile's `dev_doc/evals.md`. For routing
+- For behavior changes, run or extend a scenario in the profile's `docs/evals.md`. For routing
   changes, also check a similar task that should skip the route. Report structural checks, portability,
   actual client discovery and observed behavior separately. [Evaluation method](reference/sources/07-evaluation-and-compatibility.md)
 - For a portable template update, write a dated entry covering affected profiles, behavior changes

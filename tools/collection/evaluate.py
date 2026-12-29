@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from catalog import copy_for_evaluation, profiles_in
-from paths import PROFILES, ROOT, STORES
+from paths import PROFILES, ROOT, STORES, evaluation_path
 from strict_json import parse_json, read
 import code_index
 import tariff
@@ -117,7 +117,7 @@ def grade(profile, case, work, answer=None):
     if work.is_symlink() or not work.is_dir():
         raise ValueError("Нужен каталог с результатом")
     expected = snapshot(profile)
-    expected.pop("dev_doc/evals.md")
+    expected.pop(evaluation_path(profile).as_posix())
     if case["kind"] == "code-index":
         base, update, dirty = code_index.inputs(case)
         files = base | update | dirty

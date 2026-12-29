@@ -33,5 +33,6 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 | Complex reusable React API, only in React projects | [react-composition](skills/react-composition/SKILL.md) |
 | Specific web performance complaint, observed performance regression or requested performance audit | [frontend-performance](skills/frontend-performance/SKILL.md) |
 
-Keep checkpoints only when useful and authorized. Reserve [setup](../dev_doc/setup.md) and
-[AGENTS_README](../AGENTS_README.md) for bundle maintenance. Do not read sibling profiles.
+Keep checkpoints only when useful and authorized. Consult the [README](../README.md)
+as needed. Read [profile setup](../docs/setup.md) when installing or maintaining the profile.
+Do not read sibling profiles.

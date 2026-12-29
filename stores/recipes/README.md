@@ -17,12 +17,12 @@
 | `threads`, `capacity` | Лимит Codex и необязательная поясняющая заметка `team` |
 | `workflow` | Вариант `core` или `standard` для процесса и руководства по источникам |
 | `roles`, `skills` | Имена каталогов ролей и навыков. Порядок навыков задаёт порядок в таблице маршрутов |
-| `rules`, `docs` | Пути внутри `stores/rules/extensions/` и `stores/docs/extensions/`. Получатели — `.agents/` и `dev_doc/` |
+| `rules`, `docs` | Пути внутри `stores/rules/extensions/` и `stores/docs/extensions/`. Получатели — `.agents/` и `docs/` |
 | `matrix`, `evals` | Группы строк и блоки [сценариев](../evals/README.md) в порядке сборки |
 | `[fragments]` | Имена дополнений к [документации](../docs/README.md) без расширения |
 | `[route_suffix]` | Уточнение общего условия. В Multi-repo обычное исследование ограничено одним проектом |
 
-Для примера сравни [состав Frontend](frontend/profile.toml) с [его паспортом](../../profiles/6-agent-rules-frontend/AGENTS_README.md).
+Для примера сравни [состав Frontend](frontend/profile.toml) с [его паспортом](../../profiles/6-agent-rules-frontend/README.md).
 Пути в Markdown специализаций рассчитаны на собранные файлы внутри проекта.
 
 [Снимок последней синхронизации](manifest.json) помогает обнаружить локальную правку перед заменой.

@@ -36,7 +36,7 @@ class WorkflowCases(unittest.TestCase):
                 case = evaluate.CASES[name]
                 public = case["fixture"]["inputs"]
                 self.assertEqual(json.loads((work / "inputs.json").read_text()), public)
-                self.assertFalse((work / "dev_doc/evals.md").exists())
+                self.assertFalse((work / "docs/evals.md").exists())
                 self.assertNotIn("reference", (work / "TASK.md").read_text())
                 if name in evaluate.ANSWER_CASES:
                     answer = args.directory / "answer.json"

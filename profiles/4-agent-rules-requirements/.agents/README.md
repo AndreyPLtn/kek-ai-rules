@@ -28,5 +28,6 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 | Audit or change documentation, reconcile affected guidance, or generate requested architecture views | [maintain-docs](skills/maintain-docs/SKILL.md) |
 | Ambiguity affecting acceptance, or a request to draft or review acceptance criteria for a material requirement | [analyze-requirements](skills/analyze-requirements/SKILL.md) |
 
-Keep checkpoints only when useful and authorized. Reserve [setup](../dev_doc/setup.md) and
-[AGENTS_README](../AGENTS_README.md) for bundle maintenance. Do not read sibling profiles.
+Keep checkpoints only when useful and authorized. Consult the [README](../README.md)
+as needed. Read [profile setup](../docs/setup.md) when installing or maintaining the profile.
+Do not read sibling profiles.

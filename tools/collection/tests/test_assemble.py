@@ -150,7 +150,7 @@ class AssemblyTests(unittest.TestCase):
     def test_lost_guides_sections_new_files_and_specialized_routes(self):
         root = self.collection()
         ps = catalog.profiles(root)
-        guide = ps[6] / "dev_doc/frontend.md"
+        guide = ps[6] / "docs/frontend.md"
         guide.unlink()
         (ps[6] / "Makefile").write_text("")
         (ps[6] / ".agents/front-extra.md").write_text("unregistered")
@@ -159,7 +159,7 @@ class AssemblyTests(unittest.TestCase):
         local.write_text("local")
         (ps[1] / ".agents/workflow.md").write_text("")
         (ps[2] / ".agents/verification.md").write_text("different")
-        evals = ps[6] / "dev_doc/evals.md"
+        evals = ps[6] / "docs/evals.md"
         evals.write_text(evals.read_text().split("## Полное и повторное ревью")[0])
         router = ps[7] / ".agents/README.md"
         router.write_text(router.read_text().replace("Verify joined behavior", "Skip this review"))
@@ -212,7 +212,7 @@ class AssemblyTests(unittest.TestCase):
         self.assertTrue((general / ".agents/skills/verify-integration").is_symlink())
         self.assertFalse(check.metadata(root))
         count = len(recipes.load(root)[2]["skills"])
-        self.assertIn(f"{general.name}/AGENTS_README.md) | {count} |", check.render(check.inventory(root)))
+        self.assertIn(f"{general.name}/README.md) | {count} |", check.render(check.inventory(root)))
 
     def test_previous_layout_preserves_conflicts_and_migrates_on_sync(self):
         root = self.collection()

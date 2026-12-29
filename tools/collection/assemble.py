@@ -77,9 +77,9 @@ def render(root, spec, dest, providers=(), used=None):
     for rel in BASE:
         target = rel if rel in ("AGENTS.md", "CLAUDE.md", "Makefile") else ".agents/" + rel
         write(target, source(rules / "base" / rel))
-    for kind, store, folder in (("rules", rules, ".agents"), ("docs", docs, "dev_doc")):
+    for kind, store, folder in (("rules", rules, Path(".agents")), ("docs", docs, paths.PROFILE_DOCS)):
         for rel in spec[kind]:
-            write(Path(folder) / rel, source(store / "extensions" / rel))
+            write(folder / rel, source(store / "extensions" / rel))
     workflow = spec["workflow"]
     write(".agents/workflow.md", source(rules / "workflows" / (workflow + ".md")))
     write(".agents/profile.md", source(profile / "profile.md"))
@@ -99,15 +99,16 @@ def render(root, spec, dest, providers=(), used=None):
     counts = (plural(len(skills), ("навык", "навыка", "навыков")) + ", " +
               plural(len(roles), ("роль", "роли", "ролей")))
     templates = docs / "templates"
-    write("AGENTS_README.md", template(templates / "passport.md", title=spec["title"],
+    write(paths.PROFILE_README, template(templates / "passport.md", title=spec["title"],
           purpose=spec["purpose"], difference=spec["difference"], counts=counts, guide=fragment("guide"),
           security=source(docs / "fragments/security.md") if "security-review" in skills else ""))
-    write("dev_doc/README.md", template(templates / "index.md", rows=fragment("rows"), links=fragment("links")))
-    write("dev_doc/composition.md", source(templates / "composition.md"))
+    write(paths.PROFILE_DOCS / "README.md", template(templates / "index.md",
+          rows=fragment("rows"), links=fragment("links")))
+    write(paths.PROFILE_DOCS / "composition.md", source(templates / "composition.md"))
     for name in ("terms", "setup", "workflow", "sources"):
         value = (source(docs / "fragments" / (workflow + "-sources.md"))
                  if name == "sources" else fragment(name))
-        write(f"dev_doc/{name}.md", template(templates / (name + ".md"), **{name: value}))
+        write(paths.PROFILE_DOCS / (name + ".md"), template(templates / (name + ".md"), **{name: value}))
 
     matrix = tomllib.loads(source(evaluation / "matrix.toml"))
     text = ""
@@ -118,13 +119,13 @@ def render(root, spec, dest, providers=(), used=None):
     for key in spec["evals"]:
         part = source(evaluation / "blocks" / (key + ".md"))
         text += ("" if part.startswith("- ") else "\n") + part
-    write("dev_doc/evals.md", text)
+    write(paths.PROFILE_EVALS, text)
 
     sections = tomllib.loads(source(docs / "sections.toml"))
     if set(sections) != {"setup", "sources", "evals"}:
         raise ValueError(f"{docs}/sections.toml: проверьте список документов")
     for name, headings in sections.items():
-        document = dest / "dev_doc" / (name + ".md")
+        document = dest / paths.PROFILE_DOCS / (name + ".md")
         parts = re.split(r"^## (.+)$", check.markup(document), flags=re.M)
         if not isinstance(headings, list) or not headings:
             raise ValueError(f"{name}: нет обязательных разделов")

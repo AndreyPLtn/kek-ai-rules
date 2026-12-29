@@ -29,5 +29,6 @@ Read only applicable rules and skills. Reassess when scope or evidence changes.
 | Choose reuse, extension or extraction for shared behavior, or select a dependency or adapter | [reuse-first](skills/reuse-first/SKILL.md) |
 | Audit or change documentation, reconcile affected guidance, or generate requested architecture views | [maintain-docs](skills/maintain-docs/SKILL.md) |
 
-Keep checkpoints only when useful and authorized. Reserve [setup](../dev_doc/setup.md) and
-[AGENTS_README](../AGENTS_README.md) for bundle maintenance. Do not read sibling profiles.
+Keep checkpoints only when useful and authorized. Consult the [README](../README.md)
+as needed. Read [profile setup](../docs/setup.md) when installing or maintaining the profile.
+Do not read sibling profiles.

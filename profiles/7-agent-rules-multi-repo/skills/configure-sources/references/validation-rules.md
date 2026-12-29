@@ -7,7 +7,7 @@ Keep validation offline until a specific read is authorized.
    Report a missing explicit file. Ignore examples. Check UTF-8 and TOML with an available
    parser that rejects duplicate keys. Text inspection alone cannot establish parse success.
 2. Require only a nonempty `sources` table of named tables. Use the fields and operation
-   matrix in `dev_doc/sources.md`. Reject unknown fields. Each alias, `kind`, `area`,
+   matrix in `docs/sources.md`. Reject unknown fields. Each alias, `kind`, `area`,
    `provider` and every entry of the optional, duplicate-free `authority` and `operations`
    lists must match `[a-z][a-z0-9_-]*`. Check the kind and its allowed operations.
 3. Require `via`. For `local`, require a relative `path` and no `container`. Resolve links

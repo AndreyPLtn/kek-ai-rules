@@ -25,7 +25,7 @@ class ReviewTests(unittest.TestCase):
                 case = evaluate.CASES[name]
                 work = self.root / name
                 evaluate.prepare(self.profile, case, work)
-                self.assertFalse((work / "dev_doc/evals.md").exists())
+                self.assertFalse((work / "docs/evals.md").exists())
                 self.assertEqual((work / "TASK.md").read_text().strip(), case["prompt"])
                 self.assertEqual(evaluate.grade(self.profile, case, work), {"files_changed": []})
                 if name == "review-partial-diff":

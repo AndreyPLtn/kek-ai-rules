@@ -5,13 +5,13 @@
 
 | Паспорт | Навыки | Роли | Адаптеры Codex | Рецепт | Специализация | Условие подключения |
 | --- | ---: | ---: | ---: | --- | --- | --- |
-| [1 — core](../profiles/1-agent-rules-core/AGENTS_README.md) | 3 | 3 | 3 | [TOML](../stores/recipes/core/profile.toml) | [profile.md](../stores/recipes/core/profile.md) | [route.md](../stores/recipes/core/route.md) |
-| [2 — general](../profiles/2-agent-rules-general/AGENTS_README.md) | 9 | 3 | 3 | [TOML](../stores/recipes/general/profile.toml) | [profile.md](../stores/recipes/general/profile.md) | [route.md](../stores/recipes/general/route.md) |
-| [3 — orchestration-lab](../profiles/3-agent-rules-orchestration-lab/AGENTS_README.md) | 10 | 4 | 4 | [TOML](../stores/recipes/orchestration-lab/profile.toml) | [profile.md](../stores/recipes/orchestration-lab/profile.md) | [route.md](../stores/recipes/orchestration-lab/route.md) |
-| [4 — requirements](../profiles/4-agent-rules-requirements/AGENTS_README.md) | 10 | 4 | 4 | [TOML](../stores/recipes/requirements/profile.toml) | [profile.md](../stores/recipes/requirements/profile.md) | [route.md](../stores/recipes/requirements/route.md) |
-| [5 — fullstack-team](../profiles/5-agent-rules-fullstack-team/AGENTS_README.md) | 10 | 7 | 7 | [TOML](../stores/recipes/fullstack-team/profile.toml) | [profile.md](../stores/recipes/fullstack-team/profile.md) | [route.md](../stores/recipes/fullstack-team/route.md) |
-| [6 — frontend](../profiles/6-agent-rules-frontend/AGENTS_README.md) | 15 | 4 | 4 | [TOML](../stores/recipes/frontend/profile.toml) | [profile.md](../stores/recipes/frontend/profile.md) | [route.md](../stores/recipes/frontend/route.md) |
-| [7 — multi-repo](../profiles/7-agent-rules-multi-repo/AGENTS_README.md) | 11 | 3 | 3 | [TOML](../stores/recipes/multi-repo/profile.toml) | [profile.md](../stores/recipes/multi-repo/profile.md) | [route.md](../stores/recipes/multi-repo/route.md) |
+| [1 — core](../profiles/1-agent-rules-core/README.md) | 3 | 3 | 3 | [TOML](../stores/recipes/core/profile.toml) | [profile.md](../stores/recipes/core/profile.md) | [route.md](../stores/recipes/core/route.md) |
+| [2 — general](../profiles/2-agent-rules-general/README.md) | 9 | 3 | 3 | [TOML](../stores/recipes/general/profile.toml) | [profile.md](../stores/recipes/general/profile.md) | [route.md](../stores/recipes/general/route.md) |
+| [3 — orchestration-lab](../profiles/3-agent-rules-orchestration-lab/README.md) | 10 | 4 | 4 | [TOML](../stores/recipes/orchestration-lab/profile.toml) | [profile.md](../stores/recipes/orchestration-lab/profile.md) | [route.md](../stores/recipes/orchestration-lab/route.md) |
+| [4 — requirements](../profiles/4-agent-rules-requirements/README.md) | 10 | 4 | 4 | [TOML](../stores/recipes/requirements/profile.toml) | [profile.md](../stores/recipes/requirements/profile.md) | [route.md](../stores/recipes/requirements/route.md) |
+| [5 — fullstack-team](../profiles/5-agent-rules-fullstack-team/README.md) | 10 | 7 | 7 | [TOML](../stores/recipes/fullstack-team/profile.toml) | [profile.md](../stores/recipes/fullstack-team/profile.md) | [route.md](../stores/recipes/fullstack-team/route.md) |
+| [6 — frontend](../profiles/6-agent-rules-frontend/README.md) | 15 | 4 | 4 | [TOML](../stores/recipes/frontend/profile.toml) | [profile.md](../stores/recipes/frontend/profile.md) | [route.md](../stores/recipes/frontend/route.md) |
+| [7 — multi-repo](../profiles/7-agent-rules-multi-repo/README.md) | 11 | 3 | 3 | [TOML](../stores/recipes/multi-repo/profile.toml) | [profile.md](../stores/recipes/multi-repo/profile.md) | [route.md](../stores/recipes/multi-repo/route.md) |
 
 ## Навыки
 

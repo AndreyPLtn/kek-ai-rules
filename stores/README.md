@@ -4,7 +4,7 @@
 открой [рецепт](recipes/README.md) в `recipes/<имя>/profile.toml`. Он задаёт порядок
 навыков, список ролей, вариант процесса и дополнения к правилам и документации.
 Например, [рецепт General](recipes/general/profile.toml) определяет состав
-[второго профиля](../profiles/2-agent-rules-general/AGENTS_README.md).
+[второго профиля](../profiles/2-agent-rules-general/README.md).
 
 ## Где изменить файл профиля
 
@@ -21,9 +21,9 @@
 | `skills/<навык>/` и ссылки на него в `.agents/skills/` и `.claude/skills/` | [Навыки](skills/README.md) в `skills/<навык>/SKILL.md` и материалы в `skills/<навык>/references/` |
 | `.codex/config.toml` | [Шаблон Codex](rules/config.toml.in) и поля `threads`, `capacity` рецепта |
 | `.agents/sources.example.toml`, выбранные при экспорте `.agents/integrations/<провайдер>/INTEGRATION.md` | [Примеры карты и инструкции провайдеров](integrations/README.md) |
-| `AGENTS_README.md`, `dev_doc/README.md` | [Паспорт](docs/templates/passport.md), [карта руководств](docs/templates/index.md), данные рецепта и [дополнения](docs/fragments/) |
-| `dev_doc/evals.md` | [Сценарии](evals/README.md) из `evals/matrix.toml` и `evals/blocks/` в порядке, заданном рецептом |
-| Другие страницы в `dev_doc/` | [Руководства](docs/README.md) из `docs/templates/`, `docs/fragments/` и `docs/extensions/` |
+| `README.md`, `docs/README.md` | [Паспорт](docs/templates/passport.md), [карта руководств](docs/templates/index.md), данные рецепта и [дополнения](docs/fragments/) |
+| `docs/evals.md` | [Сценарии](evals/README.md) из `evals/matrix.toml` и `evals/blocks/` в порядке, заданном рецептом |
+| Другие страницы в `docs/` | [Руководства](docs/README.md) из `docs/templates/`, `docs/fragments/` и `docs/extensions/` |
 
 ## Проверка и синхронизация
 

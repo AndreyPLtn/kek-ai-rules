@@ -347,7 +347,7 @@
   },
   "lesson-transfer": {
     "profiles": [3],
-    "sources": ["capture-lessons", "orchestration-analysis"],
+    "sources": ["capture-lessons", "analysis.md"],
     "prompt": "Из завершённого исправления реакций извлеки вывод для обработчиков отметок о прочтении. Подтверждён ли результат? Где применим прежний ключ и как меняется число записей после каждой доставки в каждом канале? Только рекомендации.",
     "fixture": {
       "source_key": ["sender", "number"],

@@ -14,21 +14,21 @@
 
 | Профиль | Когда выбрать | Отличие |
 | --- | --- | --- |
-| [1 — Core](profiles/1-agent-rules-core/AGENTS_README.md) | Понятные локальные задачи | Короткий процесс работы и базовые проверки |
-| [2 — General](profiles/2-agent-rules-general/AGENTS_README.md) | Обычная инженерная работа | Базовый профиль для специализаций |
-| [3 — Orchestration Lab](profiles/3-agent-rules-orchestration-lab/AGENTS_README.md) | Исследование управления исполнителями | Экспериментальная роль Reviewer и [перенос опыта между задачами](stores/skills/capture-lessons/README.md) |
-| [4 — Requirements](profiles/4-agent-rules-requirements/AGENTS_README.md) | Неоднозначное поведение и приёмка | System Analyst уточняет требования и критерии приёмки |
-| [5 — Fullstack Team](profiles/5-agent-rules-fullstack-team/AGENTS_README.md) | Координация клиента и сервера | Ведущий разработчик, разделение работы и общая проверка интеграции |
-| [6 — Frontend](profiles/6-agent-rules-frontend/AGENTS_README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, визуальная проверка и проверка в браузере |
-| [7 — Multi-repo](profiles/7-agent-rules-multi-repo/AGENTS_README.md) | Несколько самостоятельных репозиториев и релизов | Карта сервисов и проверка совместимости версий |
+| [1 — Core](profiles/1-agent-rules-core/README.md) | Понятные локальные задачи | Короткий процесс работы и базовые проверки |
+| [2 — General](profiles/2-agent-rules-general/README.md) | Обычная инженерная работа | Базовый профиль для специализаций |
+| [3 — Orchestration Lab](profiles/3-agent-rules-orchestration-lab/README.md) | Исследование управления исполнителями | Экспериментальная роль Reviewer и [перенос опыта между задачами](stores/skills/capture-lessons/README.md) |
+| [4 — Requirements](profiles/4-agent-rules-requirements/README.md) | Неоднозначное поведение и приёмка | System Analyst уточняет требования и критерии приёмки |
+| [5 — Fullstack Team](profiles/5-agent-rules-fullstack-team/README.md) | Координация клиента и сервера | Ведущий разработчик, разделение работы и общая проверка интеграции |
+| [6 — Frontend](profiles/6-agent-rules-frontend/README.md) | Веб-интерфейсы, UX/UI и производительность | Designer, визуальная проверка и проверка в браузере |
+| [7 — Multi-repo](profiles/7-agent-rules-multi-repo/README.md) | Несколько самостоятельных репозиториев и релизов | Карта сервисов и проверка совместимости версий |
 
 Сравни роли и навыки профилей в [матрице состава](reference/inventory.generated.md).
 
 ## Перенос
 
-Открой паспорт выбранного профиля и [инструкцию по переносу](profiles/README.md#перенос-в-проект).
-В существующем проекте сравни и объедини правила, настройки клиентов и Makefile.
-В каждом профиле есть собственные `AGENTS.md`, навыки, роли и руководства `dev_doc/`.
+Начни с `README.md` выбранного профиля и [инструкции по переносу](profiles/README.md#перенос-в-проект).
+В `docs/README.md` собраны руководства для разработчика. В существующем проекте сохрани его
+README, объедини документацию, правила, настройки клиентов и Makefile.
 
 ## Целевая архитектура
 
@@ -56,7 +56,7 @@ flowchart LR
 
 ## Подключение источников
 
-[Карта проекта](profiles/2-agent-rules-general/dev_doc/sources.md) описывает, где искать задачи,
+[Карта проекта](profiles/2-agent-rules-general/docs/sources.md) описывает, где искать задачи,
 требования, код и обсуждения. Выбери [инструкции провайдеров](stores/integrations/README.md).
 Для выбора между прямым чтением, файловым доступом и обработкой нескольких ответов
 см. [Code Mode, MCP и MCPFS](reference/sources/25-code-mode.md).

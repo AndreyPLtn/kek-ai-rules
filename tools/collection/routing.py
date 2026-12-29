@@ -9,7 +9,7 @@ from pathlib import Path
 
 from catalog import copy_for_evaluation, profiles
 from evaluate import TOKEN_FIELDS, digest, snapshot
-from paths import ROOT, STORES
+from paths import ROOT, STORES, evaluation_path
 from strict_json import parse_json, read
 
 SCENARIOS = read(ROOT / STORES / "evals/routing.json")
@@ -42,7 +42,7 @@ def plan(folder):
         raise ValueError(f"{folder.name}: отсутствуют навыки {sorted(missing)}")
     files = snapshot(folder)
     profile_hash = digest(files)
-    files.pop("dev_doc/evals.md")
+    files.pop(evaluation_path(folder).as_posix())
     prompts = {}
     for key, (prompt, _) in cases.items():
         tag = digest([profile_hash, key, prompt, SUFFIX])[:16]
@@ -153,7 +153,7 @@ def replay(folder, directory, work=None):
         raise ValueError("Изменился профиль или план. Используйте исходную копию.")
     if work and (work.is_symlink() or not work.is_dir() or digest(snapshot(work)) != public["work_hash"]):
         raise ValueError("Экспериментальная копия отличается от плана")
-    answer_title = (folder / "dev_doc/evals.md").read_text().splitlines()[0]
+    answer_title = (folder / evaluation_path(folder)).read_text().splitlines()[0]
     results = {}
     for path in sorted(directory.glob("*.jsonl")):
         if path.stem not in expected or path.is_symlink() or not path.is_file():

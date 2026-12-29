@@ -9,4 +9,4 @@
 работы используй [передачу задачи](../task-handoff/README.md), для поступивших замечаний
 подойдёт [разбор ревью](../address-review/README.md).
 
-[Проверка переноса на другую задачу](../../../profiles/3-agent-rules-orchestration-lab/dev_doc/evals.md#перенос-опыта-на-другую-задачу)
+[Проверка переноса на другую задачу](../../../profiles/3-agent-rules-orchestration-lab/docs/evals.md#перенос-опыта-на-другую-задачу)

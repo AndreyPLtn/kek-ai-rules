@@ -9,7 +9,7 @@
 [Инструкция](SKILL.md) · [Поиск](references/discovery.md) · [Настройка](references/configuration.md) ·
 [Проверка](references/verification.md) · [Правила](references/validation-rules.md) ·
 [Примеры](references/validation-cases.md) ·
-[Формат карты](../../../profiles/2-agent-rules-general/dev_doc/sources.md)
+[Формат карты](../../../profiles/2-agent-rules-general/docs/sources.md)
 
 Профили получают инструкцию и примеры. Для автоматической проверки отдельно доступны
 [утилита](scripts/sources.py) и [тесты](scripts/test_sources.py) на Python 3.11+.

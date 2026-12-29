@@ -6,6 +6,7 @@ import paths
 
 NAME = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 PATH = rf"(?:{NAME}/)*{NAME}\.md"
+DOC_PATH = rf"{PATH}|(?:{NAME}/)+README\.md"
 SLOTS = {"links", "guide", "setup", "workflow", "terms", "rows"}
 LISTS = {"skills", "roles", "rules", "docs", "matrix", "evals"}
 REQUIRED = LISTS | {"title", "purpose", "difference", "number", "threads", "workflow"}
@@ -44,7 +45,7 @@ def load(root):
                 raise ValueError(f"{path}: проверьте {key}")
         for key in LISTS:
             items = spec[key]
-            pattern = PATH if key in ("rules", "docs") else NAME
+            pattern = {"rules": PATH, "docs": DOC_PATH}.get(key, NAME)
             if (not isinstance(items, list) or any(not isinstance(x, str) or not re.fullmatch(pattern, x)
                                                   for x in items) or len(set(items)) != len(items)):
                 raise ValueError(f"{path}: неверные значения или повтор в {key}")

@@ -105,8 +105,10 @@ def copy_for_evaluation(profile, work):
     if target.is_relative_to(paths.ROOT) or target.is_relative_to(boundary):
         raise ValueError("Выберите новый каталог вне коллекции")
 
+    criteria = paths.evaluation_path(profile)
+
     def exclude(folder, _names):
-        return ["evals.md"] if Path(folder) == profile / "dev_doc" else []
+        return [criteria.name] if Path(folder) == profile / criteria.parent else []
 
     shutil.copytree(profile, work, symlinks=True, ignore=exclude)
 
@@ -114,8 +116,8 @@ def copy_for_evaluation(profile, work):
 def check_package(profile):
     """Only for collection exports. Applications retain their own client configuration."""
     for folder, allowed in {
-        "": {"AGENTS.md", "AGENTS_README.md", "CLAUDE.md", "Makefile", "skills",
-             "dev_doc", ".agents", ".codex", ".claude"},
+        "": {"AGENTS.md", paths.PROFILE_README.name, "CLAUDE.md", "Makefile", "skills",
+             paths.PROFILE_DOCS.name, ".agents", ".codex", ".claude"},
         ".codex": {"agents", "config.toml"},
         ".claude": {"agents", "skills"},
     }.items():
@@ -130,7 +132,7 @@ def check_package(profile):
         elif path.is_file():
             if path.stat().st_mode & 0o111:
                 raise ValueError(f"{path}: исполняемый файл в переносимом профиле")
-            if rel.parts[0] in (".agents", "dev_doc") and rel.as_posix() != ".agents/sources.example.toml":
+            if rel.parts[0] in (".agents", paths.PROFILE_DOCS.name) and rel.as_posix() != ".agents/sources.example.toml":
                 if path.suffix != ".md" or any(part.startswith(".") for part in rel.parts[1:]):
                     raise ValueError(f"{path}: незаявленный ресурс профиля")
 

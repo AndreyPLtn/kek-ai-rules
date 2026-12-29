@@ -6,7 +6,7 @@
 2. Create `stores/recipes/<slug>/profile.toml`, `profile.md` and `route.md` from the closest
    [recipe](../stores/recipes/README.md). Pick an unused positive number, then select the ordered
    skills, roles, workflow, settings, documentation and evaluation blocks explicitly. For combinations
-   follow the [composition guide](../profiles/2-agent-rules-general/dev_doc/composition.md).
+   follow the [composition guide](../profiles/2-agent-rules-general/docs/composition.md).
 3. Put reusable policies in [stores/rules](../stores/rules/README.md), human-facing material in
    [stores/docs](../stores/docs/README.md) and checks in [stores/evals](../stores/evals/README.md).
    Include navigation to every guide. Keep historical results with the profile that produced them.
@@ -27,7 +27,7 @@ Arrows show relative symlink targets.
 ```text
 N-agent-rules-<classification>/
 ├── AGENTS.md                       # Entry point for the receiving project
-├── AGENTS_README.md                # Profile overview for developers
+├── README.md                       # Profile overview and quick start
 ├── CLAUDE.md                       # Imports @AGENTS.md
 ├── Makefile                        # Command targets configured by the receiving project
 ├── .agents/
@@ -51,7 +51,7 @@ N-agent-rules-<classification>/
 ├── .codex/
 │   ├── config.toml
 │   └── agents/<role>.toml          # Directs Codex to read .agents/roles/<role>.md
-└── dev_doc/
+└── docs/
     ├── README.md                   # Map of the profile's documentation
     ├── setup.md
     ├── sources.md
@@ -61,5 +61,6 @@ N-agent-rules-<classification>/
     └── evals.md
 ```
 
-Add specialized instructions under `.agents/` and developer guides or examples under `dev_doc/`
-when the profile needs them.
+Add specialized instructions under `.agents/`. Link standalone guides from `docs/README.md`.
+When a topic needs several pages, link a short `docs/<domain>/README.md` from that index and
+put the details in sibling pages. See the [Lab example](../profiles/3-agent-rules-orchestration-lab/docs/orchestration/README.md).

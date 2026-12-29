@@ -36,8 +36,9 @@ def markup(path):
     return re.sub(r"^```.*?^```[ \t]*$", "", path.read_text(), flags=re.S | re.M)
 
 
-def links(files, base):
+def links(files, base, *, history=False):
     errors = []
+    moved = 0
     for path in files:
         if path.is_symlink():
             continue
@@ -48,6 +49,11 @@ def links(files, base):
             url, _, anchor = unquote(link).partition("#")
             name = url.split("?")[0]
             target = (path.parent / name if name else path).resolve()
+            if history and not target.exists():
+                replacement = layout.archived_guide(path.relative_to(base), link)
+                if replacement:
+                    target = (base / replacement).resolve()
+                    moved += 1
             if Path(name).is_absolute() or not target.is_relative_to(base) or not target.exists():
                 errors.append(f"{path}: недопустимая или отсутствующая цель {link}")
             elif anchor and target.suffix == ".md":
@@ -57,6 +63,9 @@ def links(files, base):
                 anchors.update(re.findall(r'<a (?:id|name)="([^"]+)"', doc))
                 if anchor not in anchors:
                     errors.append(f"{path}: отсутствует раздел {link}")
+    if moved:
+        print(f"Архивные ссылки без прямого перехода — {moved}. "
+              "Цели и разделы проверяются по новым путям из статьи 32.")
     return errors
 
 
@@ -88,36 +97,43 @@ def provider_checks(root):
     return errors
 
 
+def linked_pages(path):
+    for link in LINK.findall(markup(path)):
+        url = unquote(link.strip("<>")).partition("#")[0].partition("?")[0]
+        if url.endswith(".md") and not re.match(r"\w+:", url):
+            yield (path.parent / url).resolve()
+
+
 def local_checks(p):
     check_paths(p)
     errors = links(p.rglob("*.md"), p)
-    # Follow Markdown links from the profile overview, including intermediates.
-    queue = [p / "AGENTS_README.md"]
+    # A reader should reach every guide through the index without consulting agent rules.
+    docs = p / layout.PROFILE_DOCS
+    index = docs / "README.md"
+    overview = p / layout.PROFILE_README
+    if overview.is_file() and index not in linked_pages(overview):
+        errors.append(f"{overview}: нет ссылки на {index.relative_to(p)}")
+    queue = [index]
     seen = set()
     while queue:
         path = queue.pop()
         if path in seen or not path.is_file():
             continue
         seen.add(path)
-        for link in LINK.findall(markup(path)):
-            url = unquote(link.strip("<>")).partition("#")[0].partition("?")[0]
-            if url.endswith(".md") and not re.match(r"\w+:", url):
-                target = (path.parent / url).resolve()
-                if target.is_relative_to(p):
-                    queue.append(target)
-    for doc in (p / "dev_doc").rglob("*.md"):
+        queue.extend(target for target in linked_pages(path) if target.is_relative_to(docs))
+    for doc in docs.rglob("*.md"):
         if doc not in seen:
-            errors.append(f"{doc}: нет пути из AGENTS_README.md")
+            errors.append(f"{doc}: нет пути из {index.relative_to(p)}")
     sources.load(p / ".agents/sources.example.toml")
     if (p / ".agents/sources.toml").exists():
         errors.append(f"{p.name}: активный реестр относится к принимающему проекту")
     if "](sources.md)" not in (p / ".agents/README.md").read_text():
         errors.append(f"{p.name}: проверьте маршрут к правилам выбора источника")
-    for name in ("AGENTS.md", "AGENTS_README.md", "Makefile", ".agents/README.md",
+    guides = ("README.md", "setup.md", "workflow.md", "composition.md", "terms.md", "sources.md")
+    for name in ("AGENTS.md", layout.PROFILE_README, "Makefile", ".agents/README.md",
                  ".agents/workflow.md", ".agents/profile.md", ".agents/execution.md",
-                 ".agents/verification.md", ".agents/cohesion-coupling.md", "dev_doc/evals.md",
-                 "dev_doc/setup.md", "dev_doc/README.md", "dev_doc/workflow.md",
-                 "dev_doc/composition.md", "dev_doc/terms.md", "dev_doc/sources.md", ".agents/sources.md"):
+                 ".agents/verification.md", ".agents/cohesion-coupling.md", ".agents/sources.md",
+                 layout.PROFILE_EVALS, *(layout.PROFILE_DOCS / guide for guide in guides)):
         if not (p / name).is_file() or not (p / name).read_bytes().strip():
             errors.append(f"{p.name}: отсутствует {name}")
     if "@AGENTS.md" not in (p / "CLAUDE.md").read_text().splitlines():
@@ -176,7 +192,7 @@ def render(data):
              "| --- | ---: | ---: | ---: | --- | --- | --- |"]
     for number, row in data.items():
         slug = row["profile"].removeprefix(f"{number}-agent-rules-")
-        passport = f"../{layout.PROFILES}/{row['profile']}/AGENTS_README.md"
+        passport = f"../{layout.PROFILES}/{row['profile']}/{layout.PROFILE_README}"
         recipe = f"../{layout.STORES}/recipes/{slug}"
         lines.append(f"| [{number} — {slug}]({passport}) | {len(row['skills'])} | {len(row['roles'])} "
                      f"| {len(row['adapters'])} | [TOML]({recipe}/profile.toml) "
@@ -199,15 +215,16 @@ def metadata(root):
     errors = []
     ps = profiles(root)
     overview = markup(root / "README.md")
-    listed = re.findall(rf"\]\({layout.PROFILES}/(\d+-agent-rules-[\w-]+)/AGENTS_README\.md\)", overview)
+    passport_name = re.escape(layout.PROFILE_README.name)
+    listed = re.findall(rf"\]\({layout.PROFILES}/(\d+-agent-rules-[\w-]+)/{passport_name}\)", overview)
     if sorted(listed) != sorted(p.name for p in ps.values()):
         errors.append("README.md: проверьте список профилей")
     for p in ps.values():
         expected = [len(list((p / "skills").iterdir())), len(list((p / ".agents/roles").glob("*.md")))]
-        passport = (p / "AGENTS_README.md").read_text()
+        passport = (p / layout.PROFILE_README).read_text()
         match = re.search(r"\| Состав \| (\d+) навы\w*, (\d+) рол", passport)
         if not match or list(map(int, match.groups())) != expected:
-            errors.append(f"{p.name}/AGENTS_README.md: проверьте числа навыков и ролей {expected}")
+            errors.append(f"{p.name}/{layout.PROFILE_README}: проверьте числа навыков и ролей {expected}")
     return errors
 
 
@@ -278,7 +295,7 @@ def run(root, action, as_json=False):
         for folder in (".agents", layout.REFERENCE, layout.STORES / "roles", layout.STORES / "skills",
                        layout.STORES / "integrations", "tools"):
             docs = (f for f in (root / folder).rglob("*.md") if f.relative_to(root) != OUTPUT or action == "check-links")
-            errors.extend(links(docs, root))
+            errors.extend(links(docs, root, history=folder == layout.REFERENCE))
     if action != "check-links" and (not errors or action != "gen"):
         errors.extend(generated(root, action))
     if action == "check" and not errors:

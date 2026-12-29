@@ -143,6 +143,49 @@ class CollectionTests(unittest.TestCase):
                          "[missing](missing.md)\n```\n[test](example.md)\n```\n")
         self.assertEqual(len(check.local_checks(self.general)), 3)
 
+    def test_profile_readme_reaches_nested_guides(self):
+        lab = catalog.profiles(self.root)[3]
+        for name in ("README.md", "docs/README.md", "docs/orchestration/README.md",
+                     "docs/orchestration/analysis.md", "docs/orchestration/examples/local-pilot.md"):
+            self.assertTrue((lab / name).is_file(), name)
+        self.assertEqual(check.local_checks(lab), [])
+        orphan = lab / "docs/orchestration/examples/extra.md"
+        orphan.write_text("# Example\n")
+        self.assertEqual(check.local_checks(lab), [f"{orphan}: нет пути из docs/README.md"])
+
+    def test_agent_routes_cannot_replace_the_developer_index(self):
+        lab = catalog.profiles(self.root)[3]
+        index = lab / "docs/README.md"
+        index.write_text(index.read_text().replace("(orchestration/README.md)", "(workflow.md)"))
+        route = lab / ".agents/profile.md"
+        route.write_text(route.read_text() + "\n[Lab](../docs/orchestration/README.md)\n")
+        self.assertIn("orchestration/README.md: нет пути", "\n".join(check.local_checks(lab)))
+        overview = self.general / "README.md"
+        overview.write_text(overview.read_text().replace("(docs/README.md)", "(docs/setup.md)"))
+        self.assertIn("нет ссылки на docs/README.md", "\n".join(check.local_checks(self.general)))
+
+    def test_archived_links_still_require_the_current_page_and_section(self):
+        source = self.root / "reference/sources/31-example.md"
+        source.parent.mkdir()
+        lab = catalog.profiles(self.root)[3]
+        old = f"../../profiles/{lab.name}/dev_doc/README.md"
+        source.write_text(f"[usage]({old}#локальные-счётчики)\n[missing]({old}#absent)\n")
+        self.assertEqual(len(check.links([source], self.root)), 2)
+        with redirect_stdout(io.StringIO()):
+            errors = check.links([source], self.root, history=True)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("#absent", errors[0])
+            (lab / "docs/orchestration/counters.md").unlink()
+            self.assertEqual(len(check.links([source], self.root, history=True)), 2)
+
+    def test_new_references_must_use_current_links(self):
+        for folder, name in (("sources", "32-example.md"), ("template-updates", "2026-12-29-example.md"),
+                             ("sources", "README.md")):
+            source = self.root / "reference" / folder / name
+            source.parent.mkdir(exist_ok=True)
+            source.write_text(f"[overview](../../profiles/{self.general.name}/AGENTS_README.md)\n")
+            self.assertEqual(len(check.links([source], self.root, history=True)), 1)
+
     def test_evaluation_work_must_be_outside_the_entire_collection(self):
         work = self.root / "work"
         with self.assertRaises(ValueError):
@@ -151,15 +194,15 @@ class CollectionTests(unittest.TestCase):
 
     def test_stale_metadata(self):
         self.assertEqual(check.metadata(self.root), [])
-        path = self.general / "AGENTS_README.md"
+        path = self.general / "README.md"
         path.write_text(path.read_text().replace("| Состав |", "| skipped |"))
         problems = "\n".join(check.metadata(self.root))
-        self.assertIn("AGENTS_README.md", problems)
+        self.assertIn(f"{self.general.name}/README.md", problems)
 
     def test_catalog_lists_each_profile_once(self):
         path = self.root / "README.md"
         text = path.read_text()
-        row = next(line for line in text.splitlines() if f"{self.general.name}/AGENTS_README.md" in line)
+        row = next(line for line in text.splitlines() if f"{self.general.name}/README.md" in line)
         for replacement in ("", row + "\n" + row):
             path.write_text(text.replace(row, replacement))
             self.assertEqual(check.metadata(self.root), ["README.md: проверьте список профилей"])
@@ -168,7 +211,7 @@ class CollectionTests(unittest.TestCase):
         text = check.render(check.inventory(self.root))
         for recipe in (self.root / "stores/recipes").glob("*/profile.toml"):
             slug = recipe.parent.name
-            row, = (line for line in text.splitlines() if f"-agent-rules-{slug}/AGENTS_README.md" in line)
+            row, = (line for line in text.splitlines() if f"-agent-rules-{slug}/README.md" in line)
             for name in ("profile.toml", "profile.md", "route.md"):
                 self.assertIn(f"](../stores/recipes/{slug}/{name})", row)
 

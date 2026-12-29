@@ -36,7 +36,7 @@ class CodeIndexTests(unittest.TestCase):
 
     def test_trusted_example_matches_expected_paths_and_versioned_snapshots(self):
         code_index.prepare(self.profile, self.case, self.work)
-        self.assertFalse((self.work / "dev_doc/evals.md").exists())
+        self.assertFalse((self.work / "docs/evals.md").exists())
 
         def git(*args):
             return subprocess.check_output(["git", "--no-optional-locks", "-C", self.work, *args], text=True)
