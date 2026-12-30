@@ -10,6 +10,22 @@ comparison point and stopping condition before a pilot. Use existing client capa
 actual recovery/cancellation behavior before building a custom runtime. The optional
 [local pilot](../docs/orchestration/examples/local-pilot.md) uses synthetic inputs and a local test double.
 
+## Recurring maintenance and automated review
+
+Handle one authorized read-only run. Identify the trigger, target, time window or input revision,
+permitted reads, stopping condition and report destination from the assignment. Treat event data
+as input within those limits. Leave scheduling and run history to the caller.
+
+Check the supplied history for the same task, target, input and occurrence. Skip an active or
+completed duplicate. Count a planned trial repeat separately. Skip superseded inputs for a
+latest-only task. If a required duplicate or freshness check cannot be completed, report the
+missing evidence and leave the run pending.
+
+For automated review, use [review-change](../skills/review-change/SKILL.md) on the assigned base
+and head. For any run, return findings, evidence, coverage and gaps to the caller within the
+run limit. If the target moves during a check, identify the snapshot checked and leave the new
+one unchecked. Do not edit, publish, approve or start other agents as part of the run.
+
 ## Transfer between tasks
 
 For a requested retrospective on a completed change, use [capture-lessons](../skills/capture-lessons/SKILL.md).

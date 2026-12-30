@@ -27,6 +27,10 @@ Delegate only when authorized by the user or applicable project/client policy an
 task, independent verification or context isolation. Availability alone is not authorization. Do not
 start extra CLI sessions to bypass tool, concurrency or permission limits.
 
+For larger tasks, split work at independently checkable outcomes. If delegation is unavailable,
+perform permitted steps directly and flag any unmet independence requirement. Whoever coordinates
+the work checks the combined result against the original task.
+
 Pass the goal and observable criteria, allowed paths/actions, exclusions, material constraints,
 accepted decisions and source references. Include available tools and assigned limits; do not assume
 the recipient inherits the whole conversation. A delegate cannot expand the parent's authority.

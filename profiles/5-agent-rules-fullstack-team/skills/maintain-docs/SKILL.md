@@ -1,6 +1,6 @@
 ---
 name: maintain-docs
-description: Audit, change or reorganize documentation, reconcile affected guidance with a changed contract, or generate requested architecture views. Skip chat summaries and internal edits with no documentation impact.
+description: Audit, change or reorganize documentation, reconcile guidance with a changed contract, generate architecture views or explain a system through a requested diagram, interactive walkthrough or video. Skip plain chat summaries and internal edits with no documentation impact.
 ---
 
 # Maintain documentation
@@ -29,6 +29,18 @@ When the task calls for a new generator for an architecture view, follow
 Check both directions within scope: changed behavior may need explanation, and affected claims need
 implementation evidence. A generated option table may be complete while a scenario guide is stale.
 Distinguish the implemented state from an approved future design or a proposed alternative.
+
+## Explain a system visually on request
+
+Start with the audience's question. Use the requested format or choose a diagram for relationships,
+an interactive walkthrough for choices or a video for a sequence over time. Trace a representative
+case through the actual entry point, decisions and outcome. Check each depicted path against its
+source. Label simulations and distinguish documented reasons from inferred trade-offs.
+
+Check the delivered artifact where possible. Inspect the rendered diagram, exercise the controls
+or play the video. Report untested parts. If the requested format is unavailable, explain the limit
+and supply a clearly labeled alternative such as a storyboard. Keep project files unchanged for
+requests confined to chat.
 
 ## Update once at its owner
 
